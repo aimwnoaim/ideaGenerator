@@ -23,7 +23,7 @@
 - `docker compose config --quiet` — passed; this validates Compose syntax only, not container startup.
 - `kubectl kustomize k8s/base` — passed.
 - `git diff --check` — passed.
-- Initial GitHub Actions runs on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Run 2 failed on the invalid Trivy image namespace. Run 3 caught critical PyJWT and Debian Bookworm findings; these were fixed with PyJWT 2.15.1 and the Trixie Python base. Run 6 cleared all Python and UI image scans; Jenkins image build then failed because its kubectl copy path was missing. The Jenkins Dockerfile now downloads pinned kubectl v1.32.0 and verifies its published checksum; a new scan is pending.
+- Initial GitHub Actions runs on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Runs 2–6 exposed scanner configuration, PyJWT and base-image findings; PyJWT 2.15.1, Trixie Python images and pinned Alpine Brotli resolved them. Run 7 built all images and then found an OpenSSH critical in the Jenkins image and an outdated Go finding in kubectl v1.32.0. The Jenkins image now removes unused OpenSSH and uses checksum-verified kubectl v1.36.6; a new scan is pending.
 - `npm audit` could not reach registry.npmjs.org in this session; the initial install reported 6 advisories (2 critical, 1 high, 3 moderate). Recheck with network before merge.
 
 ## Known gaps / external acceptance
