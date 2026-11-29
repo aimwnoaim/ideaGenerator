@@ -1,10 +1,18 @@
 FROM docker:29.10.1-cli-alpine3.24 AS docker-cli
-FROM registry.k8s.io/kubectl:v1.32.0 AS kubectl
+FROM alpine:3.24 AS kubectl
+ARG KUBECTL_VERSION=v1.32.0
+RUN apk add --no-cache ca-certificates wget && \
+    wget -q "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" \
+      -O /usr/local/bin/kubectl && \
+    wget -q "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl.sha256" \
+      -O /tmp/kubectl.sha256 && \
+    echo "$(cat /tmp/kubectl.sha256)  /usr/local/bin/kubectl" | sha256sum -c - && \
+    chmod 0755 /usr/local/bin/kubectl
 
 FROM jenkins/jenkins:2.580.3-lts-jdk21
 USER root
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
-COPY --from=kubectl /kubectl /usr/local/bin/kubectl
+COPY --from=kubectl /usr/local/bin/kubectl /usr/local/bin/kubectl
 RUN chmod 0755 /usr/local/bin/docker /usr/local/bin/kubectl
 COPY jenkins/plugins.txt /usr/share/jenkins/ref/plugins.txt
 USER jenkins
