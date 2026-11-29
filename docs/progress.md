@@ -23,6 +23,7 @@
 - `docker compose config --quiet` — passed; this validates Compose syntax only, not container startup.
 - `kubectl kustomize k8s/base` — passed.
 - `git diff --check` — passed.
+- Initial GitHub Actions run on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. The image build job stopped at the first scan because the Trivy Docker Hub namespace was incorrect; that reference is corrected in the next commit and the PR run is pending.
 - `npm audit` could not reach registry.npmjs.org in this session; the initial install reported 6 advisories (2 critical, 1 high, 3 moderate). Recheck with network before merge.
 
 ## Known gaps / external acceptance
