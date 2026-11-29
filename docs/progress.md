@@ -23,7 +23,7 @@
 - `docker compose config --quiet` — passed; this validates Compose syntax only, not container startup.
 - `kubectl kustomize k8s/base` — passed.
 - `git diff --check` — passed.
-- Initial GitHub Actions run on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Run 2 used the corrected Trivy namespace, built the gateway image, then correctly failed its critical-vulnerability gate on PyJWT 2.10.1. The pinned dependency is upgraded to 2.15.1; the image scan is pending for that commit.
+- Initial GitHub Actions runs on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Run 2 failed on the invalid Trivy image namespace. Run 3 used the corrected namespace and caught a critical PyJWT finding, fixed by pinning 2.15.1, plus critical SQLite/zlib findings in Debian Bookworm. Service images now use the official pinned Trixie base; the next image scan is pending.
 - `npm audit` could not reach registry.npmjs.org in this session; the initial install reported 6 advisories (2 critical, 1 high, 3 moderate). Recheck with network before merge.
 
 ## Known gaps / external acceptance
