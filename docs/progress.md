@@ -23,13 +23,13 @@
 - `docker compose config --quiet` — passed; this validates Compose syntax only, not container startup.
 - `kubectl kustomize k8s/base` — passed.
 - `git diff --check` — passed.
-- Initial GitHub Actions runs on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Runs 2–6 exposed scanner configuration, PyJWT and base-image findings; PyJWT 2.15.1, Trixie Python images and pinned Alpine Brotli resolved them. Run 7 built all images and then found an OpenSSH critical in the Jenkins image and an outdated Go finding in kubectl v1.32.0. The Jenkins image now removes unused OpenSSH and uses checksum-verified kubectl v1.36.6; a new scan is pending.
+- GitHub Actions run 8 on PR #2 (`54648bec31783f6ed7ab1929981f3f3a5666b0e9`) passed all six jobs: Python checks and module exercises, UI checks, verdict-engine, retrieval-quality, Kubernetes manifest validation, and build plus CRITICAL scan for every image. Earlier runs found scanner configuration and image vulnerabilities; the resulting fixes were verified by this full green run.
 - `npm audit` could not reach registry.npmjs.org in this session; the initial install reported 6 advisories (2 critical, 1 high, 3 moderate). Recheck with network before merge.
 
 ## Known gaps / external acceptance
 
-- Docker Desktop's Linux engine is unavailable in this session. Compose builds, browser flow, image scans, Minikube, NetworkPolicy, rollout/rollback and Jenkins cannot be verified here yet.
-- GitHub Actions, issue creation, and repository metadata are available through the connected GitHub integration. Git CLI reports an invalid configured token, so feature branch push/PR creation via git remains unavailable unless GitHub integration can publish the branch.
+- Docker Desktop's Linux engine is unavailable in this session. Compose builds and browser flow, Minikube, NetworkPolicy, rollout/rollback and Jenkins cannot be verified locally yet. All image builds and CRITICAL scans passed in GitHub Actions run 8.
+- The configured `gh` CLI token was invalid. The feature branch was successfully pushed with Git transport, and issue/PR metadata was created through the connected GitHub integration. PR #2 is open; conflict exercise PR #3 and deliberate failing-check PR #4 are also open for the specified human review/screenshots.
 - `minikube status` reports no `minikube` profile. No CNI, ingress or resources are provisioned.
 - Scorers default to recorded deterministic responses so offline tests run without model calls. Set `SCORER_MODE=ollama` after pulling configured open models to exercise Ollama. The fine-tuning dataset/training and full retrieval index remain later-phase work.
 - User screenshots, second-member review/signatures, and GPU training are not performed by this branch.
