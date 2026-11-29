@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: scout-placeholder, namespace: idea-validator}
+spec:
+  suspend: true
+  schedule: "0 */6 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata: {labels: {app: scouts}}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: scout
+            image: ghcr.io/aimwnoaim/ideagenerator-scouts:__IMAGE_TAG__
+            command: [python, -c, "print('Scout CronJob placeholder')"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: ingestion-placeholder, namespace: idea-validator}
+spec:
+  suspend: true
+  schedule: "30 */6 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata: {labels: {app: kb}}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: ingestion
+            image: ghcr.io/aimwnoaim/ideagenerator-kb:__IMAGE_TAG__
+            command: [python, -c, "print('Ingestion CronJob placeholder')"]

@@ -1,0 +1,18 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "title": "Data",
+      "type": "object"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "GenericResponse",
+  "type": "object"
+}

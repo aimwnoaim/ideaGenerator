@@ -1,0 +1,91 @@
+name: Phase 1 PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-checks:
+    name: Python checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python scripts/export_schemas.py
+      - run: git diff --exit-code -- schemas
+      - run: python -m ruff check libs services scripts tests
+      - run: python -m mypy libs services
+      - run: python -m pytest -q
+      - name: Exercise every FastAPI module
+        shell: bash
+        run: |
+          for module in gateway profile orchestrator scouts tools kb analyst ideation validators scorer verdict critic agentops; do
+            python -m pytest tests/test_module_apps.py -q -k "$module"
+          done
+
+  verdict-engine:
+    name: Verdict engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest tests/test_verdict_engine.py -q
+
+  retrieval-quality:
+    name: retrieval-quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest tests/eval/test_retrieval_gate.py -q
+
+  ui-checks:
+    name: UI checks
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: services/ui}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22.23.4", cache: npm, cache-dependency-path: services/ui/package-lock.json}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  container-build-and-scan:
+    name: container-build-and-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and scan every project image
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_SHA"
+          modules="gateway profile orchestrator scouts tools kb analyst ideation validators scorer verdict critic agentops ui"
+          for module in $modules; do
+            image="ghcr.io/aimwnoaim/ideagenerator-${module}:${tag}"
+            docker build -f "services/${module}/Dockerfile" -t "$image" .
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:0.76.2 image --exit-code 1 --severity CRITICAL "$image"
+          done
+          docker build -f jenkins/Dockerfile -t "ghcr.io/aimwnoaim/ideagenerator-jenkins:${tag}" .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:0.76.2 image --exit-code 1 --severity CRITICAL "ghcr.io/aimwnoaim/ideagenerator-jenkins:${tag}"
+
+  manifest-validation:
+    name: Manifest validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and validate Kubernetes resources
+        run: |
+          python scripts/generate_workloads.py
+          kubectl kustomize k8s/base | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -

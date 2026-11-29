@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "scheduled": {
+      "title": "Scheduled",
+      "type": "boolean"
+    },
+    "sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "sources",
+    "scheduled"
+  ],
+  "title": "ScoutResponse",
+  "type": "object"
+}

@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "pattern": "^(approve|decline)$",
+      "title": "Decision",
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision"
+  ],
+  "title": "ApprovalRequest",
+  "type": "object"
+}

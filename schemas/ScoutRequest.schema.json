@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "idea": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Idea"
+    },
+    "niche": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Niche"
+    }
+  },
+  "title": "ScoutRequest",
+  "type": "object"
+}

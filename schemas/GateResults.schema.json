@@ -1,0 +1,35 @@
+{
+  "$defs": {
+    "GateStatus": {
+      "enum": [
+        "pass",
+        "fail"
+      ],
+      "title": "GateStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "duplicate": {
+      "$ref": "#/$defs/GateStatus"
+    },
+    "evidence": {
+      "$ref": "#/$defs/GateStatus"
+    },
+    "feasibility": {
+      "$ref": "#/$defs/GateStatus"
+    },
+    "risk": {
+      "$ref": "#/$defs/GateStatus"
+    }
+  },
+  "required": [
+    "evidence",
+    "feasibility",
+    "risk",
+    "duplicate"
+  ],
+  "title": "GateResults",
+  "type": "object"
+}

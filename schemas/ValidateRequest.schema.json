@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "idea": {
+      "maxLength": 10000,
+      "minLength": 5,
+      "title": "Idea",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idea"
+  ],
+  "title": "ValidateRequest",
+  "type": "object"
+}

@@ -1,0 +1,14 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "apiBaseUrl": {
+      "title": "Apibaseurl",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiBaseUrl"
+  ],
+  "title": "RuntimeConfig",
+  "type": "object"
+}

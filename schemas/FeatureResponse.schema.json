@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cache_hit": {
+      "title": "Cache Hit",
+      "type": "boolean"
+    },
+    "n_platforms": {
+      "minimum": 0,
+      "title": "N Platforms",
+      "type": "integer"
+    },
+    "n_sources": {
+      "minimum": 0,
+      "title": "N Sources",
+      "type": "integer"
+    },
+    "trend_growth": {
+      "title": "Trend Growth",
+      "type": "number"
+    }
+  },
+  "required": [
+    "n_sources",
+    "n_platforms",
+    "trend_growth",
+    "cache_hit"
+  ],
+  "title": "FeatureResponse",
+  "type": "object"
+}

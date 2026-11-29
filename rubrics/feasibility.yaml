@@ -1,0 +1,19 @@
+dimension: feasibility
+version: 1
+scale: 0-5
+anchors:
+  0: "Build cannot fit available time, skills or compute."
+  1: "Severe capability and schedule gaps."
+  2: "Major scope cuts are needed."
+  3: "Achievable with one meaningful constraint."
+  4: "Good fit with useful time margin."
+  5: "Direct fit to skills and resources with substantial margin."
+features: [independent_sources, platform_count, profile_fit, freshness]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - {input: "Phase 1 placeholder: Build cannot fit available time, skills or compute.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Severe capability and schedule gaps.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Major scope cuts are needed.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Achievable with one meaningful constraint.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Good fit with useful time margin.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Direct fit to skills and resources with substantial margin.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}

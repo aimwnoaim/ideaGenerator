@@ -1,0 +1,52 @@
+{
+  "$defs": {
+    "DiscoverRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "niche": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche"
+        }
+      },
+      "title": "DiscoverRequest",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "$ref": "#/$defs/DiscoverRequest"
+    },
+    "run_id": {
+      "pattern": "^run_[A-Za-z0-9_-]{1,64}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "user_id": {
+      "title": "User Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "user_id",
+    "request"
+  ],
+  "title": "DiscoveryOrchestrationRequest",
+  "type": "object"
+}

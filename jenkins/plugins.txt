@@ -1,0 +1,6 @@
+configuration-as-code:1971.vf9280461ea_c9
+credentials-binding:687.v619cb_15e923f
+git:5.7.0
+github-branch-source:1807.vcd2f8a_4b_7db_2
+pipeline-stage-view:2.38
+workflow-aggregator:600.vb_57cdd26fdd7

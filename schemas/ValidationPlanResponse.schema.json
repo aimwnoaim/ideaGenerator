@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "parallel": {
+      "title": "Parallel",
+      "type": "boolean"
+    },
+    "scorers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scorers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "scorers",
+    "parallel"
+  ],
+  "title": "ValidationPlanResponse",
+  "type": "object"
+}

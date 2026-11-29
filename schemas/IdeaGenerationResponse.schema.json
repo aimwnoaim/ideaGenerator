@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "ideas": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ideas",
+      "type": "array"
+    },
+    "rounds": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Rounds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ideas",
+    "evidence_ids",
+    "rounds"
+  ],
+  "title": "IdeaGenerationResponse",
+  "type": "object"
+}

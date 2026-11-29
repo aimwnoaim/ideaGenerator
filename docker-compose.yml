@@ -1,0 +1,184 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16-trixie
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-idea_generator}
+      POSTGRES_USER: ${POSTGRES_USER:-idea}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-idea-local}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4.12-alpine3.22
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.40.19
+    environment:
+      OLLAMA_MODELS: /models
+    volumes: [ollama_models:/models]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  migrate:
+    image: idea-generator-profile:local
+    build:
+      context: .
+      dockerfile: services/profile/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea}:${POSTGRES_PASSWORD:-idea-local}@postgres:5432/${POSTGRES_DB:-idea_generator}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  gateway:
+    image: idea-generator-gateway:local
+    build: {context: ., dockerfile: services/gateway/Dockerfile}
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      M2_URL: http://profile:8000
+      M3_URL: http://orchestrator:8000
+      JWT_SECRET: ${JWT_SECRET:-unsafe-local-secret-change-this}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-/api}
+    ports: ["8000:8000"]
+    depends_on:
+      redis: {condition: service_healthy}
+      profile: {condition: service_started}
+      orchestrator: {condition: service_started}
+    healthcheck: &python_health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+
+  profile:
+    image: idea-generator-profile:local
+    build: {context: ., dockerfile: services/profile/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea}:${POSTGRES_PASSWORD:-idea-local}@postgres:5432/${POSTGRES_DB:-idea_generator}
+      JWT_SECRET: ${JWT_SECRET:-unsafe-local-secret-change-this}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+
+  orchestrator:
+    image: idea-generator-orchestrator:local
+    build: {context: ., dockerfile: services/orchestrator/Dockerfile}
+    environment:
+      M4_URL: http://scouts:8000
+      M5_URL: http://tools:8000
+      M6_URL: http://kb:8000
+      M7_URL: http://analyst:8000
+      M9_URL: http://validators:8000
+      M10_URL: http://scorer:8000
+      M11_URL: http://verdict:8000
+      M12_URL: http://critic:8000
+      M13_URL: http://agentops:8000
+      BUDGET_CONFIG: /app/config/budgets.json
+    healthcheck: *python_health
+
+  scouts:
+    image: idea-generator-scouts:local
+    build: {context: ., dockerfile: services/scouts/Dockerfile}
+    healthcheck: *python_health
+
+  tools:
+    image: idea-generator-tools:local
+    build: {context: ., dockerfile: services/tools/Dockerfile}
+    environment: {REDIS_URL: redis://redis:6379/0}
+    depends_on: {redis: {condition: service_healthy}}
+    healthcheck: *python_health
+
+  kb:
+    image: idea-generator-kb:local
+    build: {context: ., dockerfile: services/kb/Dockerfile}
+    environment: {REDIS_URL: redis://redis:6379/0}
+    depends_on: {redis: {condition: service_healthy}}
+    healthcheck: *python_health
+
+  analyst:
+    image: idea-generator-analyst:local
+    build: {context: ., dockerfile: services/analyst/Dockerfile}
+    healthcheck: *python_health
+
+  ideation:
+    image: idea-generator-ideation:local
+    build: {context: ., dockerfile: services/ideation/Dockerfile}
+    healthcheck: *python_health
+
+  validators:
+    image: idea-generator-validators:local
+    build: {context: ., dockerfile: services/validators/Dockerfile}
+    healthcheck: *python_health
+
+  scorer:
+    image: idea-generator-scorer:local
+    build: {context: ., dockerfile: services/scorer/Dockerfile}
+    environment:
+      SCORER_MODE: ${SCORER_MODE:-recorded}
+      SCORER_MODEL: ${SCORER_MODEL:-qwen2.5:3b}
+      OLLAMA_FALLBACK_MODEL: ${OLLAMA_FALLBACK_MODEL:-qwen2.5:7b}
+      OLLAMA_BASE_URL: http://ollama:11434
+    depends_on: {ollama: {condition: service_healthy}}
+    healthcheck: *python_health
+
+  verdict:
+    image: idea-generator-verdict:local
+    build: {context: ., dockerfile: services/verdict/Dockerfile}
+    environment: {DECISION_CONFIG: /app/config/decision.json}
+    healthcheck: *python_health
+
+  critic:
+    image: idea-generator-critic:local
+    build: {context: ., dockerfile: services/critic/Dockerfile}
+    healthcheck: *python_health
+
+  agentops:
+    image: idea-generator-agentops:local
+    build: {context: ., dockerfile: services/agentops/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea}:${POSTGRES_PASSWORD:-idea-local}@postgres:5432/${POSTGRES_DB:-idea_generator}
+      TRACE_DIR: /traces
+    volumes: [trace_data:/traces]
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck: *python_health
+
+  ui:
+    image: idea-generator-ui:local
+    build: {context: ., dockerfile: services/ui/Dockerfile}
+    environment: {PUBLIC_API_BASE_URL: "${PUBLIC_API_BASE_URL:-/api}"}
+    ports: ["8080:8080"]
+    depends_on: {gateway: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_models:
+  trace_data:
