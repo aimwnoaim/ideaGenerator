@@ -6,6 +6,8 @@ COPY services/ui/ ./
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24
+USER root
+RUN apk add --no-cache brotli-libs=1.2.1-r0
 COPY services/ui/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /ui/dist /usr/share/nginx/html
 COPY services/ui/docker-entrypoint.d/40-config.sh /docker-entrypoint.d/40-config.sh

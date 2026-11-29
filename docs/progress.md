@@ -23,7 +23,7 @@
 - `docker compose config --quiet` — passed; this validates Compose syntax only, not container startup.
 - `kubectl kustomize k8s/base` — passed.
 - `git diff --check` — passed.
-- Initial GitHub Actions runs on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Run 2 failed on the invalid Trivy image namespace. Run 3 used the corrected namespace and caught a critical PyJWT finding, fixed by pinning 2.15.1, plus critical SQLite/zlib findings in Debian Bookworm. Service images now use the official pinned Trixie base; the next image scan is pending.
+- Initial GitHub Actions runs on PR #2: Python checks, UI checks, verdict-engine, retrieval-quality, and manifest-validation passed. Run 2 failed on the invalid Trivy image namespace. Run 3 used the corrected namespace and caught a critical PyJWT finding, fixed by pinning 2.15.1, plus critical SQLite/zlib findings in Debian Bookworm. Run 5 cleared the Python image scans after switching to Trixie, then caught an Alpine Brotli finding in the UI runtime. The UI Dockerfile now pins the fixed `brotli-libs` package; the next scan is pending.
 - `npm audit` could not reach registry.npmjs.org in this session; the initial install reported 6 advisories (2 critical, 1 high, 3 moderate). Recheck with network before merge.
 
 ## Known gaps / external acceptance
