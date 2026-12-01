@@ -8,8 +8,9 @@
 - [ ] Minikube `kubectl get pods -n idea-validator` with all pods Running.
 - [ ] Rollout failure followed by `kubectl rollout undo` and a healthy gateway.
 - [ ] NetworkPolicy denial from non-M5 and successful external request from M5.
-- [ ] UI profile, Discover results, verdict, challenge, what-if version 2 and insufficient-evidence screens as those features land.
+- [ ] UI profile and verdict card with gates, all six cited scores, confidence, weights, sensitivity/BORDERLINE and what-would-make-GO.
+- [ ] Insufficient-evidence card showing the missing evidence reason; later-phase Discover, challenge and what-if UI after those features land.
 - [ ] M13 trace, cost/cache dashboard and drift report.
-- [ ] Retrieval result and base/fine-tuned/fallback scorer comparison.
+- [ ] Retrieval comparison, drift report and measured base/fine-tuned/fallback scorer comparison.
 
 Capture screenshots only after each referenced human-controlled service or later-phase feature exists; do not use mock screenshots as acceptance evidence.

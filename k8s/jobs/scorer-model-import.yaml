@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: scorer-model-import, namespace: idea-validator}
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: import-gguf
+        image: ollama/ollama:0.40.19
+        command: ["sh", "-c", "ollama create \"$MODEL_NAME\" -f /models/scorer.Modelfile"]
+        env:
+        - {name: OLLAMA_HOST, value: http://scorer-model:11434}
+        - {name: MODEL_NAME, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
+        volumeMounts: [{name: model-assets, mountPath: /models, readOnly: true}]
+      volumes:
+      - name: model-assets
+        persistentVolumeClaim: {claimName: scorer-model-assets}

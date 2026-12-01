@@ -1,6 +1,6 @@
 # Idea Generator with Go / No-Go
 
-CS4032 semester project. Phase 1 provides the running service skeleton, shared contracts, profile/session storage, and an observable validate path. The verdict is always computed by M11 code; model services return scores only.
+CS4032 semester project. The repository contains the Phase 1 platform plus Phase 2 data collection, KB and niche services and Phase 3 rubrics, scorer, validator, deterministic verdict engine and verdict card. The verdict is always computed by M11 code; model services return evidence-cited scores only. See `docs/progress.md` for implemented work, exact verification, acceptance gaps and required human steps.
 
 ## Start locally
 
@@ -10,17 +10,19 @@ CS4032 semester project. Phase 1 provides the running service skeleton, shared c
 4. Open `http://localhost:8080` (UI) or `http://localhost:8000/docs` (API).
 5. Register, save a profile, start Validate, and watch progress in the run screen.
 
-The first Ollama model is pulled separately with `scripts/pull_models.sh`. It is not pulled automatically on `docker compose up` because model downloads are large. Local defaults are configurable in `.env`.
+Open models are pulled separately with `scripts/pull_models.sh`; downloads are not automatic. The small scorer uses the isolated `scorer-model` Ollama service and the larger fallback, extractor and embedding model use `ollama`. `SCORER_MODE=base` clearly marks the untrained local model; switch to `finetuned` only after a reviewed model import. The local scorer does not call hosted model APIs.
 
 ## Development checks
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-python -m ruff check .
+python -m ruff check libs services scripts tests jobs
+python -m ruff format --check libs services scripts tests jobs
 python -m mypy libs services
-cd services/ui && npm ci && npm test && npm run lint
+cd services/ui && npm ci && npm run lint && npm test && npm run build
 python scripts/export_schemas.py
+python -m scripts.validate_rubrics
 ```
 
 ## Kubernetes
@@ -31,8 +33,8 @@ Use `scripts/minikube_bootstrap.sh` to start Minikube with a NetworkPolicy enfor
 
 - `services/`: M1-M13, UI, and Ollama wrapper
 - `libs/schemas/`: canonical Pydantic contracts
-- `jobs/`: ingestion, fine-tuning, evaluation skeletons
-- `rubrics/`, `config/`, `eval/`: versioned decision inputs and gates
+- `jobs/`: ingestion, fine-tuning, human review, model comparison and verdict evaluation/tuning workflows
+- `rubrics/`, `prompts/`, `config/`, `eval/`: versioned scoring/decision inputs and evaluation workflows
 - `k8s/`: namespace, workloads, policies and jobs
 - `docs/`: decisions, progress, AI log, screenshots and conflict exercise
 - `.github/workflows/`: PR verification and GHCR publishing

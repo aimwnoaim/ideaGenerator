@@ -240,6 +240,7 @@ spec:
         - {name: REDIS_URL, value: redis://redis:6379/0}
         - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
         - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: M13_URL, value: http://agentops:8000}
         - {name: OLLAMA_EMBEDDING_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_EMBEDDING_MODEL}}}
         - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
@@ -281,6 +282,7 @@ spec:
         env:
         - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
         - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: M13_URL, value: http://agentops:8000}
         - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
@@ -391,10 +393,12 @@ spec:
         ports: [{name: http, containerPort: 8000}]
         envFrom: [{configMapRef: {name: app-config}}]
         env:
-        - {name: SCORER_MODE, value: recorded}
+        - {name: SCORER_MODE, valueFrom: {configMapKeyRef: {name: app-config, key: SCORER_MODE}}}
         - {name: SCORER_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         - {name: OLLAMA_FALLBACK_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_FALLBACK_MODEL}}}
         - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: SCORER_MODEL_BASE_URL, value: http://scorer-model:11434}
+        - {name: M13_URL, value: http://agentops:8000}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}

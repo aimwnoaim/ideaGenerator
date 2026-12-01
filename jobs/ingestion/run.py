@@ -2,9 +2,9 @@
 
 import json
 import os
+import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
-import urllib.request
 
 
 def post(url: str, body: dict, timeout: int = 180) -> dict:
@@ -52,7 +52,11 @@ def main() -> None:
     result_dir.mkdir(parents=True, exist_ok=True)
     filename = result_dir / f"drift_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}.json"
     filename.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"drift_report": str(filename), "card_count_change": report["card_count_change"]}))
+    print(
+        json.dumps(
+            {"drift_report": str(filename), "card_count_change": report["card_count_change"]}
+        )
+    )
 
 
 if __name__ == "__main__":
