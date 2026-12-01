@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "engine_version": {
+      "default": "m6@v1",
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "limit": {
+      "default": 10,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "niche": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Niche"
+    },
+    "profile_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Profile Version",
+      "type": "integer"
+    },
+    "published_after": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published After"
+    },
+    "query": {
+      "title": "Query",
+      "type": "string"
+    },
+    "rubric_version": {
+      "default": "r1",
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "title": "SearchRequest",
+  "type": "object"
+}

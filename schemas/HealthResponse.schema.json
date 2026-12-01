@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "module": {
+      "title": "Module",
+      "type": "string"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "module"
+  ],
+  "title": "HealthResponse",
+  "type": "object"
+}

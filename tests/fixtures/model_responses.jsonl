@@ -1,0 +1,2 @@
+{"case":"valid_demand_score","content":"{\"score\":3.5,\"confidence\":0.8,\"evidence_ids\":[\"card_0#c0\"],\"reason\":\"Repeated reports describe the same pain.\"}"}
+{"case":"invalid_json_then_fallback","content":"score: probably high"}

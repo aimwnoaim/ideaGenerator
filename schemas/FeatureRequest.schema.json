@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "idea": {
+      "title": "Idea",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idea",
+    "evidence_ids"
+  ],
+  "title": "FeatureRequest",
+  "type": "object"
+}

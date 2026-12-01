@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: evaluation-placeholder, namespace: idea-validator}
+spec:
+  backoffLimit: 0
+  template:
+    metadata: {labels: {app: verdict}}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: evaluation
+        image: ghcr.io/aimwnoaim/ideagenerator-verdict:__IMAGE_TAG__
+        command: [python, -c, "print('Evaluation Job placeholder')"]

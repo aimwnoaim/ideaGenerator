@@ -1,0 +1,19 @@
+dimension: demand_pain
+version: 1
+scale: 0-5
+anchors:
+  0: "No public evidence identifies the problem."
+  1: "One weak or old mention."
+  2: "Two isolated mentions with no repeated signal."
+  3: "Several reports describe a recurring problem."
+  4: "Independent users repeatedly report costly pain."
+  5: "Five or more independent sources across two platforms show recurring recent pain."
+features: [independent_sources, platform_count, profile_fit, freshness]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - {input: "Phase 1 placeholder: No public evidence identifies the problem.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: One weak or old mention.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Two isolated mentions with no repeated signal.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Several reports describe a recurring problem.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Independent users repeatedly report costly pain.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Five or more independent sources across two platforms show recurring recent pain.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}

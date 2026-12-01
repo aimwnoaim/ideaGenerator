@@ -1,0 +1,19 @@
+dimension: risk
+version: 1
+scale: 0-5
+anchors:
+  0: "Known legal, privacy or safety blocker."
+  1: "High unresolved exposure with little mitigation."
+  2: "Material risk and weak controls."
+  3: "Manageable risk with a concrete mitigation."
+  4: "Low residual risk and clear controls."
+  5: "No identified blocker; safeguards are verified and proportionate."
+features: [independent_sources, platform_count, profile_fit, freshness]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - {input: "Phase 1 placeholder: Known legal, privacy or safety blocker.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: High unresolved exposure with little mitigation.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Material risk and weak controls.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Manageable risk with a concrete mitigation.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Low residual risk and clear controls.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: No identified blocker; safeguards are verified and proportionate.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}

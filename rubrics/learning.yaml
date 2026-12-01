@@ -1,0 +1,19 @@
+dimension: learning
+version: 1
+scale: 0-5
+anchors:
+  0: "Does not serve the student's stated goal."
+  1: "Little relevant learning or portfolio value."
+  2: "Some relevant learning, weak demonstration."
+  3: "Useful learning with a credible demo."
+  4: "Strong alignment and a demonstrable outcome."
+  5: "Excellent fit to goals and a compelling, reviewable artifact."
+features: [independent_sources, platform_count, profile_fit, freshness]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - {input: "Phase 1 placeholder: Does not serve the student's stated goal.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Little relevant learning or portfolio value.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Some relevant learning, weak demonstration.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Useful learning with a credible demo.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Strong alignment and a demonstrable outcome.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Excellent fit to goals and a compelling, reviewable artifact.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}

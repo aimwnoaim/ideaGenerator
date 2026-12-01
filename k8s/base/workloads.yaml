@@ -1,0 +1,558 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: gateway}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: gateway}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: gateway
+        image: ghcr.io/aimwnoaim/ideagenerator-gateway:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: M2_URL, value: http://profile:8000}
+        - {name: M3_URL, value: http://orchestrator:8000}
+        - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: app-secrets, key: JWT_SECRET}}}
+        - {name: CORS_ORIGINS, valueFrom: {configMapKeyRef: {name: app-config, key: CORS_ORIGINS}}}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: idea-validator
+spec:
+  selector: {app: gateway}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: profile}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: profile}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      initContainers:
+      - name: database-migration
+        image: ghcr.io/aimwnoaim/ideagenerator-profile:__IMAGE_TAG__
+        command: ["alembic", "upgrade", "head"]
+        env:
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+      containers:
+      - name: profile
+        image: ghcr.io/aimwnoaim/ideagenerator-profile:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: app-secrets, key: JWT_SECRET}}}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile
+  namespace: idea-validator
+spec:
+  selector: {app: profile}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: orchestrator}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: orchestrator}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: orchestrator
+        image: ghcr.io/aimwnoaim/ideagenerator-orchestrator:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: M4_URL, value: http://scouts:8000}
+        - {name: M5_URL, value: http://tools:8000}
+        - {name: M6_URL, value: http://kb:8000}
+        - {name: M7_URL, value: http://analyst:8000}
+        - {name: M9_URL, value: http://validators:8000}
+        - {name: M10_URL, value: http://scorer:8000}
+        - {name: M11_URL, value: http://verdict:8000}
+        - {name: M12_URL, value: http://critic:8000}
+        - {name: M13_URL, value: http://agentops:8000}
+        - {name: BUDGET_CONFIG, value: /app/config/budgets.json}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        volumeMounts:
+        - {name: budget-config, mountPath: /app/config/budgets.json, subPath: budgets.json, readOnly: true}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+      volumes:
+      - name: budget-config
+        configMap: {name: budget-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: idea-validator
+spec:
+  selector: {app: orchestrator}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scouts
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: scouts}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: scouts}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: scouts
+        image: ghcr.io/aimwnoaim/ideagenerator-scouts:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scouts
+  namespace: idea-validator
+spec:
+  selector: {app: scouts}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tools
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: m5}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: m5}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: tools
+        image: ghcr.io/aimwnoaim/ideagenerator-tools:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tools
+  namespace: idea-validator
+spec:
+  selector: {app: m5}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kb
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: kb}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: kb}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: kb
+        image: ghcr.io/aimwnoaim/ideagenerator-kb:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: REDIS_URL, value: redis://redis:6379/0}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kb
+  namespace: idea-validator
+spec:
+  selector: {app: kb}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyst
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: analyst}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: analyst}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: analyst
+        image: ghcr.io/aimwnoaim/ideagenerator-analyst:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analyst
+  namespace: idea-validator
+spec:
+  selector: {app: analyst}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ideation
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ideation}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: ideation}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: ideation
+        image: ghcr.io/aimwnoaim/ideagenerator-ideation:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ideation
+  namespace: idea-validator
+spec:
+  selector: {app: ideation}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: validators
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: validators}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: validators}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: validators
+        image: ghcr.io/aimwnoaim/ideagenerator-validators:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: validators
+  namespace: idea-validator
+spec:
+  selector: {app: validators}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: scorer}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: scorer}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: scorer
+        image: ghcr.io/aimwnoaim/ideagenerator-scorer:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: SCORER_MODE, value: recorded}
+        - {name: SCORER_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
+        - {name: OLLAMA_FALLBACK_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_FALLBACK_MODEL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scorer
+  namespace: idea-validator
+spec:
+  selector: {app: scorer}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verdict
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: verdict}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: verdict}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: verdict
+        image: ghcr.io/aimwnoaim/ideagenerator-verdict:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: DECISION_CONFIG, value: /app/config/decision.json}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        volumeMounts:
+        - {name: decision-config, mountPath: /app/config/decision.json, subPath: decision.json, readOnly: true}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+      volumes:
+      - name: decision-config
+        configMap: {name: decision-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: verdict
+  namespace: idea-validator
+spec:
+  selector: {app: verdict}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: critic
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: critic}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: critic}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: critic
+        image: ghcr.io/aimwnoaim/ideagenerator-critic:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: critic
+  namespace: idea-validator
+spec:
+  selector: {app: critic}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentops
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: agentops}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: agentops}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: agentops
+        image: ghcr.io/aimwnoaim/ideagenerator-agentops:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8000}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: TRACE_DIR, value: /traces}
+        readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        volumeMounts:
+        - {name: traces, mountPath: /traces}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+      volumes:
+      - name: traces
+        persistentVolumeClaim: {claimName: trace-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentops
+  namespace: idea-validator
+spec:
+  selector: {app: agentops}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ui
+  namespace: idea-validator
+  annotations: {idea-validator/resources: to-be-measured}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ui}}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: ui}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, fsGroup: 101, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: ui
+        image: ghcr.io/aimwnoaim/ideagenerator-ui:__IMAGE_TAG__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8080}]
+        envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: PUBLIC_API_BASE_URL, value: /api}
+        readinessProbe: {httpGet: {path: /ready, port: 8080}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8080}, initialDelaySeconds: 10, periodSeconds: 10}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 750m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ui
+  namespace: idea-validator
+spec:
+  selector: {app: ui}
+  ports: [{name: http, port: 8080, targetPort: 8080}]

@@ -1,0 +1,20 @@
+{"query":"course planning pain","expected_platform":"hackernews","expected_result_min":1}
+{"query":"team onboarding workflow","expected_platform":"github","expected_result_min":1}
+{"query":"student focus timer","expected_platform":"producthunt","expected_result_min":1}
+{"query":"open source issue triage","expected_platform":"github","expected_result_min":1}
+{"query":"small business invoicing","expected_platform":"hackernews","expected_result_min":1}
+{"query":"education note sharing","expected_platform":"reddit","expected_result_min":1}
+{"query":"developer docs search","expected_platform":"github","expected_result_min":1}
+{"query":"budget meal planning","expected_platform":"producthunt","expected_result_min":1}
+{"query":"campus event discovery","expected_platform":"reddit","expected_result_min":1}
+{"query":"research citation manager","expected_platform":"hackernews","expected_result_min":1}
+{"query":"accessibility audit tool","expected_platform":"github","expected_result_min":1}
+{"query":"volunteer shift scheduling","expected_platform":"producthunt","expected_result_min":1}
+{"query":"local repair marketplace","expected_platform":"reddit","expected_result_min":1}
+{"query":"personal knowledge graph","expected_platform":"hackernews","expected_result_min":1}
+{"query":"privacy friendly analytics","expected_platform":"github","expected_result_min":1}
+{"query":"language practice partner","expected_platform":"producthunt","expected_result_min":1}
+{"query":"lab equipment booking","expected_platform":"reddit","expected_result_min":1}
+{"query":"team project feedback","expected_platform":"hackernews","expected_result_min":1}
+{"query":"open source maintainer funding","expected_platform":"github","expected_result_min":1}
+{"query":"beginner coding mentor","expected_platform":"producthunt","expected_result_min":1}

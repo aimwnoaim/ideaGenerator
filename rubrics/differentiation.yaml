@@ -1,0 +1,19 @@
+dimension: differentiation
+version: 1
+scale: 0-5
+anchors:
+  0: "No distinction from existing products."
+  1: "Only a cosmetic difference."
+  2: "Small improvement with easy copying."
+  3: "Clear niche or workflow difference."
+  4: "Strong unmet need addressed in a distinct way."
+  5: "Defensible and evidence-backed differentiation for a defined user."
+features: [independent_sources, platform_count, profile_fit, freshness]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - {input: "Phase 1 placeholder: No distinction from existing products.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Only a cosmetic difference.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Small improvement with easy copying.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Clear niche or workflow difference.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Strong unmet need addressed in a distinct way.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Defensible and evidence-backed differentiation for a defined user.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}

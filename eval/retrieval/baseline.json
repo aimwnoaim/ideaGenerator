@@ -1,0 +1,8 @@
+{
+  "version": "retrieval-baseline@v1",
+  "status": "placeholder",
+  "metric": "recall_at_5",
+  "minimum": 0.0,
+  "observed": null,
+  "note": "Phase 1 CI verifies the 20-query hand-written set exists. Measure and replace the placeholder after the real KB index lands."
+}

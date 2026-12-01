@@ -1,0 +1,16 @@
+name: Feature
+description: One small, reviewable project task
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Expected behavior and module (M1-M14)
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks
+    validations:
+      required: true

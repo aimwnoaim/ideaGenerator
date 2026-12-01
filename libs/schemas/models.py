@@ -1,0 +1,404 @@
+"""Canonical Pydantic contracts shared by every module."""
+
+from datetime import UTC, date, datetime
+from enum import StrEnum
+from typing import Annotated, Any
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+RunId = Annotated[str, Field(pattern=r"^run_[A-Za-z0-9_-]{1,64}$")]
+
+
+class Goal(StrEnum):
+    STARTUP = "startup"
+    PORTFOLIO = "portfolio"
+    COURSE_PROJECT = "course_project"
+
+
+class Compute(StrEnum):
+    LAPTOP = "laptop"
+    FREE_GPU = "free_gpu"
+    PAID = "paid"
+
+
+class VerdictName(StrEnum):
+    GO = "GO"
+    PIVOT = "PIVOT"
+    NO_GO = "NO-GO"
+    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+
+
+class Stability(StrEnum):
+    STABLE = "STABLE"
+    BORDERLINE = "BORDERLINE"
+
+
+class Dimension(StrEnum):
+    DEMAND_PAIN = "demand_pain"
+    COMPETITION = "competition"
+    DIFFERENTIATION = "differentiation"
+    FEASIBILITY = "feasibility"
+    RISK = "risk"
+    LEARNING = "learning"
+
+
+class IdeaCard(Contract):
+    id: str
+    name: str
+    summary: str
+    problem: str
+    customer: str
+    niche_tags: list[str] = Field(default_factory=list)
+    stage: str = "unknown"
+    funding_usd: int | None = Field(default=None, ge=0)
+    source: str
+    url: HttpUrl
+    published_at: date | None = None
+    fetched_at: date
+    text: str
+
+
+class StudentProfile(Contract):
+    user_id: str
+    skills: list[str] = Field(default_factory=list, max_length=50)
+    hours_per_week: int = Field(ge=1, le=168)
+    weeks_available: int = Field(ge=1, le=104)
+    team_size: int = Field(ge=1, le=100)
+    compute: Compute
+    goal: Goal
+    interests: list[str] = Field(default_factory=list, max_length=50)
+    profile_version: int = Field(default=1, ge=1)
+
+
+class EvidenceItem(Contract):
+    evidence_id: str
+    card_id: str
+    quote: str
+    source: str
+    url: HttpUrl
+    retrieved_at: datetime
+
+
+class DimensionScore(Contract):
+    dimension: Dimension
+    score: float = Field(ge=0, le=5)
+    confidence: float = Field(ge=0, le=1)
+    evidence_ids: list[str] = Field(min_length=1)
+    features: dict[str, float | int | str | bool] = Field(default_factory=dict)
+    reason: str
+    rubric_version: str
+    model: str
+    tokens_in: int = Field(default=0, ge=0)
+    tokens_out: int = Field(default=0, ge=0)
+    cost_usd: float = Field(default=0, ge=0)
+
+
+class GateStatus(StrEnum):
+    PASS = "pass"
+    FAIL = "fail"
+
+
+class GateResults(Contract):
+    evidence: GateStatus
+    feasibility: GateStatus
+    risk: GateStatus
+    duplicate: GateStatus
+
+
+class Thresholds(Contract):
+    T_go: float = Field(default=70, ge=0, le=100)
+    T_no: float = Field(default=50, ge=0, le=100)
+    floor: float = Field(default=1.5, ge=0, le=5)
+
+
+class Sensitivity(Contract):
+    runs: int = Field(ge=0)
+    flipped: int = Field(ge=0)
+
+
+class WhatWouldMakeGo(Contract):
+    change: str
+    new_score: float = Field(ge=0, le=100)
+    new_verdict: VerdictName
+
+
+class Verdict(Contract):
+    idea_id: str
+    version: int = Field(ge=1)
+    run_id: RunId
+    verdict: VerdictName
+    stability: Stability
+    score: float = Field(ge=0, le=100)
+    confidence: float = Field(ge=0, le=1)
+    gates: GateResults
+    weights: dict[Dimension, float]
+    thresholds: Thresholds
+    scores: list[DimensionScore] = Field(min_length=6, max_length=6)
+    weakest_dimension: Dimension | None = None
+    what_would_make_go: list[WhatWouldMakeGo] = Field(default_factory=list)
+    sensitivity: Sensitivity
+    versions: dict[str, str]
+
+
+class TraceKind(StrEnum):
+    TOOL_CALL = "tool_call"
+    LLM_CALL = "llm_call"
+    DECISION = "decision"
+
+
+class TraceRecord(Contract):
+    run_id: RunId
+    step_id: int = Field(ge=0)
+    parent_step: int | None = Field(default=None, ge=0)
+    agent: str
+    kind: TraceKind
+    tool: str | None = None
+    input: str = ""
+    output: str = ""
+    tokens_in: int = Field(default=0, ge=0)
+    tokens_out: int = Field(default=0, ge=0)
+    cost_usd: float = Field(default=0, ge=0)
+    latency_ms: int = Field(default=0, ge=0)
+    retries: int = Field(default=0, ge=0)
+    model: str | None = None
+    cache_hit: bool = False
+    error: str | None = None
+    ts: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class RegisterRequest(Contract):
+    email: str = Field(pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=320)
+    password: str = Field(min_length=12, max_length=256)
+
+
+class AuthResponse(Contract):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class LoginRequest(RegisterRequest):
+    pass
+
+
+class ProfileUpdate(Contract):
+    skills: list[str] = Field(default_factory=list, max_length=50)
+    hours_per_week: int = Field(ge=1, le=168)
+    weeks_available: int = Field(ge=1, le=104)
+    team_size: int = Field(ge=1, le=100)
+    compute: Compute
+    goal: Goal
+    interests: list[str] = Field(default_factory=list, max_length=50)
+
+
+class DiscoverRequest(Contract):
+    niche: str | None = None
+    limit: int = Field(default=10, ge=1, le=50)
+
+
+class DiscoveryOrchestrationRequest(Contract):
+    run_id: RunId
+    user_id: str
+    request: DiscoverRequest
+
+
+class DiscoveryOrchestrationResponse(Contract):
+    status: str
+    run_id: RunId
+    ideas: list[str] = Field(default_factory=list)
+
+
+class ValidateRequest(Contract):
+    idea: str = Field(min_length=5, max_length=10000)
+
+
+class RunResponse(Contract):
+    run_id: RunId
+    status: str
+
+
+class RunStatus(Contract):
+    run_id: RunId
+    status: str
+    result: Verdict | None = None
+    error: str | None = None
+
+
+class RunOrchestrationRequest(Contract):
+    run_id: RunId
+    idea_id: str
+    idea: str
+    profile: StudentProfile
+    event_callback: HttpUrl
+
+
+class ProgressEvent(Contract):
+    run_id: RunId
+    agent: str
+    kind: str
+    message: str
+    tool: str | None = None
+    spend_usd: float = Field(default=0, ge=0)
+    ts: datetime = Field(default_factory=datetime.utcnow)
+
+
+class AnswerRequest(Contract):
+    answer: str
+
+
+class ApprovalRequest(Contract):
+    decision: str = Field(pattern="^(approve|decline)$")
+
+
+class ChallengeRequest(Contract):
+    claim: str
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class WhatIfRequest(Contract):
+    change: str
+
+
+class CompareRequest(Contract):
+    idea_ids: list[str] = Field(min_length=2, max_length=2)
+
+
+class FetchRequest(Contract):
+    url: HttpUrl
+
+
+class SearchRequest(Contract):
+    query: str
+    niche: str | None = None
+    source: str | None = None
+    published_after: date | None = None
+    limit: int = Field(default=10, ge=1, le=100)
+    profile_version: int = Field(default=1, ge=1)
+    rubric_version: str = "r1"
+    engine_version: str = "m6@v1"
+
+
+class SearchResponse(Contract):
+    evidence: list[EvidenceItem]
+    cache_hit: bool = False
+
+
+class ScoreRequest(Contract):
+    dimension: Dimension
+    rubric: str
+    idea: str
+    evidence: list[EvidenceItem] = Field(min_length=1)
+
+
+class ScoreResponse(DimensionScore):
+    pass
+
+
+class VerdictRequest(Contract):
+    idea_id: str
+    version: int = 1
+    run_id: RunId
+    profile: StudentProfile
+    scores: list[DimensionScore] = Field(min_length=6, max_length=6)
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    estimated_hours: float = Field(ge=0)
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
+    rubric_version: str = "r1"
+
+
+class WhatIfVerdictRequest(Contract):
+    change: str
+    candidate: VerdictRequest
+
+
+class ClaimCheck(Contract):
+    claim: str
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class ClaimCheckRequest(Contract):
+    claims: list[ClaimCheck] = Field(min_length=1)
+    available_evidence_ids: list[str] = Field(default_factory=list)
+
+
+class ClaimCheckResult(Contract):
+    claim: str
+    supported: bool
+    evidence_ids: list[str]
+    reason: str
+
+
+class ClaimCheckResponse(Contract):
+    results: list[ClaimCheckResult]
+
+
+class TraceWriteResponse(Contract):
+    accepted: bool
+
+
+class GenericResponse(Contract):
+    status: str
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+class RuntimeConfig(Contract):
+    apiBaseUrl: str
+
+
+class HealthResponse(Contract):
+    status: str
+    module: str
+
+
+class ScoutRequest(Contract):
+    idea: str | None = None
+    niche: str | None = None
+
+
+class ScoutResponse(Contract):
+    status: str
+    sources: list[str]
+    scheduled: bool
+
+
+class FeatureRequest(Contract):
+    idea: str
+    evidence_ids: list[str]
+
+
+class FeatureResponse(Contract):
+    n_sources: int = Field(ge=0)
+    n_platforms: int = Field(ge=0)
+    trend_growth: float
+    cache_hit: bool
+
+
+class IdeaGenerationRequest(Contract):
+    profile: StudentProfile
+    niche: str | None = None
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class IdeaGenerationResponse(Contract):
+    ideas: list[str]
+    evidence_ids: list[str]
+    rounds: int = Field(ge=0, le=3)
+
+
+class ValidationPlanRequest(Contract):
+    idea: str
+    profile: StudentProfile
+
+
+class ValidationPlanResponse(Contract):
+    scorers: list[str]
+    parallel: bool
+
+
+class TraceRecordsResponse(Contract):
+    records: list[TraceRecord]

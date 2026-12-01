@@ -1,0 +1,14 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "change": {
+      "title": "Change",
+      "type": "string"
+    }
+  },
+  "required": [
+    "change"
+  ],
+  "title": "WhatIfRequest",
+  "type": "object"
+}

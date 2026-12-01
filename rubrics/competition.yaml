@@ -1,0 +1,19 @@
+dimension: competition
+version: 1
+scale: 0-5
+anchors:
+  0: "Many strong direct competitors dominate the exact segment."
+  1: "Several capable direct competitors with little room."
+  2: "Established competitors serve most stated needs."
+  3: "Some competitors, with a visible underserved segment."
+  4: "Few weak direct competitors in the target segment."
+  5: "No strong direct competitor addresses this user's core need."
+features: [independent_sources, platform_count, profile_fit, freshness]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - {input: "Phase 1 placeholder: Many strong direct competitors dominate the exact segment.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Several capable direct competitors with little room.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Established competitors serve most stated needs.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Some competitors, with a visible underserved segment.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: Few weak direct competitors in the target segment.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
+  - {input: "Phase 1 placeholder: No strong direct competitor addresses this user's core need.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}
