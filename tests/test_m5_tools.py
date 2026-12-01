@@ -52,7 +52,7 @@ def test_rate_limit_is_per_domain(monkeypatch):
 def test_cache_returns_prior_sanitized_response(monkeypatch):
     calls = []
 
-    def upstream(url):
+    def upstream(url, *_args):
         calls.append(url)
         return 200, "useful text", "text/plain"
 

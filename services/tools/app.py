@@ -68,17 +68,24 @@ def _robots_allows(client: httpx.Client, url: str) -> bool:
     return True
 
 
-def _request(url: str) -> tuple[int, str, str]:
+def _request(url: str, method: str = "GET", body: dict | None = None) -> tuple[int, str, str]:
     max_bytes = int(os.getenv("M5_MAX_RESPONSE_BYTES", "2000000"))
     timeout = float(os.getenv("M5_TIMEOUT_SECONDS", "12"))
-    with httpx.Client(
-        follow_redirects=False, timeout=timeout, headers={"User-Agent": USER_AGENT}
-    ) as client:
+    headers = {"User-Agent": USER_AGENT}
+    parsed = urlparse(url)
+    for host, secret in (
+        ("api.github.com", "GITHUB_TOKEN"),
+        ("api.producthunt.com", "PRODUCT_HUNT_TOKEN"),
+        ("oauth.reddit.com", "REDDIT_TOKEN"),
+    ):
+        if parsed.hostname == host and os.getenv(secret):
+            headers["Authorization"] = f"Bearer {os.environ[secret]}"
+    with httpx.Client(follow_redirects=False, timeout=timeout, headers=headers) as client:
         if not _robots_allows(client, url):
             raise HTTPException(403, "robots.txt disallows this URL")
         for attempt in range(3):
             try:
-                response = client.get(url)
+                response = client.request(method, url, json=body if method == "POST" else None)
             except httpx.TimeoutException as exc:
                 if attempt == 2:
                     raise HTTPException(504, "upstream request timed out") from exc
@@ -106,6 +113,11 @@ def fetch(payload: FetchRequest) -> GenericResponse:
     # API hosts are deliberately constrained to their public read-only endpoints.
     if host == "api.github.com" and not parsed.path.startswith(("/repos/", "/search/", "/orgs/")):
         raise HTTPException(400, "GitHub endpoint is outside the public read-only API allow-list")
+    if payload.method == "POST":
+        if host != "api.producthunt.com" or parsed.path != "/v2/api/graphql" or not payload.body:
+            raise HTTPException(400, "POST is limited to Product Hunt's GraphQL read API")
+        if "mutation" in str(payload.body.get("query", "")).lower():
+            raise HTTPException(400, "M5 refuses mutating API operations")
     try:
         key = f"m5:requests:{host}"
         count = redis.incr(key)
@@ -116,7 +128,10 @@ def fetch(payload: FetchRequest) -> GenericResponse:
     if count > int(os.getenv("M5_REQUESTS_PER_MINUTE", "30")):
         raise HTTPException(429, "M5 per-domain rate limit exceeded")
 
-    cache_key = "m5:response:" + hashlib.sha256(url.encode()).hexdigest()
+    request_key = json.dumps(
+        {"url": url, "method": payload.method, "body": payload.body}, sort_keys=True
+    )
+    cache_key = "m5:response:" + hashlib.sha256(request_key.encode()).hexdigest()
     try:
         cached = redis.get(cache_key)
         if cached:
@@ -126,7 +141,7 @@ def fetch(payload: FetchRequest) -> GenericResponse:
     except Exception as exc:
         raise HTTPException(503, "M5 response cache is unavailable") from exc
 
-    status_code, body, content_type = _request(url)
+    status_code, body, content_type = _request(url, payload.method, payload.body)
     clean, findings = sanitize_page(body)
     result = {
         "url": url,

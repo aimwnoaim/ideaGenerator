@@ -47,6 +47,13 @@ def env_block(name: str) -> str:
 """,
         "kb": """        - {name: REDIS_URL, value: redis://redis:6379/0}
 """,
+        "scouts": """        - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: M5_URL, value: http://tools:8000}
+""",
+        "tools": """        - {name: GITHUB_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: GITHUB_TOKEN, optional: true}}}
+        - {name: PRODUCT_HUNT_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: PRODUCT_HUNT_TOKEN, optional: true}}}
+        - {name: REDDIT_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: REDDIT_TOKEN, optional: true}}}
+""",
         "scorer": """        - {name: SCORER_MODE, value: recorded}
         - {name: SCORER_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         - {name: OLLAMA_FALLBACK_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_FALLBACK_MODEL}}}

@@ -1,9 +1,8 @@
 apiVersion: batch/v1
 kind: CronJob
-metadata: {name: scout-placeholder, namespace: idea-validator}
+metadata: {name: scout-hackernews, namespace: idea-validator}
 spec:
-  suspend: true
-  schedule: "0 */6 * * *"
+  schedule: "0 * * * *"
   jobTemplate:
     spec:
       template:
@@ -13,21 +12,36 @@ spec:
           containers:
           - name: scout
             image: ghcr.io/aimwnoaim/ideagenerator-scouts:__IMAGE_TAG__
-            command: [python, -c, "print('Scout CronJob placeholder')"]
+            command: [python, -c, "import json,urllib.request; req=urllib.request.Request('http://scouts:8000/scout',data=json.dumps({'source':'hackernews'}).encode(),headers={'Content-Type':'application/json'}); print(urllib.request.urlopen(req,timeout=180).read().decode())"]
 ---
 apiVersion: batch/v1
 kind: CronJob
-metadata: {name: ingestion-placeholder, namespace: idea-validator}
+metadata: {name: scout-github, namespace: idea-validator}
 spec:
-  suspend: true
-  schedule: "30 */6 * * *"
+  schedule: "15 * * * *"
   jobTemplate:
     spec:
       template:
-        metadata: {labels: {app: kb}}
+        metadata: {labels: {app: scouts}}
         spec:
           restartPolicy: OnFailure
           containers:
-          - name: ingestion
-            image: ghcr.io/aimwnoaim/ideagenerator-kb:__IMAGE_TAG__
-            command: [python, -c, "print('Ingestion CronJob placeholder')"]
+          - name: scout
+            image: ghcr.io/aimwnoaim/ideagenerator-scouts:__IMAGE_TAG__
+            command: [python, -c, "import json,urllib.request; req=urllib.request.Request('http://scouts:8000/scout',data=json.dumps({'source':'github'}).encode(),headers={'Content-Type':'application/json'}); print(urllib.request.urlopen(req,timeout=180).read().decode())"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: scout-producthunt, namespace: idea-validator}
+spec:
+  schedule: "30 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata: {labels: {app: scouts}}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: scout
+            image: ghcr.io/aimwnoaim/ideagenerator-scouts:__IMAGE_TAG__
+            command: [python, -c, "import json,urllib.request; req=urllib.request.Request('http://scouts:8000/scout',data=json.dumps({'source':'producthunt'}).encode(),headers={'Content-Type':'application/json'}); print(urllib.request.urlopen(req,timeout=180).read().decode())"]

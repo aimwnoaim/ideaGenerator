@@ -100,12 +100,22 @@ services:
   scouts:
     image: idea-generator-scouts:local
     build: {context: ., dockerfile: services/scouts/Dockerfile}
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      M5_URL: http://tools:8000
+    depends_on:
+      redis: {condition: service_healthy}
+      tools: {condition: service_started}
     healthcheck: *python_health
 
   tools:
     image: idea-generator-tools:local
     build: {context: ., dockerfile: services/tools/Dockerfile}
-    environment: {REDIS_URL: redis://redis:6379/0}
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      PRODUCT_HUNT_TOKEN: ${PRODUCT_HUNT_TOKEN:-}
+      REDDIT_TOKEN: ${REDDIT_TOKEN:-}
     depends_on: {redis: {condition: service_healthy}}
     healthcheck: *python_health
 

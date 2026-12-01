@@ -35,7 +35,9 @@ APPS = {
 def test_each_service_exposes_health_readiness_and_openapi(module):
     app = APPS[module]
     paths = app.openapi()["paths"]
-    health_route = next(route for route in app.routes if isinstance(route, APIRoute) and route.path == "/health")
+    health_route = next(
+        route for route in app.routes if isinstance(route, APIRoute) and route.path == "/health"
+    )
     health = health_route.endpoint()
     assert health.status == "ok", module
     assert "/ready" in paths

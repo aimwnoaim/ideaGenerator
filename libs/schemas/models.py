@@ -269,6 +269,8 @@ class CompareRequest(Contract):
 
 class FetchRequest(Contract):
     url: HttpUrl
+    method: str = Field(default="GET", pattern="^(GET|POST)$")
+    body: dict[str, Any] | None = None
 
 
 class SearchRequest(Contract):
@@ -356,6 +358,7 @@ class HealthResponse(Contract):
 
 
 class ScoutRequest(Contract):
+    source: str | None = None
     idea: str | None = None
     niche: str | None = None
 
@@ -364,6 +367,10 @@ class ScoutResponse(Contract):
     status: str
     sources: list[str]
     scheduled: bool
+    fetched: int = 0
+    failures: dict[str, str] = Field(default_factory=dict)
+    checkpoint: str | None = None
+    items: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class FeatureRequest(Contract):
