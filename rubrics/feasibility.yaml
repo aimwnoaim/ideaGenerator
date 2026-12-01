@@ -1,19 +1,77 @@
 dimension: feasibility
-version: 1
+version: 2
 scale: 0-5
 anchors:
-  0: "Build cannot fit available time, skills or compute."
-  1: "Severe capability and schedule gaps."
-  2: "Major scope cuts are needed."
-  3: "Achievable with one meaningful constraint."
-  4: "Good fit with useful time margin."
-  5: "Direct fit to skills and resources with substantial margin."
-features: [independent_sources, platform_count, profile_fit, freshness]
-output_schema: score, confidence, evidence_ids, reason
+  0: Required work is far beyond available hours and skills.
+  1: Core build substantially exceeds capacity; no credible reduction exists.
+  2: A narrow prototype may fit only with major scope cuts or support.
+  3: A scoped MVP is plausible with a modest hours gap and known stack.
+  4: The MVP fits available hours with relevant skills and manageable work.
+  5: A tested plan fits comfortably within capacity using existing skills and low
+    dependency risk.
+features:
+- estimated_build_hours
+- available_hours
+- hours_gap
+- skill_match
+- dependency_count
+output_schema:
+- dimension
+- score
+- confidence
+- evidence_ids
+- features
+- reason
+- rubric_version
+- model
+- prompt_version
 examples:
-  - {input: "Phase 1 placeholder: Build cannot fit available time, skills or compute.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Severe capability and schedule gaps.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Major scope cuts are needed.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Achievable with one meaningful constraint.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Good fit with useful time margin.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Direct fit to skills and resources with substantial margin.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}
+- input: 'Idea: a campus meal-planning service. Estimate 500 hours; profile has 20
+    total hours and no relevant skills.'
+  expected:
+    score: 0
+    confidence: 0.55
+    evidence_ids:
+    - demo_feasibility_0#c0
+    reason: Required work is far beyond available hours and skills.
+- input: 'Idea: a campus meal-planning service. Estimate 240 hours; profile has 40
+    hours and several unknown dependencies.'
+  expected:
+    score: 1
+    confidence: 0.62
+    evidence_ids:
+    - demo_feasibility_1#c0
+    reason: Core build substantially exceeds capacity; no credible reduction exists.
+- input: 'Idea: a campus meal-planning service. Estimate 100 hours; profile has 80
+    hours and needs one major scope cut.'
+  expected:
+    score: 2
+    confidence: 0.69
+    evidence_ids:
+    - demo_feasibility_2#c0
+    reason: A narrow prototype may fit only with major scope cuts or support.
+- input: 'Idea: a campus meal-planning service. Estimate 60 hours; profile has 80
+    hours and can build the core flow.'
+  expected:
+    score: 3
+    confidence: 0.76
+    evidence_ids:
+    - demo_feasibility_3#c0
+    reason: A scoped MVP is plausible with a modest hours gap and known stack.
+- input: 'Idea: a campus meal-planning service. Estimate 45 hours; profile has 120
+    hours and relevant web skills.'
+  expected:
+    score: 4
+    confidence: 0.83
+    evidence_ids:
+    - demo_feasibility_4#c0
+    reason: The MVP fits available hours with relevant skills and manageable work.
+- input: 'Idea: a campus meal-planning service. Estimate 30 hours; profile has 200
+    hours, relevant skills, and a verified implementation plan.'
+  expected:
+    score: 5
+    confidence: 0.9
+    evidence_ids:
+    - demo_feasibility_5#c0
+    reason: A tested plan fits comfortably within capacity using existing skills and
+      low dependency risk.

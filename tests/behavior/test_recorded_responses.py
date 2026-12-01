@@ -11,7 +11,7 @@ from tests.helpers import evidence
 
 def test_invalid_json_model_response_is_rejected_for_retry_or_fallback():
     payload = ScoreRequest(
-        dimension=Dimension.DEMAND_PAIN, rubric="demand_pain@v1", idea="test", evidence=evidence()
+        dimension=Dimension.DEMAND_PAIN, rubric="demand_pain@v2", idea="test", evidence=evidence()
     )
     with pytest.raises(json.JSONDecodeError):
         parse_model_output("not json", payload, "small-open-model")
@@ -35,13 +35,13 @@ def test_recorded_model_response_cites_an_input_evidence_id():
     fixtures = Path(__file__).resolve().parents[1] / "fixtures/model_responses.jsonl"
     record = json.loads(fixtures.read_text(encoding="utf-8").splitlines()[0])
     payload = ScoreRequest(
-        dimension=Dimension.DEMAND_PAIN, rubric="demand_pain@v1", idea="test", evidence=evidence()
+        dimension=Dimension.DEMAND_PAIN, rubric="demand_pain@v2", idea="test", evidence=evidence()
     )
-    score = parse_model_output(record["content"], payload, "recorded-open-model@v1")
+    score = parse_model_output(record["content"], payload, "recorded-open-model@v2")
     assert score.evidence_ids == ["card_0#c0"]
     with pytest.raises(ValueError, match="evidence id"):
         parse_model_output(
             '{"score":3,"confidence":0.8,"evidence_ids":["not-real"],"reason":"x"}',
             payload,
-            "recorded-open-model@v1",
+            "recorded-open-model@v2",
         )

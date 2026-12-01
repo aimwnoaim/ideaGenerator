@@ -1,19 +1,76 @@
 dimension: risk
-version: 1
+version: 2
 scale: 0-5
 anchors:
-  0: "Known legal, privacy or safety blocker."
-  1: "High unresolved exposure with little mitigation."
-  2: "Material risk and weak controls."
-  3: "Manageable risk with a concrete mitigation."
-  4: "Low residual risk and clear controls."
-  5: "No identified blocker; safeguards are verified and proportionate."
-features: [independent_sources, platform_count, profile_fit, freshness]
-output_schema: score, confidence, evidence_ids, reason
+  0: A severe legal, privacy, safety, or platform blocker makes launch unacceptable.
+  1: A likely blocker has no mitigation or lawful path.
+  2: Material risks remain and mitigations are unverified.
+  3: Risks are named with plausible mitigations and owners.
+  4: Low residual risk; mitigations are practical and evidence-backed.
+  5: No material blocker found after broad checks; residual risks are small and controlled.
+features:
+- legal_risk
+- privacy_risk
+- safety_risk
+- platform_dependency
+- mitigation_coverage
+output_schema:
+- dimension
+- score
+- confidence
+- evidence_ids
+- features
+- reason
+- rubric_version
+- model
+- prompt_version
 examples:
-  - {input: "Phase 1 placeholder: Known legal, privacy or safety blocker.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: High unresolved exposure with little mitigation.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Material risk and weak controls.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Manageable risk with a concrete mitigation.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Low residual risk and clear controls.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: No identified blocker; safeguards are verified and proportionate.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}
+- input: 'Idea: a campus meal-planning service. The product exposes sensitive student
+    health records without consent controls.'
+  expected:
+    score: 0
+    confidence: 0.55
+    evidence_ids:
+    - demo_risk_0#c0
+    reason: A severe legal, privacy, safety, or platform blocker makes launch unacceptable.
+- input: 'Idea: a campus meal-planning service. The core data source prohibits this
+    use and no alternative exists.'
+  expected:
+    score: 1
+    confidence: 0.62
+    evidence_ids:
+    - demo_risk_1#c0
+    reason: A likely blocker has no mitigation or lawful path.
+- input: 'Idea: a campus meal-planning service. The app stores personal data; retention
+    and access controls are undecided.'
+  expected:
+    score: 2
+    confidence: 0.69
+    evidence_ids:
+    - demo_risk_2#c0
+    reason: Material risks remain and mitigations are unverified.
+- input: 'Idea: a campus meal-planning service. Data minimization and user consent
+    are specified but not yet tested.'
+  expected:
+    score: 3
+    confidence: 0.76
+    evidence_ids:
+    - demo_risk_3#c0
+    reason: Risks are named with plausible mitigations and owners.
+- input: 'Idea: a campus meal-planning service. Public data only, documented deletion,
+    and a tested fallback reduce key risks.'
+  expected:
+    score: 4
+    confidence: 0.83
+    evidence_ids:
+    - demo_risk_4#c0
+    reason: Low residual risk; mitigations are practical and evidence-backed.
+- input: 'Idea: a campus meal-planning service. Independent checks find no blocker;
+    data and platform dependencies have tested controls.'
+  expected:
+    score: 5
+    confidence: 0.9
+    evidence_ids:
+    - demo_risk_5#c0
+    reason: No material blocker found after broad checks; residual risks are small
+      and controlled.

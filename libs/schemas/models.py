@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 
 class Contract(BaseModel):
@@ -45,6 +45,53 @@ class Dimension(StrEnum):
     FEASIBILITY = "feasibility"
     RISK = "risk"
     LEARNING = "learning"
+
+
+class RubricExampleExpected(Contract):
+    score: int = Field(ge=0, le=5)
+    confidence: float = Field(ge=0, le=1)
+    evidence_ids: list[str] = Field(min_length=1)
+    reason: str = Field(min_length=1)
+
+
+class RubricExample(Contract):
+    input: str = Field(min_length=1)
+    expected: RubricExampleExpected
+
+
+class RubricDefinition(Contract):
+    dimension: Dimension
+    version: int = Field(ge=1)
+    scale: str = "0-5"
+    anchors: dict[int, str]
+    features: list[str] = Field(min_length=1)
+    output_schema: list[str] = Field(min_length=1)
+    examples: list[RubricExample] = Field(min_length=6)
+
+    @model_validator(mode="after")
+    def validate_complete_anchors(self):
+        expected_levels = set(range(6))
+        required_fields = {
+            "dimension",
+            "score",
+            "confidence",
+            "evidence_ids",
+            "features",
+            "reason",
+            "rubric_version",
+            "model",
+            "prompt_version",
+        }
+        if set(self.output_schema) != required_fields:
+            raise ValueError("rubric output_schema must declare every score and version field")
+        if set(self.anchors) != expected_levels:
+            raise ValueError("rubric must define exactly six anchors, from 0 through 5")
+        example_levels = [example.expected.score for example in self.examples]
+        if set(example_levels) != expected_levels or len(example_levels) != len(
+            set(example_levels)
+        ):
+            raise ValueError("rubric must include exactly one worked example for each score level")
+        return self
 
 
 class IdeaCard(Contract):
@@ -92,6 +139,7 @@ class DimensionScore(Contract):
     features: dict[str, float | int | str | bool] = Field(default_factory=dict)
     reason: str
     rubric_version: str
+    prompt_version: str = "scoring@v1"
     model: str
     tokens_in: int = Field(default=0, ge=0)
     tokens_out: int = Field(default=0, ge=0)
@@ -151,6 +199,10 @@ class Verdict(Contract):
     weights: dict[Dimension, float]
     thresholds: Thresholds
     scores: list[DimensionScore] = Field(min_length=6, max_length=6)
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    estimated_hours: float = Field(default=0, ge=0)
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
     weakest_dimension: Dimension | None = None
     what_would_make_go: list[WhatWouldMakeGo] = Field(default_factory=list)
     sensitivity: Sensitivity
@@ -339,6 +391,22 @@ class CardLookupRequest(Contract):
     card_id: str = Field(min_length=1, max_length=64)
 
 
+class CompetitorLookupRequest(Contract):
+    idea: str = Field(min_length=1, max_length=10000)
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class CompetitorCandidate(Contract):
+    card_id: str
+    name: str
+    customer: str
+    evidence: EvidenceItem
+
+
+class CompetitorLookupResponse(Contract):
+    candidates: list[CompetitorCandidate]
+
+
 class SourceCountsRequest(Contract):
     query: str = Field(min_length=1, max_length=1000)
 
@@ -381,6 +449,8 @@ class ScoreRequest(Contract):
     rubric: str
     idea: str
     evidence: list[EvidenceItem] = Field(min_length=1)
+    run_id: RunId | None = None
+    computed_features: dict[str, float | int | str | bool] = Field(default_factory=dict)
 
 
 class ScoreResponse(DimensionScore):
@@ -523,11 +593,18 @@ class IdeaGenerationResponse(Contract):
 class ValidationPlanRequest(Contract):
     idea: str
     profile: StudentProfile
+    run_id: RunId | None = None
+    evidence: list[EvidenceItem] = Field(min_length=1)
+    computed_features: dict[str, float | int | str | bool] = Field(default_factory=dict)
 
 
 class ValidationPlanResponse(Contract):
     scorers: list[str]
     parallel: bool
+    scores: list[DimensionScore] = Field(min_length=6, max_length=6)
+    estimated_hours: float = Field(ge=0)
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
 
 
 class TraceRecordsResponse(Contract):

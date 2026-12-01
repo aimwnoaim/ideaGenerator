@@ -98,6 +98,11 @@
           "title": "Model",
           "type": "string"
         },
+        "prompt_version": {
+          "default": "scoring@v1",
+          "title": "Prompt Version",
+          "type": "string"
+        },
         "reason": {
           "title": "Reason",
           "type": "string"

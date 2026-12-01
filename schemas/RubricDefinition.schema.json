@@ -1,0 +1,130 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "RubricExample": {
+      "additionalProperties": false,
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/RubricExampleExpected"
+        },
+        "input": {
+          "minLength": 1,
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input",
+        "expected"
+      ],
+      "title": "RubricExample",
+      "type": "object"
+    },
+    "RubricExampleExpected": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Score",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "score",
+        "confidence",
+        "evidence_ids",
+        "reason"
+      ],
+      "title": "RubricExampleExpected",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "anchors": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Anchors",
+      "type": "object"
+    },
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "examples": {
+      "items": {
+        "$ref": "#/$defs/RubricExample"
+      },
+      "minItems": 6,
+      "title": "Examples",
+      "type": "array"
+    },
+    "features": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Features",
+      "type": "array"
+    },
+    "output_schema": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Output Schema",
+      "type": "array"
+    },
+    "scale": {
+      "default": "0-5",
+      "title": "Scale",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dimension",
+    "version",
+    "anchors",
+    "features",
+    "output_schema",
+    "examples"
+  ],
+  "title": "RubricDefinition",
+  "type": "object"
+}

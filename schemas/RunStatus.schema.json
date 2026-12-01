@@ -62,6 +62,11 @@
           "title": "Model",
           "type": "string"
         },
+        "prompt_version": {
+          "default": "scoring@v1",
+          "title": "Prompt Version",
+          "type": "string"
+        },
         "reason": {
           "title": "Reason",
           "type": "string"
@@ -99,6 +104,49 @@
         "model"
       ],
       "title": "DimensionScore",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
       "type": "object"
     },
     "GateResults": {
@@ -200,6 +248,31 @@
           "title": "Confidence",
           "type": "number"
         },
+        "duplicate_product": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Product"
+        },
+        "estimated_hours": {
+          "default": 0,
+          "minimum": 0.0,
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
         "gate_reasons": {
           "additionalProperties": {
             "type": "string"
@@ -213,6 +286,18 @@
         "idea_id": {
           "title": "Idea Id",
           "type": "string"
+        },
+        "risk_blocker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Risk Blocker"
         },
         "run_id": {
           "pattern": "^run_[A-Za-z0-9_-]{1,64}$",

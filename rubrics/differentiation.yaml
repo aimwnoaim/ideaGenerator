@@ -1,19 +1,75 @@
 dimension: differentiation
-version: 1
+version: 2
 scale: 0-5
 anchors:
-  0: "No distinction from existing products."
-  1: "Only a cosmetic difference."
-  2: "Small improvement with easy copying."
-  3: "Clear niche or workflow difference."
-  4: "Strong unmet need addressed in a distinct way."
-  5: "Defensible and evidence-backed differentiation for a defined user."
-features: [independent_sources, platform_count, profile_fit, freshness]
-output_schema: score, confidence, evidence_ids, reason
+  0: No specific distinction from a direct product.
+  1: A cosmetic difference with no user value.
+  2: One plausible feature difference, not validated with users.
+  3: A documented underserved workflow has a useful distinction.
+  4: Several evidence-backed workflow advantages for the target segment.
+  5: A hard-to-copy, repeatedly validated advantage clearly separates the idea.
+features:
+- same_user_match
+- feature_overlap
+- unserved_workflow_count
+- user_validation_count
+- switching_cost
+output_schema:
+- dimension
+- score
+- confidence
+- evidence_ids
+- features
+- reason
+- rubric_version
+- model
+- prompt_version
 examples:
-  - {input: "Phase 1 placeholder: No distinction from existing products.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Only a cosmetic difference.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Small improvement with easy copying.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Clear niche or workflow difference.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Strong unmet need addressed in a distinct way.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Defensible and evidence-backed differentiation for a defined user.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}
+- input: 'Idea: a campus meal-planning service. Five direct products already provide
+    the proposed workflow.'
+  expected:
+    score: 0
+    confidence: 0.55
+    evidence_ids:
+    - demo_differentiation_0#c0
+    reason: No specific distinction from a direct product.
+- input: 'Idea: a campus meal-planning service. The only difference is a new color
+    theme.'
+  expected:
+    score: 1
+    confidence: 0.62
+    evidence_ids:
+    - demo_differentiation_1#c0
+    reason: A cosmetic difference with no user value.
+- input: 'Idea: a campus meal-planning service. A campus calendar integration is proposed
+    but has no user feedback.'
+  expected:
+    score: 2
+    confidence: 0.69
+    evidence_ids:
+    - demo_differentiation_2#c0
+    reason: One plausible feature difference, not validated with users.
+- input: 'Idea: a campus meal-planning service. Students report that current tools
+    cannot coordinate dining hall menus.'
+  expected:
+    score: 3
+    confidence: 0.76
+    evidence_ids:
+    - demo_differentiation_3#c0
+    reason: A documented underserved workflow has a useful distinction.
+- input: 'Idea: a campus meal-planning service. Multiple campus groups value a verified
+    allergy-safe group workflow.'
+  expected:
+    score: 4
+    confidence: 0.83
+    evidence_ids:
+    - demo_differentiation_4#c0
+    reason: Several evidence-backed workflow advantages for the target segment.
+- input: 'Idea: a campus meal-planning service. Independent users repeatedly confirm
+    the workflow is missing and difficult for general tools to reproduce.'
+  expected:
+    score: 5
+    confidence: 0.9
+    evidence_ids:
+    - demo_differentiation_5#c0
+    reason: A hard-to-copy, repeatedly validated advantage clearly separates the idea.
