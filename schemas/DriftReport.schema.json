@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "KnowledgeStatsResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "cards": {
+          "minimum": 0,
+          "title": "Cards",
+          "type": "integer"
+        },
+        "freshness_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Freshness Utc"
+        },
+        "niches": {
+          "minimum": 0,
+          "title": "Niches",
+          "type": "integer"
+        },
+        "platforms": {
+          "minimum": 0,
+          "title": "Platforms",
+          "type": "integer"
+        },
+        "sources": {
+          "minimum": 0,
+          "title": "Sources",
+          "type": "integer"
+        },
+        "stale_cards": {
+          "minimum": 0,
+          "title": "Stale Cards",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cards",
+        "stale_cards",
+        "sources",
+        "platforms",
+        "niches"
+      ],
+      "title": "KnowledgeStatsResponse",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "after": {
+      "$ref": "#/$defs/KnowledgeStatsResponse"
+    },
+    "before": {
+      "$ref": "#/$defs/KnowledgeStatsResponse"
+    },
+    "card_count_change": {
+      "title": "Card Count Change",
+      "type": "integer"
+    },
+    "clustering": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Clustering",
+      "type": "object"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "niche_coverage": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Niche Coverage",
+      "type": "array"
+    },
+    "source_failures": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Source Failures",
+      "type": "object"
+    }
+  },
+  "required": [
+    "created_at",
+    "before",
+    "after",
+    "card_count_change",
+    "clustering",
+    "niche_coverage",
+    "source_failures"
+  ],
+  "title": "DriftReport",
+  "type": "object"
+}

@@ -42,18 +42,26 @@ def _robots_allows(client: httpx.Client, url: str) -> bool:
     cache_key = f"m5:robots:{parsed.netloc}"
     cached = redis.get(cache_key)
     if cached is None:
-        response = client.get(robots_url, headers={"User-Agent": USER_AGENT})
-        if response.status_code == 404:
-            rules = ""
-        elif response.is_success:
-            rules = response.text[:32_768]
-        else:
-            return False
+        with client.stream("GET", robots_url, headers={"User-Agent": USER_AGENT}) as response:
+            if response.status_code == 404:
+                rules = ""
+            elif response.is_success:
+                chunks: list[bytes] = []
+                length = 0
+                for chunk in response.iter_bytes():
+                    length += len(chunk)
+                    if length > 32_768:
+                        return False
+                    chunks.append(chunk)
+                rules = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
+            else:
+                return False
         redis.setex(cache_key, 3600, rules)
     else:
         rules = cached
     active = False
     path = parsed.path or "/"
+    matching_rules: list[tuple[int, bool]] = []
     for raw in rules.splitlines():
         line = raw.split("#", 1)[0].strip()
         if ":" not in line:
@@ -61,11 +69,9 @@ def _robots_allows(client: httpx.Client, url: str) -> bool:
         name, value = (part.strip() for part in line.split(":", 1))
         if name.lower() == "user-agent":
             active = value == "*" or value.lower() in USER_AGENT.lower()
-        elif active and name.lower() == "disallow" and value and path.startswith(value):
-            return False
-        elif active and name.lower() == "allow" and value and path.startswith(value):
-            return True
-    return True
+        elif active and name.lower() in {"allow", "disallow"} and value and path.startswith(value):
+            matching_rules.append((len(value), name.lower() == "allow"))
+    return max(matching_rules, default=(0, True), key=lambda rule: (rule[0], rule[1]))[1]
 
 
 def _request(url: str, method: str = "GET", body: dict | None = None) -> tuple[int, str, str]:
@@ -85,22 +91,38 @@ def _request(url: str, method: str = "GET", body: dict | None = None) -> tuple[i
             raise HTTPException(403, "robots.txt disallows this URL")
         for attempt in range(3):
             try:
-                response = client.request(method, url, json=body if method == "POST" else None)
+                with client.stream(
+                    method, url, json=body if method == "POST" else None
+                ) as response:
+                    if response.status_code in TRANSIENT and attempt < 2:
+                        time.sleep(0.1 * (2**attempt))
+                        continue
+                    if response.is_redirect:
+                        raise HTTPException(502, "redirects are not followed by M5")
+                    if not response.is_success:
+                        raise HTTPException(502, f"upstream returned HTTP {response.status_code}")
+                    chunks = []
+                    length = 0
+                    for chunk in response.iter_bytes():
+                        length += len(chunk)
+                        if length > max_bytes:
+                            raise HTTPException(
+                                413, "upstream response exceeds configured size limit"
+                            )
+                        chunks.append(chunk)
+                    response_text = b"".join(chunks).decode(
+                        response.encoding or "utf-8", errors="replace"
+                    )
+                    return (
+                        response.status_code,
+                        response_text,
+                        response.headers.get("content-type", ""),
+                    )
             except httpx.TimeoutException as exc:
                 if attempt == 2:
                     raise HTTPException(504, "upstream request timed out") from exc
                 time.sleep(0.1 * (2**attempt))
                 continue
-            if response.status_code in TRANSIENT and attempt < 2:
-                time.sleep(0.1 * (2**attempt))
-                continue
-            if response.is_redirect:
-                raise HTTPException(502, "redirects are not followed by M5")
-            if len(response.content) > max_bytes:
-                raise HTTPException(413, "upstream response exceeds configured size limit")
-            if not response.is_success:
-                raise HTTPException(502, f"upstream returned HTTP {response.status_code}")
-            return response.status_code, response.text, response.headers.get("content-type", "")
     raise HTTPException(502, "upstream request failed")
 
 

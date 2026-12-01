@@ -4,7 +4,13 @@ from pathlib import Path
 from threading import Lock
 
 from fastapi import HTTPException
-from libs.schemas.models import RunId, TraceRecord, TraceRecordsResponse, TraceWriteResponse
+from libs.schemas.models import (
+    DriftReport,
+    RunId,
+    TraceRecord,
+    TraceRecordsResponse,
+    TraceWriteResponse,
+)
 from services.module_api import create_module
 
 from .repositories import TraceIndexRepository
@@ -38,5 +44,17 @@ def read_trace(run_id: RunId) -> TraceRecordsResponse:
     )
 
 
+def read_drift() -> DriftReport:
+    result_dir = Path(os.getenv("EVAL_RESULTS_DIR", "eval/results"))
+    reports = sorted(result_dir.glob("drift_*.json"), reverse=True)
+    if not reports:
+        raise HTTPException(404, "no ingestion drift report is available")
+    try:
+        return DriftReport.model_validate_json(reports[0].read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(500, "latest drift report is invalid") from exc
+
+
 app = create_module("M13", "M13 AgenticOps", {"/trace": write_trace}, ready_check=repository.ping)
 app.add_api_route("/runs/{run_id}/trace", read_trace, methods=["GET"])
+app.add_api_route("/drift/latest", read_drift, methods=["GET"])

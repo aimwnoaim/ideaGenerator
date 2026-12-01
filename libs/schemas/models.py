@@ -289,6 +289,79 @@ class SearchResponse(Contract):
     cache_hit: bool = False
 
 
+class RawIdea(Contract):
+    name: str = Field(min_length=1, max_length=300)
+    summary: str = Field(min_length=1, max_length=4000)
+    url: HttpUrl
+    source: str = Field(min_length=2, max_length=64)
+    external_id: str | None = None
+    published_at: datetime | None = None
+
+
+class IngestRequest(Contract):
+    source: str = Field(min_length=2, max_length=64)
+    items: list[RawIdea] = Field(max_length=500)
+
+
+class IngestResponse(Contract):
+    run_id: str
+    source: str
+    added: int = Field(ge=0)
+    dropped: int = Field(ge=0)
+    reasons: dict[str, int]
+    stale_cards: int = Field(ge=0)
+
+
+class KnowledgeStatsResponse(Contract):
+    cards: int = Field(ge=0)
+    stale_cards: int = Field(ge=0)
+    sources: int = Field(ge=0)
+    platforms: int = Field(ge=0)
+    niches: int = Field(ge=0)
+    freshness_utc: datetime | None = None
+
+
+class CardLookupRequest(Contract):
+    card_id: str = Field(min_length=1, max_length=64)
+
+
+class SourceCountsRequest(Contract):
+    query: str = Field(min_length=1, max_length=1000)
+
+
+class SourceCountsResponse(Contract):
+    query: str
+    platform_counts: dict[str, int]
+    n_sources: int = Field(ge=0)
+    n_platforms: int = Field(ge=0)
+
+
+class CoverageRequest(Contract):
+    niche: str | None = None
+
+
+class CoverageRow(Contract):
+    id: int
+    name: str
+    cards: int = Field(ge=0)
+    freshest: datetime | None = None
+    stale: int = Field(ge=0)
+
+
+class CoverageResponse(Contract):
+    niches: list[CoverageRow]
+
+
+class DriftReport(Contract):
+    created_at: datetime
+    before: KnowledgeStatsResponse
+    after: KnowledgeStatsResponse
+    card_count_change: int
+    clustering: dict[str, int]
+    niche_coverage: list[dict[str, Any]]
+    source_failures: dict[str, str]
+
+
 class ScoreRequest(Contract):
     dimension: Dimension
     rubric: str
@@ -383,6 +456,36 @@ class FeatureResponse(Contract):
     n_platforms: int = Field(ge=0)
     trend_growth: float
     cache_hit: bool
+    complaint_count: int = Field(default=0, ge=0)
+    competitor_count: int = Field(default=0, ge=0)
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class NicheRecord(Contract):
+    id: str
+    name: str
+    size: int = Field(ge=0)
+    trend_slope: float
+    trend: str
+    mentions: int = Field(ge=0)
+
+
+class NicheName(Contract):
+    name: str = Field(min_length=3, max_length=64, pattern=r"^[^\r\n<>]+$")
+
+
+class NicheListResponse(Contract):
+    niches: list[NicheRecord]
+
+
+class NicheDetailResponse(Contract):
+    niche: NicheRecord
+    stats: list[dict[str, int | str]]
+    gaps: list[dict[str, Any]]
+
+
+class GapResponse(Contract):
+    gaps: list[dict[str, Any]]
 
 
 class IdeaGenerationRequest(Contract):

@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "CoverageRow": {
+      "additionalProperties": false,
+      "properties": {
+        "cards": {
+          "minimum": 0,
+          "title": "Cards",
+          "type": "integer"
+        },
+        "freshest": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Freshest"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "stale": {
+          "minimum": 0,
+          "title": "Stale",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "cards",
+        "stale"
+      ],
+      "title": "CoverageRow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "niches": {
+      "items": {
+        "$ref": "#/$defs/CoverageRow"
+      },
+      "title": "Niches",
+      "type": "array"
+    }
+  },
+  "required": [
+    "niches"
+  ],
+  "title": "CoverageResponse",
+  "type": "object"
+}

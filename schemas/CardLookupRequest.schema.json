@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "card_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Card Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "card_id"
+  ],
+  "title": "CardLookupRequest",
+  "type": "object"
+}

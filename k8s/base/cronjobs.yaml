@@ -2,6 +2,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata: {name: scout-hackernews, namespace: idea-validator}
 spec:
+  concurrencyPolicy: Forbid
   schedule: "0 * * * *"
   jobTemplate:
     spec:
@@ -18,6 +19,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata: {name: scout-github, namespace: idea-validator}
 spec:
+  concurrencyPolicy: Forbid
   schedule: "15 * * * *"
   jobTemplate:
     spec:
@@ -34,6 +36,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata: {name: scout-producthunt, namespace: idea-validator}
 spec:
+  concurrencyPolicy: Forbid
   schedule: "30 * * * *"
   jobTemplate:
     spec:
@@ -45,3 +48,32 @@ spec:
           - name: scout
             image: ghcr.io/aimwnoaim/ideagenerator-scouts:__IMAGE_TAG__
             command: [python, -c, "import json,urllib.request; req=urllib.request.Request('http://scouts:8000/scout',data=json.dumps({'source':'producthunt'}).encode(),headers={'Content-Type':'application/json'}); print(urllib.request.urlopen(req,timeout=180).read().decode())"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: ingestion, namespace: idea-validator}
+spec:
+  concurrencyPolicy: Forbid
+  schedule: "45 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata: {labels: {app: kb}}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: ingestion
+            image: ghcr.io/aimwnoaim/ideagenerator-kb:__IMAGE_TAG__
+            command: [python, -m, jobs.ingestion.run]
+            envFrom: [{configMapRef: {name: app-config}}]
+            env:
+            - {name: M4_URL, value: http://scouts:8000}
+            - {name: M6_URL, value: http://kb:8000}
+            - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+            - {name: M7_URL, value: http://analyst:8000}
+            - {name: EVAL_RESULTS_DIR, value: /eval/results}
+            volumeMounts:
+            - {name: eval-results, mountPath: /eval/results}
+          volumes:
+          - name: eval-results
+            persistentVolumeClaim: {claimName: eval-results}

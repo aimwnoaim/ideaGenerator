@@ -48,7 +48,7 @@ def _hackernews() -> tuple[list[dict], str]:
             {
                 "name": item["title"],
                 "summary": item.get("text", item["title"]),
-                "url": item.get("url") or f"https://news.ycombinator.com/item?id={item_id}",
+                "url": f"https://news.ycombinator.com/item?id={item_id}",
                 "source": "hackernews",
                 "external_id": str(item_id),
                 "published_at": item.get("time"),
@@ -79,7 +79,7 @@ def _github() -> tuple[list[dict], str]:
 
 
 def _producthunt() -> tuple[list[dict], str]:
-    query = "query { posts(first: 20, order: VOTES) { edges { node { id name tagline website createdAt } } } }"
+    query = "query { posts(first: 20, order: NEWEST) { edges { node { id name tagline url createdAt } } } }"
     data = _fetch(
         "https://api.producthunt.com/v2/api/graphql",
         method="POST",
@@ -90,7 +90,7 @@ def _producthunt() -> tuple[list[dict], str]:
         {
             "name": node["name"],
             "summary": node.get("tagline") or node["name"],
-            "url": node.get("website") or f"https://www.producthunt.com/posts/{node['id']}",
+            "url": node.get("url") or f"https://www.producthunt.com/posts/{node['id']}",
             "source": "producthunt",
             "external_id": str(node["id"]),
             "published_at": node.get("createdAt"),

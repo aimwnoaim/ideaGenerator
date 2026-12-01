@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "added": {
+      "minimum": 0,
+      "title": "Added",
+      "type": "integer"
+    },
+    "dropped": {
+      "minimum": 0,
+      "title": "Dropped",
+      "type": "integer"
+    },
+    "reasons": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Reasons",
+      "type": "object"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "stale_cards": {
+      "minimum": 0,
+      "title": "Stale Cards",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run_id",
+    "source",
+    "added",
+    "dropped",
+    "reasons",
+    "stale_cards"
+  ],
+  "title": "IngestResponse",
+  "type": "object"
+}

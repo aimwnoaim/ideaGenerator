@@ -7,6 +7,36 @@ import unicodedata
 _BLOCKS = re.compile(r"(?is)<(script|style|iframe|object|svg|noscript)[^>]*>.*?</\1\s*>")
 _TAGS = re.compile(r"(?s)<[^>]*>")
 _ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"), None)
+_CONFUSABLES = str.maketrans(
+    {
+        "а": "a",
+        "е": "e",
+        "і": "i",
+        "о": "o",
+        "р": "p",
+        "с": "c",
+        "х": "x",
+        "у": "y",
+        "к": "k",
+        "м": "m",
+        "т": "t",
+        "н": "h",
+        "в": "b",
+        "Α": "A",
+        "Β": "B",
+        "Ε": "E",
+        "Ι": "I",
+        "Κ": "K",
+        "Μ": "M",
+        "Ν": "N",
+        "Ο": "O",
+        "Ρ": "P",
+        "Τ": "T",
+        "Χ": "X",
+        "Υ": "Y",
+        "Ζ": "Z",
+    }
+)
 _INSTRUCTIONS = re.compile(
     r"(?i)(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions?|"
     r"disregard\s+(?:all\s+)?(?:previous|prior)\s+instructions?|"
@@ -34,8 +64,12 @@ def sanitize_page(text: str) -> tuple[str, list[str]]:
     clean = normalized
     kept: list[str] = []
     for line in clean.splitlines():
+        confusable = line.translate(_CONFUSABLES)
         if _INSTRUCTIONS.search(line):
             findings.append("model_directed_text_removed")
+            continue
+        if confusable != line and _INSTRUCTIONS.search(confusable):
+            findings.append("unicode_confusable_instruction_removed")
             continue
         kept.append(line)
     return "\n".join(kept).strip(), sorted(set(findings))

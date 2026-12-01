@@ -110,3 +110,10 @@ metadata: {name: trace-data, namespace: idea-validator}
 spec:
   accessModes: [ReadWriteOnce]
   resources: {requests: {storage: 2Gi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: eval-results, namespace: idea-validator}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 4Gi}}

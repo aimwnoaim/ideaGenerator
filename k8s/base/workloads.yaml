@@ -238,6 +238,10 @@ spec:
         envFrom: [{configMapRef: {name: app-config}}]
         env:
         - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: OLLAMA_EMBEDDING_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_EMBEDDING_MODEL}}}
+        - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -274,6 +278,10 @@ spec:
         imagePullPolicy: IfNotPresent
         ports: [{name: http, containerPort: 8000}]
         envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -505,10 +513,12 @@ spec:
         env:
         - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
         - {name: TRACE_DIR, value: /traces}
+        - {name: EVAL_RESULTS_DIR, value: /eval/results}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         volumeMounts:
         - {name: traces, mountPath: /traces}
+        - {name: eval-results, mountPath: /eval/results}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
         resources:
           requests: {cpu: 100m, memory: 128Mi}
@@ -516,6 +526,8 @@ spec:
       volumes:
       - name: traces
         persistentVolumeClaim: {claimName: trace-data}
+      - name: eval-results
+        persistentVolumeClaim: {claimName: eval-results}
 ---
 apiVersion: v1
 kind: Service

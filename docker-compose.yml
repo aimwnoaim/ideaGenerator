@@ -122,13 +122,32 @@ services:
   kb:
     image: idea-generator-kb:local
     build: {context: ., dockerfile: services/kb/Dockerfile}
-    environment: {REDIS_URL: redis://redis:6379/0}
-    depends_on: {redis: {condition: service_healthy}}
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea}:${POSTGRES_PASSWORD:-idea-local}@postgres:5432/${POSTGRES_DB:-idea_generator}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      OLLAMA_EXTRACTION_MODEL: ${OLLAMA_SMALL_MODEL:-qwen2.5:3b}
+      EVAL_RESULTS_DIR: /eval/results
+    volumes:
+      - ./data/snapshots:/snapshots
+      - ./eval/results:/eval/results
+    depends_on:
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
     healthcheck: *python_health
 
   analyst:
     image: idea-generator-analyst:local
     build: {context: ., dockerfile: services/analyst/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea}:${POSTGRES_PASSWORD:-idea-local}@postgres:5432/${POSTGRES_DB:-idea_generator}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_EXTRACTION_MODEL: ${OLLAMA_SMALL_MODEL:-qwen2.5:3b}
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
     healthcheck: *python_health
 
   ideation:
@@ -169,7 +188,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea}:${POSTGRES_PASSWORD:-idea-local}@postgres:5432/${POSTGRES_DB:-idea_generator}
       TRACE_DIR: /traces
-    volumes: [trace_data:/traces]
+      EVAL_RESULTS_DIR: /eval/results
+    volumes:
+      - trace_data:/traces
+      - ./eval/results:/eval/results
     depends_on:
       postgres: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}

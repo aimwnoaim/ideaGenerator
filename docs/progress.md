@@ -52,3 +52,50 @@ For local checks run `python -m pytest -q`, `python -m ruff check libs services 
 - Run the real Compose and Minikube acceptance flow, NetworkPolicy test, rollout/rollback demo, and Jenkins green/failing builds when Docker and minikube are available.
 - Capture the screenshots listed in `docs/screenshots-checklist.md`; have the other project member review the PR.
 - Run GPU training on Colab/Kaggle only when M10 fine-tuning begins.
+
+# Phase 2 and 3 progress (combined local branch)
+
+Branch: `feat/data-rag-and-scoring`, based on the user's merged Phase 1 baseline `feat/phase-1-foundation`. The local `main` ref is stale and GitHub DNS/network access is unavailable, so remote merge state and PR creation could not be verified. No Phase 1 commits were amended. Phase work is authored as `momnakhan24 <i243119@isb.nu.edu.pk>`.
+
+## Implemented locally
+
+- M5 HTTPS allow-list, per-domain Redis rate limits, robots rules, User-Agent, bounded streaming/timeouts, retries, response cache, GitHub/Product Hunt optional Secret tokens, read-only Product Hunt requests, and HTML/Unicode/model-instruction sanitization with `untrusted` marker and findings.
+- M4 Hacker News, GitHub REST and Product Hunt API scouts with M5-only access, per-source checkpoints, partial failure handling, and source CronJobs.
+- M6i schema-validated card extraction with local Ollama and deterministic fallback, URL/name/embedding dedupe that retains independent source URLs and chunks, chunk IDs, embeddings, ingestion run reasons, and stale flags.
+- M6 Postgres vector + FTS candidate retrieval, RRF, filters, evidence IDs/URLs, source/platform counts, card lookup, coverage/freshness, Redis versioned cache, and snapshot export/import scripts.
+- M7 deterministic cosine clustering with member-hash IDs, optional local schema-validated naming, monthly statistics, trend slope/classification, complaint evidence gaps, feature computation, and niche endpoints.
+- Drift report generation after ingestion and an M13 `/drift/latest` endpoint. Added the shared PVC, K8s ingestion CronJob, Jenkins NetworkPolicy check, and module wiring.
+- Added focused tests, shared schema exports, migrations, decision records 0009-0011, and AI usage notes.
+
+## Verified on this workstation
+
+- `python scripts/export_schemas.py` — 68 schemas exported after adding the new contracts.
+- `python -m ruff check libs services scripts tests` — passed.
+- `python -m ruff format --check libs services scripts tests` — passed.
+- `python -m mypy libs services` — passed on 34 source files.
+- `python -m pytest -q` — 55 passed, 1 skipped. The pre-existing asynchronous MockTransport test remains skipped on this Windows host.
+- `docker compose config --quiet`, `kubectl kustomize k8s/base`, and `git diff --check` — passed.
+
+## Known gaps / acceptance not yet met
+
+- No real data has been fetched or indexed in this session. The >=1,500-card, >=3-source requirement, real idempotency run, hand-checked 20-query retrieval evaluation, measured retrieval comparison, and source/API compliance review remain outstanding.
+- M6 currently does vector/FTS RRF but has no cross-encoder reranker. The retrieval CI check still verifies the placeholder baseline rather than a measured quality score.
+- No local Docker engine, Minikube/CNI, Ollama model store, API tokens, or live Postgres deployment was available, so service/container integration, migrations against Postgres, measured resource requests, and internet egress tests have not run.
+- M10/M9/M11, fine-tuning dataset/training, human-labelled verdict set, full `/validate` UI, and acceptance screens are not completed yet. The project spec requires human labels, GPU training, API tokens and a second-member review.
+- The branch has 2 commits so far and is not pushed or opened as a PR because GitHub access is unavailable.
+
+## Reproduction after required local services are available
+
+```sh
+docker compose up -d postgres redis ollama migrate tools scouts kb analyst
+./scripts/pull_models.sh
+docker compose exec kb python -m jobs.ingestion.run
+docker compose exec kb python scripts/export_snapshot.py --output /snapshots/cards.jsonl
+python -m ruff check libs services scripts tests
+python -m mypy libs services
+python -m pytest -q
+docker compose config --quiet
+kubectl kustomize k8s/base
+```
+
+Do not mark Phase 2/3 complete until the measured/live-data checks above are completed and the human-only steps in the project prompt are recorded.
