@@ -1,6 +1,8 @@
 """M1 public API gateway. It is the browser's only backend entry point."""
 
 import asyncio
+import hashlib
+import json
 import os
 import uuid
 from collections.abc import AsyncIterator
@@ -32,6 +34,7 @@ from libs.schemas.models import (
     RuntimeConfig,
     StudentProfile,
     ValidateRequest,
+    Verdict,
     WhatIfRequest,
 )
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
@@ -50,6 +53,10 @@ app.add_middleware(
 redis = Redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379/0"), decode_responses=True)
 M2_URL = os.getenv("M2_URL", "http://profile:8000")
 M3_URL = os.getenv("M3_URL", "http://orchestrator:8000")
+RUBRIC_VERSION = os.getenv("RUBRIC_VERSION", "rubrics@v2")
+ENGINE_VERSION = os.getenv("ENGINE_VERSION", "m11@v2")
+PROMPT_VERSION = os.getenv("PROMPT_VERSION", "scoring@v1")
+PROFILE_WEIGHTS_VERSION = os.getenv("PROFILE_WEIGHTS_VERSION", "decision-config@v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "unsafe-local-development-secret-change-this")
 bearer = HTTPBearer(auto_error=True)
 requests_total = Counter("gateway_requests_total", "Gateway request count", ["route"])
@@ -158,6 +165,23 @@ async def _require_owner(run_id: RunId, owner_id: str) -> None:
         raise HTTPException(403, "run belongs to another account")
 
 
+def verdict_cache_key(idea: str, profile: StudentProfile) -> str:
+    from libs.cache import VersionedCache
+
+    digest = hashlib.sha256(
+        json.dumps(
+            {"idea": idea.strip(), "profile": profile.model_dump(mode="json")}, sort_keys=True
+        ).encode()
+    ).hexdigest()
+    return VersionedCache.key(
+        "verdict",
+        digest,
+        profile.profile_version,
+        f"{RUBRIC_VERSION}:{PROMPT_VERSION}",
+        f"{ENGINE_VERSION}:{PROFILE_WEIGHTS_VERSION}",
+    )
+
+
 async def _orchestrate(req: RunOrchestrationRequest) -> None:
     async with httpx.AsyncClient(timeout=180) as client:
         try:
@@ -173,6 +197,9 @@ async def _orchestrate(req: RunOrchestrationRequest) -> None:
                 error=f"orchestrator unavailable: {type(exc).__name__}",
             )
         await _store_status(req.run_id, result)
+        if result.status == "complete" and result.result is not None:
+            key = verdict_cache_key(req.idea, req.profile)
+            await redis.setex(f"{key}:value", 900, result.result.model_dump_json())
 
 
 @app.post("/validate", response_model=RunResponse, status_code=202)
@@ -185,10 +212,35 @@ async def validate(payload: ValidateRequest, request: Request, uid: str = Depend
     profile_response.raise_for_status()
     profile = StudentProfile.model_validate(profile_response.json())
     run_id = f"run_{uuid.uuid4().hex[:16]}"
+    cache_key = verdict_cache_key(payload.idea, profile)
+    cached = await redis.get(f"{cache_key}:value")
+    if cached:
+        cache_hits.inc()
+        cached_verdict = Verdict.model_validate_json(cached).model_copy(
+            update={
+                "run_id": run_id,
+                "idea_id": "idea_" + hashlib.sha256(payload.idea.strip().encode()).hexdigest()[:12],
+            }
+        )
+        await _store_status(
+            run_id, RunStatus(run_id=run_id, status="complete", result=cached_verdict), uid
+        )
+        event = ProgressEvent(
+            run_id=run_id,
+            agent="verdict_cache",
+            kind="run_complete",
+            message="Returned a cached verdict using matching profile, rubric and engine versions.",
+            tool="verdict_cache",
+        )
+        await redis.rpush(f"run:{run_id}:events", event.model_dump_json())
+        await redis.expire(f"run:{run_id}:events", 86400)
+        return RunResponse(run_id=run_id, status="complete")
+    cache_misses.inc()
+    await redis.incr("metrics:cache:misses")
     await _store_status(run_id, RunStatus(run_id=run_id, status="running"), uid)
     req = RunOrchestrationRequest(
         run_id=run_id,
-        idea_id=f"idea_{uuid.uuid4().hex[:12]}",
+        idea_id="idea_" + hashlib.sha256(payload.idea.strip().encode()).hexdigest()[:12],
         idea=payload.idea,
         profile=profile,
         event_callback=TypeAdapter(HttpUrl).validate_python(

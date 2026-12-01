@@ -9,6 +9,9 @@ from fastapi import HTTPException
 from libs.cache import VersionedCache
 from libs.schemas.models import (
     CardLookupRequest,
+    CompetitorCandidate,
+    CompetitorLookupRequest,
+    CompetitorLookupResponse,
     CoverageRequest,
     CoverageResponse,
     CoverageRow,
@@ -170,6 +173,29 @@ def card_by_id(payload: CardLookupRequest) -> IdeaCard:
         engine.dispose()
 
 
+def competitors(payload: CompetitorLookupRequest) -> CompetitorLookupResponse:
+    """Return named, cited product cards retrieved for same-user competitor review."""
+    matches = search(SearchRequest(query=payload.idea, limit=payload.limit)).evidence
+    candidates = []
+    seen: set[str] = set()
+    for item in matches:
+        if item.card_id in seen:
+            continue
+        seen.add(item.card_id)
+        try:
+            card = card_by_id(CardLookupRequest(card_id=item.card_id))
+        except HTTPException as exc:
+            if exc.status_code == 404:
+                continue
+            raise
+        candidates.append(
+            CompetitorCandidate(
+                card_id=card.id, name=card.name, customer=card.customer, evidence=item
+            )
+        )
+    return CompetitorLookupResponse(candidates=candidates)
+
+
 def source_counts(payload: SourceCountsRequest) -> SourceCountsResponse:
     query = payload.query
     engine = _engine()
@@ -267,6 +293,7 @@ app = create_module(
         "/search": search,
         "/ingest": ingest_route,
         "/card": card_by_id,
+        "/competitors": competitors,
         "/source-counts": source_counts,
         "/coverage": coverage,
         "/stats": stats,

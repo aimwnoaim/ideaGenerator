@@ -326,6 +326,9 @@ def evaluate(request: VerdictRequest, thresholds: Thresholds = THRESHOLDS) -> Ve
             request, score_map, confidences, weights, confidence, thresholds, gates, hours_gap
         )
     final_scores = [by_dimension[dimension] for dimension in REQUIRED]
+    prompt_versions = {score.prompt_version for score in final_scores}
+    if len(prompt_versions) != 1:
+        raise ValueError("all dimension scores in one verdict must use the same prompt version")
     return Verdict(
         idea_id=request.idea_id,
         version=request.version,
@@ -339,6 +342,10 @@ def evaluate(request: VerdictRequest, thresholds: Thresholds = THRESHOLDS) -> Ve
         weights=weights,
         thresholds=thresholds,
         scores=final_scores,
+        evidence=request.evidence,
+        estimated_hours=request.estimated_hours,
+        risk_blocker=request.risk_blocker,
+        duplicate_product=request.duplicate_product,
         weakest_dimension=weakest,
         what_would_make_go=what_if,
         sensitivity=sensitivity,
@@ -346,6 +353,7 @@ def evaluate(request: VerdictRequest, thresholds: Thresholds = THRESHOLDS) -> Ve
         versions={
             "engine": engine_version,
             "rubrics": request.rubric_version,
+            "prompts": sorted(prompt_versions)[0],
             "profile_weights": f"{request.profile.goal}@{config_version}",
         },
     )
