@@ -1,8 +1,9 @@
+from fastapi import HTTPException
 from libs.schemas.models import Verdict, VerdictRequest, WhatIfVerdictRequest
 
 from services.module_api import create_module
 
-from .engine import evaluate
+from .engine import apply_whatif, evaluate
 
 
 def verdict(payload: VerdictRequest) -> Verdict:
@@ -10,8 +11,11 @@ def verdict(payload: VerdictRequest) -> Verdict:
 
 
 def whatif(payload: WhatIfVerdictRequest) -> Verdict:
-    """M11 decides from candidate scores already recomputed by upstream scorer services."""
-    return evaluate(payload.candidate)
+    """Apply one structured user change and return the next immutable verdict version."""
+    try:
+        return apply_whatif(payload)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 app = create_module(

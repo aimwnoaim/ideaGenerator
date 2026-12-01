@@ -208,6 +208,28 @@
           "title": "Change",
           "type": "string"
         },
+        "clear_risk_blocker": {
+          "default": false,
+          "title": "Clear Risk Blocker",
+          "type": "boolean"
+        },
+        "dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "extra_hours": {
+          "default": 0,
+          "minimum": 0.0,
+          "title": "Extra Hours",
+          "type": "number"
+        },
         "new_score": {
           "maximum": 100.0,
           "minimum": 0.0,
@@ -216,6 +238,25 @@
         },
         "new_verdict": {
           "$ref": "#/$defs/VerdictName"
+        },
+        "remove_duplicate": {
+          "default": false,
+          "title": "Remove Duplicate",
+          "type": "boolean"
+        },
+        "score_delta": {
+          "anyOf": [
+            {
+              "maximum": 5.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Delta"
         }
       },
       "required": [
@@ -234,6 +275,13 @@
       "minimum": 0.0,
       "title": "Confidence",
       "type": "number"
+    },
+    "gate_reasons": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Gate Reasons",
+      "type": "object"
     },
     "gates": {
       "$ref": "#/$defs/GateResults"
@@ -264,6 +312,13 @@
     },
     "sensitivity": {
       "$ref": "#/$defs/Sensitivity"
+    },
+    "sensitivity_details": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sensitivity Details",
+      "type": "array"
     },
     "stability": {
       "$ref": "#/$defs/Stability"
@@ -306,6 +361,18 @@
       },
       "title": "Weights",
       "type": "object"
+    },
+    "what_if_change": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "What If Change"
     },
     "what_would_make_go": {
       "items": {

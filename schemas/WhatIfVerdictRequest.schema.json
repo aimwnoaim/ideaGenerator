@@ -1,5 +1,32 @@
 {
   "$defs": {
+    "ChallengeObjection": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "supported": {
+          "title": "Supported",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dimension",
+        "evidence_ids",
+        "supported"
+      ],
+      "title": "ChallengeObjection",
+      "type": "object"
+    },
     "Compute": {
       "enum": [
         "laptop",
@@ -230,6 +257,13 @@
     "VerdictRequest": {
       "additionalProperties": false,
       "properties": {
+        "accepted_objections": {
+          "items": {
+            "$ref": "#/$defs/ChallengeObjection"
+          },
+          "title": "Accepted Objections",
+          "type": "array"
+        },
         "duplicate_product": {
           "anyOf": [
             {
@@ -317,6 +351,47 @@
     "change": {
       "title": "Change",
       "type": "string"
+    },
+    "clear_risk_blocker": {
+      "default": false,
+      "title": "Clear Risk Blocker",
+      "type": "boolean"
+    },
+    "dimension": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Dimension"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "extra_hours": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Extra Hours",
+      "type": "number"
+    },
+    "remove_duplicate": {
+      "default": false,
+      "title": "Remove Duplicate",
+      "type": "boolean"
+    },
+    "score_delta": {
+      "anyOf": [
+        {
+          "maximum": 5.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Score Delta"
     }
   },
   "required": [

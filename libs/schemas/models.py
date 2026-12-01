@@ -121,10 +121,21 @@ class Sensitivity(Contract):
     flipped: int = Field(ge=0)
 
 
+class ChallengeObjection(Contract):
+    dimension: Dimension
+    evidence_ids: list[str] = Field(min_length=1)
+    supported: bool
+
+
 class WhatWouldMakeGo(Contract):
     change: str
     new_score: float = Field(ge=0, le=100)
     new_verdict: VerdictName
+    dimension: Dimension | None = None
+    score_delta: float | None = Field(default=None, ge=0, le=5)
+    extra_hours: float = Field(default=0, ge=0)
+    clear_risk_blocker: bool = False
+    remove_duplicate: bool = False
 
 
 class Verdict(Contract):
@@ -136,12 +147,15 @@ class Verdict(Contract):
     score: float = Field(ge=0, le=100)
     confidence: float = Field(ge=0, le=1)
     gates: GateResults
+    gate_reasons: dict[str, str] = Field(default_factory=dict)
     weights: dict[Dimension, float]
     thresholds: Thresholds
     scores: list[DimensionScore] = Field(min_length=6, max_length=6)
     weakest_dimension: Dimension | None = None
     what_would_make_go: list[WhatWouldMakeGo] = Field(default_factory=list)
     sensitivity: Sensitivity
+    sensitivity_details: list[str] = Field(default_factory=list)
+    what_if_change: str | None = None
     versions: dict[str, str]
 
 
@@ -384,11 +398,17 @@ class VerdictRequest(Contract):
     risk_blocker: str | None = None
     duplicate_product: str | None = None
     rubric_version: str = "r1"
+    accepted_objections: list[ChallengeObjection] = Field(default_factory=list)
 
 
 class WhatIfVerdictRequest(Contract):
     change: str
     candidate: VerdictRequest
+    dimension: Dimension | None = None
+    score_delta: float | None = Field(default=None, ge=0, le=5)
+    extra_hours: float = Field(default=0, ge=0)
+    clear_risk_blocker: bool = False
+    remove_duplicate: bool = False
 
 
 class ClaimCheck(Contract):
