@@ -71,6 +71,8 @@ async def test_m9_requests_six_dimensions_in_parallel_and_returns_effort(monkeyp
             pass
 
         async def post(self, url, json):
+            if url.endswith("/competitors"):
+                return Response({"candidates": []})
             return Response(
                 {
                     "dimension": json["dimension"],
