@@ -1,31 +1,39 @@
 """M3 thin supervisor. Every stage is traced and progress is pushed to M1."""
 
+import asyncio
 import hashlib
 import json
 import os
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException
 from libs.schemas.models import (
+    CompetitorLookupResponse,
     Dimension,
     DiscoveredIdea,
     DiscoveryOrchestrationRequest,
     DiscoveryOrchestrationResponse,
-    EvidenceItem,
     ExistingProduct,
+    FeatureResponse,
     GapResponse,
     HealthResponse,
     HttpUrl,
     IdeaGap,
     IdeaGenerationRequest,
     IdeaGenerationResponse,
+    IngestRequest,
+    IngestResponse,
     NicheListResponse,
     ProgressEvent,
+    RawIdea,
     RunOrchestrationRequest,
     RunStatus,
+    ScoutResponse,
     SearchRequest,
+    SearchResponse,
     StudentProfile,
     TraceKind,
     TraceRecord,
@@ -58,11 +66,27 @@ DIMENSIONS: tuple[Dimension, ...] = tuple(Dimension)
 redis = Redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379/0"), decode_responses=True)
 
 
-def limits() -> dict[str, int | float]:
+def budget_settings() -> dict:
     path = Path(BUDGET_CONFIG)
     if not path.exists():
-        return {"max_pages": 40, "max_steps": 32, "max_tokens": 12000, "max_cost_usd": 0.25}
-    return json.loads(path.read_text(encoding="utf-8"))["per_run"]
+        return {
+            "per_run": {
+                "max_pages": 40,
+                "max_steps": 32,
+                "max_tokens": 12000,
+                "max_cost_usd": 0.25,
+            },
+            "approval_required_above_usd": 0.10,
+            "deep_search_cost_estimate_usd": 0.12,
+            "deep_search_min_evidence": 3,
+            "deep_search_page_reserve": 10,
+            "approval_timeout_seconds": 120,
+        }
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def limits() -> dict[str, int | float]:
+    return budget_settings()["per_run"]
 
 
 def guard_budget(run: RunState) -> None:
@@ -85,6 +109,130 @@ async def _count_step(run: RunState, pages: int = 0) -> None:
     run.pages += pages
     guard_budget(run)
     await _save_state(run)
+
+
+async def _wait_for_approval(run_id: str, timeout_seconds: float) -> str | None:
+    key = f"run:{run_id}:approval"
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        decision = await redis.get(key)
+        if decision in {"approve", "decline"}:
+            await redis.delete(key)
+            return decision
+        await asyncio.sleep(min(0.5, max(0, deadline - time.monotonic())))
+    return None
+
+
+def _published_at(value: object) -> datetime | None:
+    if value is None:
+        return None
+    if isinstance(value, int | float) and not isinstance(value, bool):
+        return datetime.fromtimestamp(value, UTC)
+    if isinstance(value, str):
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    raise ValueError("scout publication time has an unsupported format")
+
+
+async def _run_deep_search(
+    client: httpx.AsyncClient,
+    req: RunOrchestrationRequest,
+    run: RunState,
+    estimate_usd: float,
+) -> None:
+    settings = budget_settings()
+    reserve = int(settings.get("deep_search_page_reserve", 10))
+    page_limit = int(limits()["max_pages"])
+    if page_limit - run.pages - reserve < 20:
+        raise BudgetExceeded("pages", page_limit + 1, page_limit)
+    requires_approval = estimate_usd > float(settings.get("approval_required_above_usd", 0.10))
+    if requires_approval:
+        await redis.delete(f"run:{req.run_id}:approval")
+        await _move(run, WorkflowState.AWAITING_APPROVAL)
+        await _event(
+            client,
+            req,
+            "orchestrator",
+            "approval_required",
+            f"M4 deep search is estimated at ${estimate_usd:.3f} local compute cost. "
+            f"Approve or decline with POST /runs/{req.run_id}/approve.",
+            tool="deep_search",
+            estimated_cost=estimate_usd,
+        )
+        decision = await _wait_for_approval(
+            req.run_id, float(settings.get("approval_timeout_seconds", 120))
+        )
+        if decision != "approve":
+            await _move(run, WorkflowState.BUDGET_STOP)
+            status = "approval_timeout" if decision is None else "declined"
+            await _trace(
+                client,
+                req,
+                run.step + 1,
+                "approval_gate",
+                TraceKind.DECISION,
+                f"estimated deep-search cost ${estimate_usd:.3f}",
+                status,
+            )
+            raise PermissionError(status)
+        await _move(run, WorkflowState.EVIDENCE)
+        await _trace(
+            client,
+            req,
+            run.step + 1,
+            "approval_gate",
+            TraceKind.DECISION,
+            f"estimated deep-search cost ${estimate_usd:.3f}",
+            "approved",
+            cost_usd=estimate_usd,
+        )
+    run.cost_usd += estimate_usd
+    guard_budget(run)
+    await _save_state(run)
+    remaining_pages = page_limit - run.pages - reserve
+    for source in ("hackernews", "github", "producthunt"):
+        if remaining_pages < 20:
+            break
+        raw = await _post(client, "M4", "/scout", {"idea": req.idea, "source": source})
+        scout = ScoutResponse.model_validate(raw)
+        items = scout.items[:20]
+        await _count_step(run, pages=len(items))
+        await _trace(
+            client,
+            req,
+            run.step,
+            "source_scout",
+            TraceKind.TOOL_CALL,
+            req.idea,
+            json.dumps({"source": source, "status": scout.status, "items": items}),
+        )
+        if items:
+            raw_ideas = [
+                RawIdea.model_validate(
+                    {
+                        "name": item["name"],
+                        "summary": item["summary"],
+                        "url": item["url"],
+                        "source": item["source"],
+                        "external_id": item.get("external_id"),
+                        "published_at": _published_at(item.get("published_at")),
+                    }
+                )
+                for item in items
+            ]
+            ingest = IngestRequest(source=source, items=raw_ideas)
+            result = IngestResponse.model_validate(
+                await _post(client, "M6", "/ingest", ingest.model_dump(mode="json"))
+            )
+            await _trace(
+                client,
+                req,
+                run.step + 1,
+                "knowledge_ingestion",
+                TraceKind.TOOL_CALL,
+                source,
+                result.model_dump_json(),
+            )
+        remaining_pages = int(limits()["max_pages"]) - run.pages - reserve
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -176,9 +324,16 @@ async def _event(
     message: str,
     tool: str | None = None,
     spend: float = 0,
+    estimated_cost: float | None = None,
 ) -> None:
     event = ProgressEvent(
-        run_id=req.run_id, agent=agent, kind=kind, message=message, tool=tool, spend_usd=spend
+        run_id=req.run_id,
+        agent=agent,
+        kind=kind,
+        message=message,
+        tool=tool,
+        spend_usd=spend,
+        estimated_cost_usd=estimated_cost,
     )
     response = await client.post(str(req.event_callback), json=event.model_dump(mode="json"))
     response.raise_for_status()
@@ -194,12 +349,6 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
             await _event(
                 client, req, "orchestrator", "agent_start", "Starting evidence-first validation"
             )
-            scout = await _post(client, "M4", "/scout", {"idea": req.idea})
-            await _count_step(run)
-            await _trace(client, req, run.step, "scout", TraceKind.TOOL_CALL, req.idea, str(scout))
-            await _event(
-                client, req, "scout", "tool_call", "Scout sources are ready", "scout_sources"
-            )
             await _move(run, WorkflowState.EVIDENCE)
             search = await _post(
                 client,
@@ -212,9 +361,8 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                     engine_version="m11@v2",
                 ).model_dump(mode="json"),
             )
-            evidence = require_evidence(
-                [EvidenceItem.model_validate(item) for item in search["evidence"]]
-            )
+            search_response = SearchResponse.model_validate(search)
+            evidence = search_response.evidence
             await _count_step(run, pages=len(evidence))
             await _trace(
                 client,
@@ -224,8 +372,66 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 TraceKind.TOOL_CALL,
                 req.idea,
                 str(search),
-                cache_hit=bool(search.get("cache_hit")),
+                cache_hit=search_response.cache_hit,
             )
+            minimum_evidence = int(budget_settings().get("deep_search_min_evidence", 3))
+            if len(evidence) < minimum_evidence:
+                estimate = float(budget_settings().get("deep_search_cost_estimate_usd", 0.12))
+                try:
+                    await _run_deep_search(client, req, run, estimate)
+                except PermissionError as exc:
+                    status = str(exc)
+                    await _event(
+                        client,
+                        req,
+                        "approval_gate",
+                        status,
+                        "Deep search approval timed out."
+                        if status == "approval_timeout"
+                        else "Deep search was declined; no scout sources were queried.",
+                        tool="deep_search",
+                    )
+                    return RunStatus(
+                        run_id=req.run_id,
+                        status=status,
+                        error=(
+                            "Deep search approval timed out."
+                            if status == "approval_timeout"
+                            else "Deep search was declined."
+                        ),
+                    )
+                search_raw = await _post(
+                    client,
+                    "M6",
+                    "/search",
+                    SearchRequest(
+                        query=req.idea,
+                        profile_version=req.profile.profile_version,
+                        rubric_version="rubrics@v2",
+                        engine_version="m11@v2",
+                    ).model_dump(mode="json"),
+                )
+                search_response = SearchResponse.model_validate(search_raw)
+                evidence = search_response.evidence
+                await _count_step(run, pages=len(evidence))
+                await _trace(
+                    client,
+                    req,
+                    run.step,
+                    "knowledge_base",
+                    TraceKind.TOOL_CALL,
+                    req.idea,
+                    search_response.model_dump_json(),
+                    cache_hit=search_response.cache_hit,
+                )
+            if not evidence:
+                await _move(run, WorkflowState.COMPLETE)
+                return RunStatus(
+                    run_id=req.run_id,
+                    status="insufficient_evidence",
+                    error="No relevant KB or scout evidence was found; demand, competition and feasibility could not be scored.",
+                )
+            evidence = require_evidence(evidence)
             await _event(
                 client,
                 req,
@@ -235,15 +441,22 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 "hybrid_search",
             )
 
-            features = await _post(
+            features_raw = await _post(
                 client,
                 "M7",
                 "/features",
                 {"idea": req.idea, "evidence_ids": [e.evidence_id for e in evidence]},
             )
+            features = FeatureResponse.model_validate(features_raw)
             await _count_step(run)
             await _trace(
-                client, req, run.step, "analyst", TraceKind.TOOL_CALL, req.idea, str(features)
+                client,
+                req,
+                run.step,
+                "analyst",
+                TraceKind.TOOL_CALL,
+                req.idea,
+                features.model_dump_json(),
             )
             await _event(
                 client, req, "analyst", "agent_progress", "Computed niche and trend features"
@@ -259,7 +472,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                     "profile": req.profile.model_dump(mode="json"),
                     "run_id": req.run_id,
                     "evidence": [item.model_dump(mode="json") for item in evidence],
-                    "computed_features": features,
+                    "computed_features": features.model_dump(mode="json"),
                 },
             )
             plan = ValidationPlanResponse.model_validate(plan_raw)
@@ -436,7 +649,7 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                 )
                 if not gaps:
                     continue
-                search = await _post(
+                search_raw = await _post(
                     client,
                     "M6",
                     "/search",
@@ -449,9 +662,8 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                         engine_version="m11@v2",
                     ).model_dump(mode="json"),
                 )
-                evidence = [
-                    EvidenceItem.model_validate(item) for item in search.get("evidence", [])
-                ]
+                search = SearchResponse.model_validate(search_raw)
+                evidence = search.evidence
                 await _count_step(run, pages=len(evidence))
                 await _event(
                     client,
@@ -468,8 +680,8 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                     "knowledge_base",
                     TraceKind.TOOL_CALL,
                     niche.name,
-                    json.dumps(search, ensure_ascii=False),
-                    cache_hit=bool(search.get("cache_hit")),
+                    search.model_dump_json(),
+                    cache_hit=search.cache_hit,
                 )
                 if not evidence:
                     continue
@@ -477,18 +689,18 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                 gaps = [gap for gap in gaps if set(gap.evidence_ids).issubset(evidence_ids)]
                 if not gaps:
                     continue
-                competitor_payload = await _post(
-                    client, "M6", "/competitors", {"idea": niche.name, "limit": 10}
+                competitor_payload = CompetitorLookupResponse.model_validate(
+                    await _post(client, "M6", "/competitors", {"idea": niche.name, "limit": 10})
                 )
                 products = [
                     ExistingProduct(
-                        card_id=item["card_id"],
-                        name=item["name"],
-                        customer=item.get("customer", ""),
-                        evidence_ids=[item["evidence"]["evidence_id"]],
+                        card_id=item.card_id,
+                        name=item.name,
+                        customer=item.customer,
+                        evidence_ids=[item.evidence.evidence_id],
                     )
-                    for item in competitor_payload.get("candidates", [])
-                    if item["evidence"]["evidence_id"] in evidence_ids
+                    for item in competitor_payload.candidates
+                    if item.evidence.evidence_id in evidence_ids
                 ]
                 await _count_step(run)
                 await _trace(
@@ -498,7 +710,7 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                     "competitor_lookup",
                     TraceKind.TOOL_CALL,
                     niche.name,
-                    json.dumps(competitor_payload, ensure_ascii=False),
+                    competitor_payload.model_dump_json(),
                 )
                 await _move(run, WorkflowState.IDEATION)
                 generated = IdeaGenerationResponse.model_validate(

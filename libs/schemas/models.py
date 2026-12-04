@@ -296,6 +296,7 @@ class ProgressEvent(Contract):
     message: str
     tool: str | None = None
     spend_usd: float = Field(default=0, ge=0)
+    estimated_cost_usd: float | None = Field(default=None, ge=0)
     ts: datetime = Field(default_factory=datetime.utcnow)
 
 
