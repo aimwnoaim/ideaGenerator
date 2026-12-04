@@ -6,6 +6,7 @@ import json
 import os
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import httpx
 import jwt
@@ -43,7 +44,14 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_late
 from pydantic import TypeAdapter
 from redis.asyncio import Redis
 
-app = FastAPI(title="M1 API Gateway", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    await resume_pending_runs()
+    yield
+
+
+app = FastAPI(title="M1 API Gateway", version="0.1.0", lifespan=lifespan)
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "").split(",") if x.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -63,6 +71,32 @@ JWT_SECRET = os.getenv("JWT_SECRET", "unsafe-local-development-secret-change-thi
 bearer = HTTPBearer(auto_error=True)
 requests_total = Counter("gateway_requests_total", "Gateway request count", ["route"])
 rate_limited = Counter("gateway_rate_limited_total", "Rate limited gateway requests")
+
+
+async def resume_pending_runs() -> None:
+    async for key in redis.scan_iter(match="run:*:request:validate"):
+        raw_request = await redis.get(key)
+        if raw_request is None:
+            continue
+        run_id = key.split(":")[1]
+        raw_status = await redis.get(f"run:{run_id}:status")
+        if raw_status is None or RunStatus.model_validate_json(raw_status).status != "running":
+            continue
+        req = RunOrchestrationRequest.model_validate_json(raw_request)
+        asyncio.create_task(_orchestrate(req))
+
+    async for key in redis.scan_iter(match="run:*:request:discover"):
+        raw_request = await redis.get(key)
+        if raw_request is None:
+            continue
+        run_id = key.split(":")[1]
+        raw_status = await redis.get(f"run:{run_id}:status")
+        if raw_status is None or RunStatus.model_validate_json(raw_status).status != "running":
+            continue
+        discover_req = DiscoveryOrchestrationRequest.model_validate_json(raw_request)
+        asyncio.create_task(_orchestrate_discover(discover_req))
+
+
 cache_hits = Gauge("retrieval_cache_hits", "M6 retrieval cache hits")
 cache_misses = Gauge("retrieval_cache_misses", "M6 retrieval cache misses")
 
@@ -185,33 +219,21 @@ def verdict_cache_key(idea: str, profile: StudentProfile) -> str:
 
 
 async def _orchestrate(req: RunOrchestrationRequest) -> None:
-    async with httpx.AsyncClient(timeout=180) as client:
-        try:
-            response = await client.post(
-                f"{M3_URL}/orchestrate/validate", json=req.model_dump(mode="json")
-            )
-            response.raise_for_status()
-            result = RunStatus.model_validate(response.json())
-        except Exception as exc:
-            result = RunStatus(
-                run_id=req.run_id,
-                status="failed",
-                error=f"orchestrator unavailable: {type(exc).__name__}",
-            )
-        await _store_status(req.run_id, result)
-        if result.status == "complete" and result.result is not None:
-            key = verdict_cache_key(req.idea, req.profile)
-            await redis.setex(f"{key}:value", 900, result.result.model_dump_json())
+    result = await _call_orchestrator(
+        req.run_id, "/orchestrate/validate", req.model_dump(mode="json")
+    )
+    await _store_status(req.run_id, result)
+    if result.status == "complete" and result.result is not None:
+        key = verdict_cache_key(req.idea, req.profile)
+        await redis.setex(f"{key}:value", 900, result.result.model_dump_json())
 
 
 async def _orchestrate_discover(req: DiscoveryOrchestrationRequest) -> None:
     try:
-        async with httpx.AsyncClient(timeout=600) as client:
-            response = await client.post(
-                f"{M3_URL}/orchestrate/discover", json=req.model_dump(mode="json")
-            )
-            response.raise_for_status()
-        discovery = DiscoveryOrchestrationResponse.model_validate(response.json())
+        response = await _call_orchestrator_raw(
+            "/orchestrate/discover", req.model_dump(mode="json")
+        )
+        discovery = DiscoveryOrchestrationResponse.model_validate(response)
         result = RunStatus(
             run_id=req.run_id,
             status=discovery.status,
@@ -225,6 +247,35 @@ async def _orchestrate_discover(req: DiscoveryOrchestrationRequest) -> None:
             error=f"discovery orchestrator unavailable: {type(exc).__name__}",
         )
     await _store_status(req.run_id, result)
+
+
+async def _call_orchestrator_raw(path: str, payload: dict) -> dict:
+    last_error: Exception | None = None
+    for attempt in range(4):
+        try:
+            async with httpx.AsyncClient(timeout=600) as client:
+                response = await client.post(f"{M3_URL}{path}", json=payload)
+            response.raise_for_status()
+            return response.json()
+        except (httpx.TransportError, httpx.HTTPStatusError) as exc:
+            last_error = exc
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
+                raise
+            if attempt < 3:
+                await asyncio.sleep(min(2**attempt, 8))
+    raise RuntimeError("orchestrator did not recover after bounded retries") from last_error
+
+
+async def _call_orchestrator(run_id: str, path: str, payload: dict) -> RunStatus:
+    try:
+        response = await _call_orchestrator_raw(path, payload)
+        return RunStatus.model_validate(response)
+    except Exception as exc:
+        return RunStatus(
+            run_id=run_id,
+            status="failed",
+            error=f"orchestrator unavailable: {type(exc).__name__}",
+        )
 
 
 @app.post("/validate", response_model=RunResponse, status_code=202)
@@ -272,6 +323,7 @@ async def validate(payload: ValidateRequest, request: Request, uid: str = Depend
             f"http://gateway:8000/internal/runs/{run_id}/events"
         ),
     )
+    await redis.setex(f"run:{run_id}:request:validate", 86400, req.model_dump_json())
     asyncio.create_task(_orchestrate(req))
     return RunResponse(run_id=run_id, status="running")
 
@@ -282,6 +334,7 @@ async def discover(payload: DiscoverRequest, request: Request, uid: str = Depend
     run_id = f"run_{uuid.uuid4().hex[:16]}"
     await _store_status(run_id, RunStatus(run_id=run_id, status="running"), uid)
     req = DiscoveryOrchestrationRequest(run_id=run_id, user_id=uid, request=payload)
+    await redis.setex(f"run:{run_id}:request:discover", 86400, req.model_dump_json())
     asyncio.create_task(_orchestrate_discover(req))
     return RunResponse(run_id=run_id, status="running")
 

@@ -49,7 +49,14 @@ def test_budget_enforcement_uses_cumulative_counters():
 
 
 def test_persisted_run_state_round_trips():
-    original = RunState("run_resume", "validate", state=WorkflowState.EVIDENCE, step=2, pages=3)
+    original = RunState(
+        "run_resume",
+        "validate",
+        state=WorkflowState.EVIDENCE,
+        step=2,
+        pages=3,
+        checkpoint={"evidence": [{"evidence_id": "ev-1"}]},
+    )
     restored = RunState.from_dict(state_dict(original))
     assert restored == original
 

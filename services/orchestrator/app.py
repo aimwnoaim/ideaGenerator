@@ -99,6 +99,17 @@ async def _save_state(run: RunState) -> None:
     )
 
 
+async def _load_state(run_id: str, flow: str) -> RunState | None:
+    stored = await redis.get(f"run:{run_id}:orchestration:{flow}")
+    if stored is None:
+        return None
+    try:
+        return RunState.from_dict(json.loads(stored))
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        await redis.delete(f"run:{run_id}:orchestration:{flow}")
+        return None
+
+
 async def _move(run: RunState, state: WorkflowState) -> None:
     run.transition(state)
     await _save_state(run)
@@ -142,28 +153,41 @@ async def _run_deep_search(
     settings = budget_settings()
     reserve = int(settings.get("deep_search_page_reserve", 10))
     page_limit = int(limits()["max_pages"])
-    if page_limit - run.pages - reserve < 20:
+    if page_limit - run.pages - reserve < 20 and not run.checkpoint.get("deep_search_complete"):
         raise BudgetExceeded("pages", page_limit + 1, page_limit)
     requires_approval = estimate_usd > float(settings.get("approval_required_above_usd", 0.10))
-    if requires_approval:
-        await redis.delete(f"run:{req.run_id}:approval")
-        await _move(run, WorkflowState.AWAITING_APPROVAL)
-        await _event(
-            client,
-            req,
-            "orchestrator",
-            "approval_required",
-            f"M4 deep search is estimated at ${estimate_usd:.3f} local compute cost. "
-            f"Approve or decline with POST /runs/{req.run_id}/approve.",
-            tool="deep_search",
-            estimated_cost=estimate_usd,
-        )
-        decision = await _wait_for_approval(
-            req.run_id, float(settings.get("approval_timeout_seconds", 120))
-        )
-        if decision != "approve":
-            await _move(run, WorkflowState.BUDGET_STOP)
-            status = "approval_timeout" if decision is None else "declined"
+    if not run.checkpoint.get("deep_search_authorized"):
+        if requires_approval:
+            if run.state != WorkflowState.AWAITING_APPROVAL:
+                await redis.delete(f"run:{req.run_id}:approval")
+                await _move(run, WorkflowState.AWAITING_APPROVAL)
+                await _event(
+                    client,
+                    req,
+                    "orchestrator",
+                    "approval_required",
+                    f"M4 deep search is estimated at ${estimate_usd:.3f} local compute cost. "
+                    f"Approve or decline with POST /runs/{req.run_id}/approve.",
+                    tool="deep_search",
+                    estimated_cost=estimate_usd,
+                )
+            decision = await _wait_for_approval(
+                req.run_id, float(settings.get("approval_timeout_seconds", 120))
+            )
+            if decision != "approve":
+                await _move(run, WorkflowState.BUDGET_STOP)
+                status = "approval_timeout" if decision is None else "declined"
+                await _trace(
+                    client,
+                    req,
+                    run.step + 1,
+                    "approval_gate",
+                    TraceKind.DECISION,
+                    f"estimated deep-search cost ${estimate_usd:.3f}",
+                    status,
+                )
+                raise PermissionError(status)
+            await _move(run, WorkflowState.EVIDENCE)
             await _trace(
                 client,
                 req,
@@ -171,41 +195,51 @@ async def _run_deep_search(
                 "approval_gate",
                 TraceKind.DECISION,
                 f"estimated deep-search cost ${estimate_usd:.3f}",
-                status,
+                "approved",
+                cost_usd=estimate_usd,
             )
-            raise PermissionError(status)
-        await _move(run, WorkflowState.EVIDENCE)
-        await _trace(
-            client,
-            req,
-            run.step + 1,
-            "approval_gate",
-            TraceKind.DECISION,
-            f"estimated deep-search cost ${estimate_usd:.3f}",
-            "approved",
-            cost_usd=estimate_usd,
-        )
-    run.cost_usd += estimate_usd
-    guard_budget(run)
-    await _save_state(run)
-    remaining_pages = page_limit - run.pages - reserve
+        run.checkpoint["deep_search_authorized"] = True
+    if not run.checkpoint.get("deep_search_cost_charged"):
+        run.cost_usd += estimate_usd
+        guard_budget(run)
+        run.checkpoint["deep_search_cost_charged"] = True
+        await _save_state(run)
     for source in ("hackernews", "github", "producthunt"):
-        if remaining_pages < 20:
+        if run.checkpoint.get("deep_search_complete"):
             break
-        raw = await _post(client, "M4", "/scout", {"idea": req.idea, "source": source})
-        scout = ScoutResponse.model_validate(raw)
-        items = scout.items[:20]
-        await _count_step(run, pages=len(items))
-        await _trace(
-            client,
-            req,
-            run.step,
-            "source_scout",
-            TraceKind.TOOL_CALL,
-            req.idea,
-            json.dumps({"source": source, "status": scout.status, "items": items}),
-        )
-        if items:
+        scout_key = f"scout:{source}"
+        if scout_key not in run.checkpoint and page_limit - run.pages - reserve < 20:
+            break
+        if scout_key in run.checkpoint:
+            scout = ScoutResponse.model_validate(run.checkpoint[scout_key])
+        else:
+            raw = await _post(client, "M4", "/scout", {"idea": req.idea, "source": source})
+            scout = ScoutResponse.model_validate(raw)
+            scout.items = scout.items[:20]
+            run.checkpoint[scout_key] = scout.model_dump(mode="json")
+            await _save_state(run)
+        items = scout.items
+        counted_key = f"scout_counted:{source}"
+        if not run.checkpoint.get(counted_key):
+            run.step += 1
+            run.pages += len(items)
+            run.checkpoint[counted_key] = True
+            guard_budget(run)
+            await _save_state(run)
+        trace_key = f"scout_traced:{source}"
+        if not run.checkpoint.get(trace_key):
+            await _trace(
+                client,
+                req,
+                run.step,
+                "source_scout",
+                TraceKind.TOOL_CALL,
+                req.idea,
+                json.dumps({"source": source, "status": scout.status, "items": items}),
+            )
+            run.checkpoint[trace_key] = True
+            await _save_state(run)
+        if items and not run.checkpoint.get(f"ingested:{source}"):
             raw_ideas = [
                 RawIdea.model_validate(
                     {
@@ -232,7 +266,11 @@ async def _run_deep_search(
                 source,
                 result.model_dump_json(),
             )
-        remaining_pages = int(limits()["max_pages"]) - run.pages - reserve
+            run.checkpoint[f"ingest_result:{source}"] = result.model_dump(mode="json")
+        run.checkpoint[f"ingested:{source}"] = True
+        await _save_state(run)
+    run.checkpoint["deep_search_complete"] = True
+    await _save_state(run)
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -342,38 +380,76 @@ async def _event(
 @app.post("/orchestrate/validate", response_model=RunStatus)
 async def validate(req: RunOrchestrationRequest) -> RunStatus:
     started = time.monotonic()
-    run = RunState(run_id=req.run_id, flow="validate")
+    flow = f"validate:{req.idea_id}"
+    run = await _load_state(req.run_id, flow) or RunState(run_id=req.run_id, flow=flow)
+    if run.state == WorkflowState.COMPLETE:
+        if "result" in run.checkpoint:
+            return RunStatus(
+                run_id=req.run_id,
+                status="complete",
+                result=Verdict.model_validate(run.checkpoint["result"]),
+            )
+        return RunStatus(
+            run_id=req.run_id,
+            status=str(run.checkpoint.get("terminal_status", "insufficient_evidence")),
+            error=str(run.checkpoint.get("terminal_error", "Run completed without a verdict.")),
+        )
+    if run.state == WorkflowState.BUDGET_STOP:
+        return RunStatus(
+            run_id=req.run_id,
+            status=str(run.checkpoint.get("terminal_status", "budget_stop")),
+            error=str(run.checkpoint.get("terminal_error", "Run budget reached.")),
+        )
+    if run.state == WorkflowState.FAILED:
+        return RunStatus(
+            run_id=req.run_id,
+            status="failed",
+            error=str(run.checkpoint.get("terminal_error", "Run failed.")),
+        )
     async with httpx.AsyncClient(timeout=20) as client:
         try:
-            await _move(run, WorkflowState.INTAKE)
-            await _event(
-                client, req, "orchestrator", "agent_start", "Starting evidence-first validation"
-            )
-            await _move(run, WorkflowState.EVIDENCE)
-            search = await _post(
-                client,
-                "M6",
-                "/search",
-                SearchRequest(
-                    query=req.idea,
-                    profile_version=req.profile.profile_version,
-                    rubric_version="rubrics@v2",
-                    engine_version="m11@v2",
-                ).model_dump(mode="json"),
-            )
-            search_response = SearchResponse.model_validate(search)
-            evidence = search_response.evidence
-            await _count_step(run, pages=len(evidence))
-            await _trace(
-                client,
-                req,
-                run.step,
-                "knowledge_base",
-                TraceKind.TOOL_CALL,
-                req.idea,
-                str(search),
-                cache_hit=search_response.cache_hit,
-            )
+            if run.state == WorkflowState.QUEUED:
+                await _move(run, WorkflowState.INTAKE)
+                await _event(
+                    client,
+                    req,
+                    "orchestrator",
+                    "agent_start",
+                    "Starting evidence-first validation",
+                )
+            if run.state == WorkflowState.INTAKE:
+                await _move(run, WorkflowState.EVIDENCE)
+
+            if "initial_search" not in run.checkpoint:
+                raw_search = await _post(
+                    client,
+                    "M6",
+                    "/search",
+                    SearchRequest(
+                        query=req.idea,
+                        profile_version=req.profile.profile_version,
+                        rubric_version="rubrics@v2",
+                        engine_version="m11@v2",
+                    ).model_dump(mode="json"),
+                )
+                initial_search = SearchResponse.model_validate(raw_search)
+                run.checkpoint["initial_search"] = initial_search.model_dump(mode="json")
+                run.step += 1
+                run.pages += len(initial_search.evidence)
+                guard_budget(run)
+                await _save_state(run)
+                await _trace(
+                    client,
+                    req,
+                    run.step,
+                    "knowledge_base",
+                    TraceKind.TOOL_CALL,
+                    req.idea,
+                    initial_search.model_dump_json(),
+                    cache_hit=initial_search.cache_hit,
+                )
+            initial_search = SearchResponse.model_validate(run.checkpoint["initial_search"])
+            evidence = initial_search.evidence
             minimum_evidence = int(budget_settings().get("deep_search_min_evidence", 3))
             if len(evidence) < minimum_evidence:
                 estimate = float(budget_settings().get("deep_search_cost_estimate_usd", 0.12))
@@ -381,6 +457,13 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                     await _run_deep_search(client, req, run, estimate)
                 except PermissionError as exc:
                     status = str(exc)
+                    run.checkpoint["terminal_status"] = status
+                    run.checkpoint["terminal_error"] = (
+                        "Deep search approval timed out."
+                        if status == "approval_timeout"
+                        else "Deep search was declined."
+                    )
+                    await _save_state(run)
                     await _event(
                         client,
                         req,
@@ -394,144 +477,153 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                     return RunStatus(
                         run_id=req.run_id,
                         status=status,
-                        error=(
-                            "Deep search approval timed out."
-                            if status == "approval_timeout"
-                            else "Deep search was declined."
-                        ),
+                        error=run.checkpoint["terminal_error"],
                     )
-                search_raw = await _post(
-                    client,
-                    "M6",
-                    "/search",
-                    SearchRequest(
-                        query=req.idea,
-                        profile_version=req.profile.profile_version,
-                        rubric_version="rubrics@v2",
-                        engine_version="m11@v2",
-                    ).model_dump(mode="json"),
-                )
-                search_response = SearchResponse.model_validate(search_raw)
-                evidence = search_response.evidence
-                await _count_step(run, pages=len(evidence))
-                await _trace(
-                    client,
-                    req,
-                    run.step,
-                    "knowledge_base",
-                    TraceKind.TOOL_CALL,
-                    req.idea,
-                    search_response.model_dump_json(),
-                    cache_hit=search_response.cache_hit,
-                )
+                if "final_search" not in run.checkpoint:
+                    final_raw = await _post(
+                        client,
+                        "M6",
+                        "/search",
+                        SearchRequest(
+                            query=req.idea,
+                            profile_version=req.profile.profile_version,
+                            rubric_version="rubrics@v2",
+                            engine_version="m11@v2",
+                        ).model_dump(mode="json"),
+                    )
+                    final_search = SearchResponse.model_validate(final_raw)
+                    run.checkpoint["final_search"] = final_search.model_dump(mode="json")
+                    run.step += 1
+                    run.pages += len(final_search.evidence)
+                    guard_budget(run)
+                    await _save_state(run)
+                    await _trace(
+                        client,
+                        req,
+                        run.step,
+                        "knowledge_base",
+                        TraceKind.TOOL_CALL,
+                        req.idea,
+                        final_search.model_dump_json(),
+                        cache_hit=final_search.cache_hit,
+                    )
+                final_search = SearchResponse.model_validate(run.checkpoint["final_search"])
+                evidence = final_search.evidence
             if not evidence:
+                run.checkpoint["terminal_status"] = "insufficient_evidence"
+                run.checkpoint["terminal_error"] = (
+                    "No relevant KB or scout evidence was found; demand, competition and feasibility could not be scored."
+                )
                 await _move(run, WorkflowState.COMPLETE)
                 return RunStatus(
                     run_id=req.run_id,
                     status="insufficient_evidence",
-                    error="No relevant KB or scout evidence was found; demand, competition and feasibility could not be scored.",
+                    error=run.checkpoint["terminal_error"],
                 )
             evidence = require_evidence(evidence)
-            await _event(
-                client,
-                req,
-                "knowledge_base",
-                "tool_call",
-                f"Retrieved {len(evidence)} evidence items",
-                "hybrid_search",
-            )
-
-            features_raw = await _post(
-                client,
-                "M7",
-                "/features",
-                {"idea": req.idea, "evidence_ids": [e.evidence_id for e in evidence]},
-            )
-            features = FeatureResponse.model_validate(features_raw)
-            await _count_step(run)
-            await _trace(
-                client,
-                req,
-                run.step,
-                "analyst",
-                TraceKind.TOOL_CALL,
-                req.idea,
-                features.model_dump_json(),
-            )
-            await _event(
-                client, req, "analyst", "agent_progress", "Computed niche and trend features"
-            )
-
-            await _move(run, WorkflowState.SCORING)
-            plan_raw = await _post(
-                client,
-                "M9",
-                "/validate",
-                {
-                    "idea": req.idea,
-                    "profile": req.profile.model_dump(mode="json"),
-                    "run_id": req.run_id,
-                    "evidence": [item.model_dump(mode="json") for item in evidence],
-                    "computed_features": features.model_dump(mode="json"),
-                },
-            )
-            plan = ValidationPlanResponse.model_validate(plan_raw)
-            scores = plan.scores
-            await _count_step(run)
-            await _trace(
-                client,
-                req,
-                run.step,
-                "validation_agents",
-                TraceKind.DECISION,
-                req.idea,
-                plan.model_dump_json(),
-            )
-            run.tokens += sum(score.tokens_in + score.tokens_out for score in scores)
-            run.cost_usd += sum(score.cost_usd for score in scores)
-            for index, score in enumerate(scores, start=1):
+            if "features" not in run.checkpoint:
+                features_raw = await _post(
+                    client,
+                    "M7",
+                    "/features",
+                    {"idea": req.idea, "evidence_ids": [e.evidence_id for e in evidence]},
+                )
+                features = FeatureResponse.model_validate(features_raw)
+                run.checkpoint["features"] = features.model_dump(mode="json")
+                run.step += 1
+                guard_budget(run)
+                await _save_state(run)
                 await _trace(
                     client,
                     req,
-                    run.step + index,
-                    f"{score.dimension.value}_scorer",
-                    TraceKind.LLM_CALL,
+                    run.step,
+                    "analyst",
+                    TraceKind.TOOL_CALL,
                     req.idea,
-                    score.model_dump_json(),
-                    tokens_in=score.tokens_in,
-                    tokens_out=score.tokens_out,
-                    cost_usd=score.cost_usd,
+                    features.model_dump_json(),
                 )
-            run.step += len(scores)
-            guard_budget(run)
-            await _save_state(run)
+            features = FeatureResponse.model_validate(run.checkpoint["features"])
+
+            if run.state == WorkflowState.EVIDENCE:
+                await _move(run, WorkflowState.SCORING)
+            if "plan" not in run.checkpoint:
+                plan_raw = await _post(
+                    client,
+                    "M9",
+                    "/validate",
+                    {
+                        "idea": req.idea,
+                        "profile": req.profile.model_dump(mode="json"),
+                        "run_id": req.run_id,
+                        "evidence": [item.model_dump(mode="json") for item in evidence],
+                        "computed_features": features.model_dump(mode="json"),
+                    },
+                )
+                plan = ValidationPlanResponse.model_validate(plan_raw)
+                run.checkpoint["plan"] = plan.model_dump(mode="json")
+                run.step += 1 + len(plan.scores)
+                run.tokens += sum(score.tokens_in + score.tokens_out for score in plan.scores)
+                run.cost_usd += sum(score.cost_usd for score in plan.scores)
+                guard_budget(run)
+                await _save_state(run)
+                await _trace(
+                    client,
+                    req,
+                    run.step - len(plan.scores),
+                    "validation_agents",
+                    TraceKind.DECISION,
+                    req.idea,
+                    plan.model_dump_json(),
+                )
+                for index, score in enumerate(plan.scores, start=1):
+                    await _trace(
+                        client,
+                        req,
+                        run.step - len(plan.scores) + index,
+                        f"{score.dimension.value}_scorer",
+                        TraceKind.LLM_CALL,
+                        req.idea,
+                        score.model_dump_json(),
+                        tokens_in=score.tokens_in,
+                        tokens_out=score.tokens_out,
+                        cost_usd=score.cost_usd,
+                    )
+            plan = ValidationPlanResponse.model_validate(run.checkpoint["plan"])
 
             verdict_req = VerdictRequest(
                 idea_id=req.idea_id,
                 version=1,
                 run_id=req.run_id,
                 profile=req.profile,
-                scores=scores,
+                scores=plan.scores,
                 evidence=evidence,
                 estimated_hours=plan.estimated_hours,
                 risk_blocker=plan.risk_blocker,
                 duplicate_product=plan.duplicate_product,
                 rubric_version="rubrics@v2",
             )
-            result_raw = await _post(client, "M11", "/verdict", verdict_req.model_dump(mode="json"))
-            result = Verdict.model_validate(result_raw)
-            await _move(run, WorkflowState.VERDICT)
-            await _count_step(run)
-            await _trace(
-                client,
-                req,
-                run.step,
-                "verdict_engine",
-                TraceKind.DECISION,
-                verdict_req.model_dump_json(),
-                result.model_dump_json(),
-                latency_ms=int((time.monotonic() - started) * 1000),
-            )
+            if run.state == WorkflowState.SCORING:
+                await _move(run, WorkflowState.VERDICT)
+            if "result" not in run.checkpoint:
+                result_raw = await _post(
+                    client, "M11", "/verdict", verdict_req.model_dump(mode="json")
+                )
+                result = Verdict.model_validate(result_raw)
+                run.checkpoint["result"] = result.model_dump(mode="json")
+                run.step += 1
+                guard_budget(run)
+                await _save_state(run)
+                await _trace(
+                    client,
+                    req,
+                    run.step,
+                    "verdict_engine",
+                    TraceKind.DECISION,
+                    verdict_req.model_dump_json(),
+                    result.model_dump_json(),
+                    latency_ms=int((time.monotonic() - started) * 1000),
+                )
+            result = Verdict.model_validate(run.checkpoint["result"])
 
             await _event(
                 client, req, "orchestrator", "run_complete", "Validation complete", spend=0
@@ -541,6 +633,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
         except Exception as exc:
             try:
                 if run.state not in {WorkflowState.COMPLETE, WorkflowState.FAILED}:
+                    run.checkpoint["terminal_error"] = str(exc)[:500]
                     if isinstance(exc, BudgetExceeded):
                         await _move(run, WorkflowState.BUDGET_STOP)
                     else:
@@ -555,6 +648,9 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
             except Exception:
                 pass
             status = "budget_stop" if isinstance(exc, BudgetExceeded) else "failed"
+            if isinstance(exc, BudgetExceeded):
+                run.checkpoint["terminal_status"] = status
+                await _save_state(run)
             return RunStatus(run_id=req.run_id, status=status, error=str(exc)[:500])
 
 

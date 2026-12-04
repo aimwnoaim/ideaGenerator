@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from typing import Any
 
@@ -84,6 +84,7 @@ class RunState:
     pages: int = 0
     tokens: int = 0
     cost_usd: float = 0.0
+    checkpoint: dict[str, Any] = field(default_factory=dict)
 
     def transition(self, target: WorkflowState) -> None:
         if target not in TRANSITIONS[self.state]:
@@ -111,6 +112,7 @@ class RunState:
             pages=int(value["pages"]),
             tokens=int(value["tokens"]),
             cost_usd=float(value["cost_usd"]),
+            checkpoint=dict(value.get("checkpoint", {})),
         )
 
 
