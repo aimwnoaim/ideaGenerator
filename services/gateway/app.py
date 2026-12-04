@@ -20,6 +20,8 @@ from libs.schemas.models import (
     ChallengeRequest,
     CompareRequest,
     DiscoverRequest,
+    DiscoveryOrchestrationRequest,
+    DiscoveryOrchestrationResponse,
     GenericResponse,
     HealthResponse,
     HttpUrl,
@@ -202,6 +204,29 @@ async def _orchestrate(req: RunOrchestrationRequest) -> None:
             await redis.setex(f"{key}:value", 900, result.result.model_dump_json())
 
 
+async def _orchestrate_discover(req: DiscoveryOrchestrationRequest) -> None:
+    try:
+        async with httpx.AsyncClient(timeout=600) as client:
+            response = await client.post(
+                f"{M3_URL}/orchestrate/discover", json=req.model_dump(mode="json")
+            )
+            response.raise_for_status()
+        discovery = DiscoveryOrchestrationResponse.model_validate(response.json())
+        result = RunStatus(
+            run_id=req.run_id,
+            status=discovery.status,
+            discovery=discovery,
+            error=discovery.error,
+        )
+    except Exception as exc:
+        result = RunStatus(
+            run_id=req.run_id,
+            status="failed",
+            error=f"discovery orchestrator unavailable: {type(exc).__name__}",
+        )
+    await _store_status(req.run_id, result)
+
+
 @app.post("/validate", response_model=RunResponse, status_code=202)
 async def validate(payload: ValidateRequest, request: Request, uid: str = Depends(user_id)):
     await limit(request, "validate", maximum=10)
@@ -252,10 +277,13 @@ async def validate(payload: ValidateRequest, request: Request, uid: str = Depend
 
 
 @app.post("/discover", response_model=RunResponse, status_code=202)
-async def discover(payload: DiscoverRequest, uid: str = Depends(user_id)):
+async def discover(payload: DiscoverRequest, request: Request, uid: str = Depends(user_id)):
+    await limit(request, "discover", maximum=5)
     run_id = f"run_{uuid.uuid4().hex[:16]}"
-    await _store_status(run_id, RunStatus(run_id=run_id, status="stub"), uid)
-    return RunResponse(run_id=run_id, status="stub")
+    await _store_status(run_id, RunStatus(run_id=run_id, status="running"), uid)
+    req = DiscoveryOrchestrationRequest(run_id=run_id, user_id=uid, request=payload)
+    asyncio.create_task(_orchestrate_discover(req))
+    return RunResponse(run_id=run_id, status="running")
 
 
 @app.post("/internal/runs/{run_id}/events", response_model=ProgressEvent)

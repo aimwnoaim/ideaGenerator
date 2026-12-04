@@ -1,28 +1,39 @@
 """M3 thin supervisor. Every stage is traced and progress is pushed to M1."""
 
+import hashlib
 import json
 import os
 import time
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from libs.schemas.models import (
     Dimension,
+    DiscoveredIdea,
     DiscoveryOrchestrationRequest,
     DiscoveryOrchestrationResponse,
     EvidenceItem,
+    ExistingProduct,
+    GapResponse,
     HealthResponse,
+    HttpUrl,
+    IdeaGap,
+    IdeaGenerationRequest,
+    IdeaGenerationResponse,
+    NicheListResponse,
     ProgressEvent,
     RunOrchestrationRequest,
     RunStatus,
     SearchRequest,
+    StudentProfile,
     TraceKind,
     TraceRecord,
     ValidationPlanResponse,
     Verdict,
     VerdictRequest,
 )
+from pydantic import TypeAdapter
 from redis.asyncio import Redis
 
 from .guards import require_evidence
@@ -30,10 +41,12 @@ from .state import BudgetExceeded, BudgetLimits, RunState, WorkflowState, state_
 
 app = FastAPI(title="M3 Workflow Orchestrator", version="0.1.0")
 SERVICES = {
+    "M2": os.getenv("M2_URL", "http://profile:8000"),
     "M4": os.getenv("M4_URL", "http://scouts:8000"),
     "M5": os.getenv("M5_URL", "http://tools:8000"),
     "M6": os.getenv("M6_URL", "http://kb:8000"),
     "M7": os.getenv("M7_URL", "http://analyst:8000"),
+    "M8": os.getenv("M8_URL", "http://ideation:8000"),
     "M9": os.getenv("M9_URL", "http://validators:8000"),
     "M10": os.getenv("M10_URL", "http://scorer:8000"),
     "M11": os.getenv("M11_URL", "http://verdict:8000"),
@@ -57,7 +70,9 @@ def guard_budget(run: RunState) -> None:
 
 
 async def _save_state(run: RunState) -> None:
-    await redis.setex(f"run:{run.run_id}:orchestration", 86400, json.dumps(state_dict(run)))
+    await redis.setex(
+        f"run:{run.run_id}:orchestration:{run.flow}", 86400, json.dumps(state_dict(run))
+    )
 
 
 async def _move(run: RunState, state: WorkflowState) -> None:
@@ -78,7 +93,11 @@ def health() -> HealthResponse:
 
 
 @app.get("/ready", response_model=HealthResponse)
-def ready() -> HealthResponse:
+async def ready() -> HealthResponse:
+    try:
+        await redis.ping()
+    except Exception as exc:
+        raise HTTPException(503, "orchestrator state store unavailable") from exc
     return HealthResponse(status="ready", module="M3")
 
 
@@ -87,6 +106,22 @@ async def _post(client: httpx.AsyncClient, module: str, path: str, payload: dict
     for attempt in range(2):
         try:
             response = await client.post(f"{SERVICES[module]}{path}", json=payload)
+            response.raise_for_status()
+            return response.json()
+        except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPStatusError) as exc:
+            last_error = exc
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
+                raise
+            if attempt == 1:
+                raise
+    raise RuntimeError("service call failed") from last_error
+
+
+async def _get(client: httpx.AsyncClient, module: str, path: str) -> dict:
+    last_error: Exception | None = None
+    for attempt in range(2):
+        try:
+            response = await client.get(f"{SERVICES[module]}{path}")
             response.raise_for_status()
             return response.json()
         except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPStatusError) as exc:
@@ -311,5 +346,287 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
 
 
 @app.post("/orchestrate/discover", response_model=DiscoveryOrchestrationResponse)
-def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestrationResponse:
-    return DiscoveryOrchestrationResponse(status="stub", run_id=payload.run_id, ideas=[])
+async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestrationResponse:
+    run = RunState(run_id=payload.run_id, flow="discover")
+    callback = TypeAdapter(HttpUrl).validate_python(
+        f"http://gateway:8000/internal/runs/{payload.run_id}/events"
+    )
+    results: list[DiscoveredIdea] = []
+    current_req: RunOrchestrationRequest | None = None
+    async with httpx.AsyncClient(timeout=45) as client:
+        try:
+            await _move(run, WorkflowState.INTAKE)
+            profile = StudentProfile.model_validate(
+                await _get(client, "M2", f"/users/{payload.user_id}/profile")
+            )
+            await _count_step(run)
+            current_req = RunOrchestrationRequest(
+                run_id=payload.run_id,
+                idea_id="discover",
+                idea=payload.request.niche or "ranked niche discovery",
+                profile=profile,
+                event_callback=callback,
+            )
+            await _move(run, WorkflowState.EVIDENCE)
+            niche_response = NicheListResponse.model_validate(
+                await _post(client, "M7", "/niches", {})
+            )
+            await _count_step(run)
+            await _trace(
+                client,
+                current_req,
+                100 + run.step,
+                "niche_analyst",
+                TraceKind.TOOL_CALL,
+                json.dumps({"requested_niche": payload.request.niche}),
+                niche_response.model_dump_json(),
+            )
+            await _event(
+                client,
+                current_req,
+                "niche_analyst",
+                "agent_progress",
+                f"Ranked {len(niche_response.niches)} knowledge-base niches",
+            )
+            niches = niche_response.niches
+            if payload.request.niche:
+                needle = payload.request.niche.casefold()
+                niches = [
+                    niche
+                    for niche in niches
+                    if needle in {niche.id.casefold(), niche.name.casefold()}
+                ]
+            else:
+                niches = sorted(
+                    niches,
+                    key=lambda niche: (niche.trend == "rising", niche.mentions, niche.size),
+                    reverse=True,
+                )
+
+            remaining = payload.request.limit
+            for niche in niches:
+                if remaining <= 0:
+                    break
+                raw_gaps = await _post(client, "M7", "/gaps", {"niche_id": niche.id})
+                gap_payload = GapResponse.model_validate(raw_gaps)
+                await _count_step(run)
+                await _trace(
+                    client,
+                    current_req,
+                    100 + run.step,
+                    "gap_analyst",
+                    TraceKind.TOOL_CALL,
+                    niche.id,
+                    json.dumps(raw_gaps, ensure_ascii=False),
+                )
+                gaps = [
+                    IdeaGap(
+                        problem=str(item["problem"]),
+                        evidence_ids=item["evidence_ids"],
+                        competitor_density=int(item["competitor_density"]),
+                    )
+                    for item in gap_payload.gaps
+                ]
+                await _event(
+                    client,
+                    current_req,
+                    "gap_analyst",
+                    "agent_progress",
+                    f"Found {len(gaps)} evidence-backed gaps in {niche.name}",
+                )
+                if not gaps:
+                    continue
+                search = await _post(
+                    client,
+                    "M6",
+                    "/search",
+                    SearchRequest(
+                        query=f"{niche.name} " + " ".join(gap.problem for gap in gaps[:8]),
+                        niche=niche.name,
+                        limit=20,
+                        profile_version=profile.profile_version,
+                        rubric_version="rubrics@v2",
+                        engine_version="m11@v2",
+                    ).model_dump(mode="json"),
+                )
+                evidence = [
+                    EvidenceItem.model_validate(item) for item in search.get("evidence", [])
+                ]
+                await _count_step(run, pages=len(evidence))
+                await _event(
+                    client,
+                    current_req,
+                    "knowledge_base",
+                    "tool_call",
+                    f"Retrieved {len(evidence)} evidence items for {niche.name}",
+                    "hybrid_search",
+                )
+                await _trace(
+                    client,
+                    current_req,
+                    100 + run.step,
+                    "knowledge_base",
+                    TraceKind.TOOL_CALL,
+                    niche.name,
+                    json.dumps(search, ensure_ascii=False),
+                    cache_hit=bool(search.get("cache_hit")),
+                )
+                if not evidence:
+                    continue
+                evidence_ids = {item.evidence_id for item in evidence}
+                gaps = [gap for gap in gaps if set(gap.evidence_ids).issubset(evidence_ids)]
+                if not gaps:
+                    continue
+                competitor_payload = await _post(
+                    client, "M6", "/competitors", {"idea": niche.name, "limit": 10}
+                )
+                products = [
+                    ExistingProduct(
+                        card_id=item["card_id"],
+                        name=item["name"],
+                        customer=item.get("customer", ""),
+                        evidence_ids=[item["evidence"]["evidence_id"]],
+                    )
+                    for item in competitor_payload.get("candidates", [])
+                    if item["evidence"]["evidence_id"] in evidence_ids
+                ]
+                await _count_step(run)
+                await _trace(
+                    client,
+                    current_req,
+                    100 + run.step,
+                    "competitor_lookup",
+                    TraceKind.TOOL_CALL,
+                    niche.name,
+                    json.dumps(competitor_payload, ensure_ascii=False),
+                )
+                await _move(run, WorkflowState.IDEATION)
+                generated = IdeaGenerationResponse.model_validate(
+                    await _post(
+                        client,
+                        "M8",
+                        "/generate",
+                        IdeaGenerationRequest(
+                            profile=profile,
+                            niche=niche.name,
+                            gaps=gaps[:20],
+                            evidence=evidence[:100],
+                            existing_products=products,
+                            run_id=payload.run_id,
+                        ).model_dump(mode="json"),
+                    )
+                )
+                await _count_step(run)
+                await _trace(
+                    client,
+                    current_req,
+                    100 + run.step,
+                    "idea_generation",
+                    TraceKind.DECISION,
+                    json.dumps(
+                        {"niche": niche.name, "profile": profile.model_dump(exclude={"user_id"})},
+                        ensure_ascii=False,
+                    ),
+                    generated.model_dump_json(),
+                )
+                await _move(run, WorkflowState.GAP_ANALYSIS)
+                await _move(run, WorkflowState.DEBATE)
+                current_req = RunOrchestrationRequest(
+                    run_id=payload.run_id,
+                    idea_id="discover",
+                    idea=niche.name,
+                    profile=profile,
+                    event_callback=callback,
+                )
+                await _event(
+                    client,
+                    current_req,
+                    "ideator",
+                    "agent_progress",
+                    f"M8 debate produced {len(generated.ideas)} evidence-grounded ideas for {niche.name}",
+                )
+                for idea in generated.ideas[:remaining]:
+                    idea_id = "idea_" + hashlib.sha256(idea.title.encode()).hexdigest()[:12]
+                    current_req = RunOrchestrationRequest(
+                        run_id=payload.run_id,
+                        idea_id=idea_id,
+                        idea=f"{idea.title}. {idea.problem} {idea.solution}",
+                        profile=profile,
+                        event_callback=callback,
+                    )
+                    validation = await validate(current_req)
+                    if validation.status == "budget_stop":
+                        await _move(run, WorkflowState.BUDGET_STOP)
+                        break
+                    if validation.status != "complete" or validation.result is None:
+                        continue
+                    verdict = validation.result
+                    results.append(
+                        DiscoveredIdea(
+                            idea=idea,
+                            verdict=verdict,
+                            short_reason=(
+                                f"{verdict.verdict.value}: {verdict.score:.1f}/100; "
+                                f"{verdict.stability.value.lower()}"
+                            ),
+                        )
+                    )
+                    remaining -= 1
+                    if remaining <= 0:
+                        break
+                if run.state == WorkflowState.BUDGET_STOP or remaining <= 0:
+                    break
+            if run.state == WorkflowState.BUDGET_STOP:
+                return DiscoveryOrchestrationResponse(
+                    status="budget_stop",
+                    run_id=payload.run_id,
+                    ideas=results,
+                    error="Run budget reached; approval or a smaller request is required.",
+                )
+            if run.state == WorkflowState.EVIDENCE:
+                await _move(run, WorkflowState.COMPLETE)
+            if run.state == WorkflowState.DEBATE:
+                if results:
+                    await _move(run, WorkflowState.SCORING)
+                    await _move(run, WorkflowState.VERDICT)
+                else:
+                    await _move(run, WorkflowState.COMPLETE)
+            if run.state != WorkflowState.COMPLETE:
+                await _move(run, WorkflowState.COMPLETE)
+            return DiscoveryOrchestrationResponse(
+                status="complete" if results else "insufficient_evidence",
+                run_id=payload.run_id,
+                ideas=results,
+            )
+        except Exception as exc:
+            if run.state not in {WorkflowState.COMPLETE, WorkflowState.FAILED}:
+                try:
+                    await _move(
+                        run,
+                        WorkflowState.BUDGET_STOP
+                        if isinstance(exc, BudgetExceeded)
+                        else WorkflowState.FAILED,
+                    )
+                except ValueError:
+                    pass
+            if current_req is not None:
+                try:
+                    await _event(
+                        client,
+                        current_req,
+                        "orchestrator",
+                        "run_error",
+                        f"Discovery failed: {type(exc).__name__}",
+                    )
+                except Exception:
+                    pass
+            return DiscoveryOrchestrationResponse(
+                status="budget_stop" if isinstance(exc, BudgetExceeded) else "failed",
+                run_id=payload.run_id,
+                ideas=[],
+                error=(
+                    "Run budget reached; approval or a smaller request is required."
+                    if isinstance(exc, BudgetExceeded)
+                    else f"Discovery failed: {type(exc).__name__}"
+                ),
+            )

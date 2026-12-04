@@ -103,6 +103,7 @@ services:
       M5_URL: http://tools:8000
       M6_URL: http://kb:8000
       M7_URL: http://analyst:8000
+      M8_URL: http://ideation:8000
       M9_URL: http://validators:8000
       M10_URL: http://scorer:8000
       M11_URL: http://verdict:8000

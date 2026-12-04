@@ -272,12 +272,6 @@ class DiscoveryOrchestrationRequest(Contract):
     request: DiscoverRequest
 
 
-class DiscoveryOrchestrationResponse(Contract):
-    status: str
-    run_id: RunId
-    ideas: list[str] = Field(default_factory=list)
-
-
 class ValidateRequest(Contract):
     idea: str = Field(min_length=5, max_length=10000)
 
@@ -285,13 +279,6 @@ class ValidateRequest(Contract):
 class RunResponse(Contract):
     run_id: RunId
     status: str
-
-
-class RunStatus(Contract):
-    run_id: RunId
-    status: str
-    result: Verdict | None = None
-    error: str | None = None
 
 
 class RunOrchestrationRequest(Contract):
@@ -634,6 +621,27 @@ class SkepticResponse(Contract):
 
 class GeneratedIdea(IdeaDraft):
     gap_analysis: GapAnalysis
+
+
+class DiscoveredIdea(Contract):
+    idea: GeneratedIdea
+    verdict: Verdict
+    short_reason: str = Field(min_length=1, max_length=500)
+
+
+class DiscoveryOrchestrationResponse(Contract):
+    status: str
+    run_id: RunId
+    ideas: list[DiscoveredIdea] = Field(default_factory=list)
+    error: str | None = None
+
+
+class RunStatus(Contract):
+    run_id: RunId
+    status: str
+    result: Verdict | None = None
+    discovery: DiscoveryOrchestrationResponse | None = None
+    error: str | None = None
 
 
 class IdeaGenerationRequest(Contract):

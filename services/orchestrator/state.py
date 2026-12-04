@@ -34,13 +34,19 @@ TRANSITIONS: dict[WorkflowState, frozenset[WorkflowState]] = {
             WorkflowState.IDEATION,
             WorkflowState.SCORING,
             WorkflowState.AWAITING_APPROVAL,
+            WorkflowState.COMPLETE,
             WorkflowState.FAILED,
         }
     ),
     WorkflowState.IDEATION: frozenset({WorkflowState.GAP_ANALYSIS, WorkflowState.FAILED}),
     WorkflowState.GAP_ANALYSIS: frozenset({WorkflowState.DEBATE, WorkflowState.FAILED}),
     WorkflowState.DEBATE: frozenset(
-        {WorkflowState.IDEATION, WorkflowState.SCORING, WorkflowState.FAILED}
+        {
+            WorkflowState.IDEATION,
+            WorkflowState.SCORING,
+            WorkflowState.COMPLETE,
+            WorkflowState.FAILED,
+        }
     ),
     WorkflowState.SCORING: frozenset({WorkflowState.VERDICT, WorkflowState.FAILED}),
     WorkflowState.VERDICT: frozenset(
