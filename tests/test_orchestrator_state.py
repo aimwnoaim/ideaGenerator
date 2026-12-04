@@ -1,0 +1,54 @@
+import pytest
+from services.orchestrator.state import (
+    BudgetExceeded,
+    BudgetLimits,
+    InvalidTransition,
+    RunState,
+    WorkflowState,
+    state_dict,
+)
+
+
+def test_validate_state_machine_allows_legal_transitions_and_rejects_skips():
+    run = RunState(run_id="run_abc", flow="validate")
+    run.transition(WorkflowState.INTAKE)
+    run.transition(WorkflowState.EVIDENCE)
+    run.transition(WorkflowState.SCORING)
+    with pytest.raises(InvalidTransition):
+        run.transition(WorkflowState.COMPLETE)
+    run.transition(WorkflowState.VERDICT)
+    run.transition(WorkflowState.CHALLENGE)
+    run.transition(WorkflowState.COMPLETE)
+
+
+def test_discover_state_machine_supports_bounded_debate_cycle():
+    run = RunState(run_id="run_discover", flow="discover")
+    for state in (
+        WorkflowState.INTAKE,
+        WorkflowState.EVIDENCE,
+        WorkflowState.IDEATION,
+        WorkflowState.GAP_ANALYSIS,
+        WorkflowState.DEBATE,
+        WorkflowState.IDEATION,
+        WorkflowState.GAP_ANALYSIS,
+        WorkflowState.DEBATE,
+        WorkflowState.SCORING,
+        WorkflowState.VERDICT,
+        WorkflowState.COMPLETE,
+    ):
+        run.transition(state)
+
+
+def test_budget_enforcement_uses_cumulative_counters():
+    run = RunState(run_id="run_budget", flow="validate", step=3, pages=5, tokens=120, cost_usd=0.2)
+    limits = BudgetLimits(max_steps=4, max_pages=5, max_tokens=120, max_cost_usd=0.2)
+    limits.enforce(run)
+    run.pages += 1
+    with pytest.raises(BudgetExceeded, match="pages budget"):
+        limits.enforce(run)
+
+
+def test_persisted_run_state_round_trips():
+    original = RunState("run_resume", "validate", state=WorkflowState.EVIDENCE, step=2, pages=3)
+    restored = RunState.from_dict(state_dict(original))
+    assert restored == original

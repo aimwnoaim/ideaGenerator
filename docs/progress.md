@@ -153,3 +153,9 @@ For live collection after required services/tokens exist, follow `README.md`'s C
 - New schemas exported: 84 total. M8 tests use recorded responses for profile differentiation, supported objection removal, renamed clone rejection, hours rejection, fabricated citation rejection, network retry/fallback and invalid-JSON retry/fallback.
 - Checks on this branch: 87 Python tests passed and 2 Windows-only async tests skipped; Ruff check/format passed; mypy passed on 34 files; UI check is unchanged from the audit branch; 9 M8/contract tests passed; 84 schemas exported with no generation drift after commit; Compose config and Kustomize render passed. PR Actions are pending.
 - Remaining M8 limit: behavior is covered with deterministic recorded responses, but no Ollama model is installed here to measure idea quality or duplicate-detection accuracy on real KB data.
+
+### M3 branch: `feat/orchestrator-state-machines` (issue #11; depends on PR #10)
+
+- Began M3 with a strict workflow state enum and transition graph for intake, evidence, Discover ideation/debate, scoring, verdict, challenge, user waits, budget stop, completion and failure.
+- Added a serializable per-run ledger and cumulative enforcement for steps, retrieved pages, tokens and USD spend. This is currently the tested state/budget foundation; Redis persistence and flow integration remain in progress.
+- Verification so far: `python -m pytest -q tests/test_orchestrator_state.py` passed (4 tests); Ruff and mypy passed for the added module. No cluster or Redis runtime verification has been done.
