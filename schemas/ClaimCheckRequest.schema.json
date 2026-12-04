@@ -4,6 +4,8 @@
       "additionalProperties": false,
       "properties": {
         "claim": {
+          "maxLength": 1200,
+          "minLength": 1,
           "title": "Claim",
           "type": "string"
         },
@@ -11,6 +13,7 @@
           "items": {
             "type": "string"
           },
+          "maxItems": 20,
           "minItems": 1,
           "title": "Evidence Ids",
           "type": "array"
@@ -22,6 +25,56 @@
       ],
       "title": "ClaimCheck",
       "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Card Id",
+          "type": "string"
+        },
+        "evidence_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 8000,
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -30,6 +83,7 @@
       "items": {
         "type": "string"
       },
+      "maxItems": 100,
       "title": "Available Evidence Ids",
       "type": "array"
     },
@@ -37,8 +91,17 @@
       "items": {
         "$ref": "#/$defs/ClaimCheck"
       },
+      "maxItems": 30,
       "minItems": 1,
       "title": "Claims",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "maxItems": 30,
+      "title": "Evidence",
       "type": "array"
     }
   },

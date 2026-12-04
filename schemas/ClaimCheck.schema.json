@@ -2,6 +2,8 @@
   "additionalProperties": false,
   "properties": {
     "claim": {
+      "maxLength": 1200,
+      "minLength": 1,
       "title": "Claim",
       "type": "string"
     },
@@ -9,6 +11,7 @@
       "items": {
         "type": "string"
       },
+      "maxItems": 20,
       "minItems": 1,
       "title": "Evidence Ids",
       "type": "array"

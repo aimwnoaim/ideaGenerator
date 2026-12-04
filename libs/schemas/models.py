@@ -123,10 +123,10 @@ class StudentProfile(Contract):
 
 
 class EvidenceItem(Contract):
-    evidence_id: str
-    card_id: str
-    quote: str
-    source: str
+    evidence_id: str = Field(min_length=1, max_length=128)
+    card_id: str = Field(min_length=1, max_length=128)
+    quote: str = Field(max_length=8000)
+    source: str = Field(min_length=1, max_length=160)
     url: HttpUrl
     retrieved_at: datetime
 
@@ -486,13 +486,14 @@ class WhatIfVerdictRequest(Contract):
 
 
 class ClaimCheck(Contract):
-    claim: str
-    evidence_ids: list[str] = Field(min_length=1)
+    claim: str = Field(min_length=1, max_length=1200)
+    evidence_ids: list[str] = Field(min_length=1, max_length=20)
 
 
 class ClaimCheckRequest(Contract):
-    claims: list[ClaimCheck] = Field(min_length=1)
-    available_evidence_ids: list[str] = Field(default_factory=list)
+    claims: list[ClaimCheck] = Field(min_length=1, max_length=30)
+    available_evidence_ids: list[str] = Field(default_factory=list, max_length=100)
+    evidence: list[EvidenceItem] = Field(default_factory=list, max_length=30)
 
 
 class ClaimCheckResult(Contract):
