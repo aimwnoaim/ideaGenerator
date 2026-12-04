@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "competitor_density": {
+      "minimum": 0,
+      "title": "Competitor Density",
+      "type": "integer"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "problem": {
+      "maxLength": 500,
+      "minLength": 12,
+      "title": "Problem",
+      "type": "string"
+    }
+  },
+  "required": [
+    "problem",
+    "evidence_ids",
+    "competitor_density"
+  ],
+  "title": "IdeaGap",
+  "type": "object"
+}

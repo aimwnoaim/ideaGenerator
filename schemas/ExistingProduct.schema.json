@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "card_id": {
+      "title": "Card Id",
+      "type": "string"
+    },
+    "core_features": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Core Features",
+      "type": "array"
+    },
+    "customer": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Customer",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "name": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "card_id",
+    "name",
+    "evidence_ids"
+  ],
+  "title": "ExistingProduct",
+  "type": "object"
+}

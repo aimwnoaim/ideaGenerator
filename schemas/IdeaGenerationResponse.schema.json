@@ -1,6 +1,144 @@
 {
+  "$defs": {
+    "GapAnalysis": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "idea_title": {
+          "maxLength": 120,
+          "minLength": 5,
+          "title": "Idea Title",
+          "type": "string"
+        },
+        "missing_capability": {
+          "maxLength": 800,
+          "minLength": 8,
+          "title": "Missing Capability",
+          "type": "string"
+        },
+        "user_complaint": {
+          "maxLength": 800,
+          "minLength": 8,
+          "title": "User Complaint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idea_title",
+        "missing_capability",
+        "user_complaint",
+        "evidence_ids"
+      ],
+      "title": "GapAnalysis",
+      "type": "object"
+    },
+    "GeneratedIdea": {
+      "additionalProperties": false,
+      "properties": {
+        "customer": {
+          "maxLength": 300,
+          "minLength": 3,
+          "title": "Customer",
+          "type": "string"
+        },
+        "differentiator": {
+          "maxLength": 800,
+          "minLength": 8,
+          "title": "Differentiator",
+          "type": "string"
+        },
+        "estimated_hours": {
+          "exclusiveMinimum": 0.0,
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "gap_analysis": {
+          "$ref": "#/$defs/GapAnalysis"
+        },
+        "gap_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "niche_tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Niche Tags",
+          "type": "array"
+        },
+        "problem": {
+          "maxLength": 1000,
+          "minLength": 12,
+          "title": "Problem",
+          "type": "string"
+        },
+        "required_skills": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Required Skills",
+          "type": "array"
+        },
+        "solution": {
+          "maxLength": 1200,
+          "minLength": 12,
+          "title": "Solution",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 5,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "problem",
+        "customer",
+        "solution",
+        "differentiator",
+        "niche_tags",
+        "estimated_hours",
+        "gap_evidence_ids",
+        "evidence_ids",
+        "gap_analysis"
+      ],
+      "title": "GeneratedIdea",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
   "properties": {
+    "defeated_ideas": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Defeated Ideas",
+      "type": "array"
+    },
     "evidence_ids": {
       "items": {
         "type": "string"
@@ -10,10 +148,18 @@
     },
     "ideas": {
       "items": {
-        "type": "string"
+        "$ref": "#/$defs/GeneratedIdea"
       },
       "title": "Ideas",
       "type": "array"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
     },
     "rounds": {
       "maximum": 3,
@@ -25,7 +171,9 @@
   "required": [
     "ideas",
     "evidence_ids",
-    "rounds"
+    "rounds",
+    "prompt_version",
+    "model"
   ],
   "title": "IdeaGenerationResponse",
   "type": "object"

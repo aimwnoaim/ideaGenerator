@@ -578,16 +578,81 @@ class GapResponse(Contract):
     gaps: list[dict[str, Any]]
 
 
+class IdeaGap(Contract):
+    problem: str = Field(min_length=12, max_length=500)
+    evidence_ids: list[str] = Field(min_length=1)
+    competitor_density: int = Field(ge=0)
+
+
+class ExistingProduct(Contract):
+    card_id: str
+    name: str = Field(min_length=1, max_length=160)
+    customer: str = Field(default="", max_length=500)
+    core_features: list[str] = Field(default_factory=list, max_length=30)
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class IdeaDraft(Contract):
+    title: str = Field(min_length=5, max_length=120)
+    problem: str = Field(min_length=12, max_length=1000)
+    customer: str = Field(min_length=3, max_length=300)
+    solution: str = Field(min_length=12, max_length=1200)
+    differentiator: str = Field(min_length=8, max_length=800)
+    niche_tags: list[str] = Field(min_length=1, max_length=8)
+    required_skills: list[str] = Field(default_factory=list, max_length=20)
+    estimated_hours: float = Field(gt=0)
+    gap_evidence_ids: list[str] = Field(min_length=1)
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class IdeatorResponse(Contract):
+    ideas: list[IdeaDraft] = Field(min_length=1, max_length=5)
+
+
+class GapAnalysis(Contract):
+    idea_title: str = Field(min_length=5, max_length=120)
+    missing_capability: str = Field(min_length=8, max_length=800)
+    user_complaint: str = Field(min_length=8, max_length=800)
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class GapAnalystResponse(Contract):
+    analyses: list[GapAnalysis] = Field(min_length=1, max_length=5)
+
+
+class SkepticObjection(Contract):
+    idea_title: str = Field(min_length=5, max_length=120)
+    objection: str = Field(min_length=8, max_length=800)
+    evidence_ids: list[str] = Field(min_length=1)
+    defeats_idea: bool = False
+    duplicate_product: bool = False
+
+
+class SkepticResponse(Contract):
+    objections: list[SkepticObjection] = Field(default_factory=list, max_length=10)
+
+
+class GeneratedIdea(IdeaDraft):
+    gap_analysis: GapAnalysis
+
+
 class IdeaGenerationRequest(Contract):
     profile: StudentProfile
     niche: str | None = None
-    evidence_ids: list[str] = Field(default_factory=list)
+    gaps: list[IdeaGap] = Field(min_length=1, max_length=20)
+    evidence: list[EvidenceItem] = Field(min_length=1, max_length=100)
+    existing_products: list[ExistingProduct] = Field(default_factory=list, max_length=100)
+    max_rounds: int = Field(default=3, ge=1, le=3)
+    run_id: RunId | None = None
 
 
 class IdeaGenerationResponse(Contract):
-    ideas: list[str]
+    ideas: list[GeneratedIdea]
     evidence_ids: list[str]
     rounds: int = Field(ge=0, le=3)
+    defeated_ideas: list[str] = Field(default_factory=list)
+    prompt_version: str
+    model: str
 
 
 class ValidationPlanRequest(Contract):
