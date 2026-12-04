@@ -1,5 +1,3 @@
-import sys
-
 import pytest
 from libs.schemas.models import Compute, Goal, StudentProfile
 from services.validators.app import _duplicate_product, _named_blocker, estimate_build_hours
@@ -41,10 +39,6 @@ def test_no_evidence_is_not_a_scoring_input():
     assert _duplicate_product([]) is None
 
 
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="Windows asyncio task scheduling stalls under this host runtime; enabled on Linux CI",
-)
 @pytest.mark.asyncio
 async def test_m9_requests_six_dimensions_in_parallel_and_returns_effort(monkeypatch):
     import services.validators.app as validators

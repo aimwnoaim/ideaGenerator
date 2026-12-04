@@ -1,5 +1,3 @@
-import sys
-
 import pytest
 from services.orchestrator import app as orchestrator
 from services.orchestrator.state import RunState, WorkflowState
@@ -18,10 +16,6 @@ class ApprovalRedis:
 
 
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="The Windows asyncio proactor cannot initialize its socketpair in this runner.",
-)
 async def test_approval_wait_consumes_decision_and_clears_key(monkeypatch):
     redis = ApprovalRedis("approve")
     monkeypatch.setattr(orchestrator, "redis", redis)
@@ -33,10 +27,6 @@ async def test_approval_wait_consumes_decision_and_clears_key(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="The Windows asyncio proactor cannot initialize its socketpair in this runner.",
-)
 async def test_approval_wait_times_out_without_a_decision(monkeypatch):
     monkeypatch.setattr(orchestrator, "redis", ApprovalRedis(None))
 
@@ -46,10 +36,6 @@ async def test_approval_wait_times_out_without_a_decision(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="The Windows asyncio proactor cannot initialize its socketpair in this runner.",
-)
 async def test_declined_deep_search_stops_before_calling_scout(monkeypatch):
     run = RunState(run_id="run_decline", flow="validate", state=WorkflowState.EVIDENCE)
     redis = ApprovalRedis(None)
@@ -109,10 +95,6 @@ async def test_declined_deep_search_stops_before_calling_scout(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="The Windows asyncio proactor cannot initialize its socketpair in this runner.",
-)
 async def test_approved_deep_search_ingests_scout_items_within_page_budget(monkeypatch):
     from libs.schemas.models import Compute, Goal, RunOrchestrationRequest, StudentProfile
     from pydantic import TypeAdapter
