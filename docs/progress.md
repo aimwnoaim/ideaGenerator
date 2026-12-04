@@ -173,7 +173,7 @@ For live collection after required services/tokens exist, follow `README.md`'s C
 |---|---|---|---|---|
 | M8 agents | in progress | #10 open | CI passed on prior branch | Review/merge and real Ollama quality |
 | M3 orchestration | in progress | #12 draft, depends on #10 | CI passed on `90764af`; local Windows unit subset passed | Live Redis recovery, partial reruns, full M3 state transition coverage |
-| Windows async test cleanup | done | #14 pending, depends on #12 | Linux Docker: targeted 11 passed, 0 skipped; full suite 100 passed, 0 skipped; Ruff and mypy passed | PR CI and live recovery |
+| Windows async test cleanup | done | #14 open, depends on #12 | Linux Docker: targeted 11 passed, 0 skipped; full suite 100 passed, 0 skipped; Ruff and mypy passed; all six PR Actions jobs passed on `f371e85` (run `47374298838`) | Live recovery |
 | Live recovery | not started | — | — | Requires Compose stack and an M3 run interrupted during execution |
 | Measured approval estimate | not started | — | — | Requires Ollama model installed and deep-search timing on this machine |
 | M12, M13, M1/UI, polish, submission pack, final cluster proof | not started | — | — | All acceptance checks and deployment evidence |
