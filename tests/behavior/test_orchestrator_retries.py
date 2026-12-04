@@ -1,12 +1,9 @@
 import asyncio
-import sys
 
 import httpx
-import pytest
 from services.orchestrator import app as orchestrator
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="asyncio HTTPX MockTransport stalls on Windows")
 def test_service_timeout_retries_once(monkeypatch):
     calls = 0
 

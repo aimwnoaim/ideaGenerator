@@ -1,4 +1,3 @@
-import sys
 from datetime import UTC, datetime
 
 import pytest
@@ -18,10 +17,6 @@ from services.orchestrator.state import RunState
 
 
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="The Windows asyncio proactor cannot initialize its socketpair in this runner.",
-)
 async def test_discover_runs_ranked_niche_through_m8_and_validation(monkeypatch):
     profile = StudentProfile(
         user_id="user-1",

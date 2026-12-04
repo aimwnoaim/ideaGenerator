@@ -1,5 +1,3 @@
-import sys
-
 import pytest
 from libs.schemas.models import (
     Dimension,
@@ -30,10 +28,6 @@ class StateRedis:
 
 
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="The Windows asyncio proactor cannot initialize its socketpair in this runner.",
-)
 async def test_validate_retry_uses_saved_result_without_repeating_service_calls(monkeypatch):
     calls = []
     items = evidence()

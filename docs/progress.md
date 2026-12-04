@@ -165,5 +165,17 @@ For live collection after required services/tokens exist, follow `README.md`'s C
 - The default estimate is `$0.12`, with a `$0.10` approval threshold in `config/budgets.json`. This is a configurable starting estimate, not a measured hardware cost; recalibrate it on the target deployment hardware.
 - Added tests for approval consumption, timeout, decline-before-scout and approved scout ingestion. All five M3 async integration tests are skipped on this Windows runner because asyncio event-loop setup hangs; Linux CI must exercise them.
 - Added Redis checkpoint recovery for validation stages, approval decisions, scout results, ingestion, features, scorer plans, and verdicts. Gateway startup schedules persisted running requests again, and M3 returns persisted terminal results without recomputing completed stages. Added a recorded-response recovery test.
-- PR #12 remains a draft targeting `feat/idea-generator-agents` and depends on PR #10. CI run `47363128870` on `c4c49fe` passed all six jobs; the latest pushed commit's Actions run `47366027615` was still in progress at last check. Recovery changes are uncommitted and must be run through CI after push.
-- Verification after recovery edits: full Python suite passed (92 passed, 8 skipped); focused checkpoint tests passed (5 passed, 1 skipped); Ruff and mypy passed locally after a gateway type fix. Async recovery tests are skipped by this Windows runner and need Linux CI execution. No Redis or cluster runtime verification has been done. Multi-replica recovery coordination and partial reruns after changed profile/what-if inputs remain unimplemented.
+- PR #12 remains a draft targeting `feat/idea-generator-agents` and depends on PR #10. Actions run `47368456923` for commit `90764af` passed all six jobs.
+- The Windows-only async skip decorators have been removed in PR #14. Linux Docker verification at the child branch tip passed the targeted async set (11 passed, 0 skipped) and the full suite (100 passed, 0 skipped). Ruff and mypy pass. No Redis or Kubernetes live recovery verification has been done. Multi-replica recovery coordination and partial reruns after changed profile/what-if inputs remain unimplemented.
+# Final phase execution status
+
+| Area | Status | PR | Verified | Still unverified |
+|---|---|---|---|---|
+| M8 agents | in progress | #10 open | CI passed on prior branch | Review/merge and real Ollama quality |
+| M3 orchestration | in progress | #12 draft, depends on #10 | CI passed on `90764af`; local Windows unit subset passed | Live Redis recovery, partial reruns, full M3 state transition coverage |
+| Windows async test cleanup | done | #14 pending, depends on #12 | Linux Docker: targeted 11 passed, 0 skipped; full suite 100 passed, 0 skipped; Ruff and mypy passed | PR CI and live recovery |
+| Live recovery | not started | — | — | Requires Compose stack and an M3 run interrupted during execution |
+| Measured approval estimate | not started | — | — | Requires Ollama model installed and deep-search timing on this machine |
+| M12, M13, M1/UI, polish, submission pack, final cluster proof | not started | — | — | All acceptance checks and deployment evidence |
+
+The current dependency stack is three PRs deep: **#10 → #12 → #14**. Merge in that order after the other member reviews each PR. Do not add another dependent PR until the stack is reduced; continue only with independent work meanwhile.
