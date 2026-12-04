@@ -23,8 +23,10 @@ from libs.schemas.models import (
     Verdict,
     VerdictRequest,
 )
+from redis.asyncio import Redis
 
 from .guards import require_evidence
+from .state import BudgetExceeded, BudgetLimits, RunState, WorkflowState, state_dict
 
 app = FastAPI(title="M3 Workflow Orchestrator", version="0.1.0")
 SERVICES = {
@@ -40,6 +42,7 @@ SERVICES = {
 }
 BUDGET_CONFIG = os.getenv("BUDGET_CONFIG", "config/budgets.json")
 DIMENSIONS: tuple[Dimension, ...] = tuple(Dimension)
+redis = Redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379/0"), decode_responses=True)
 
 
 def limits() -> dict[str, int | float]:
@@ -49,16 +52,24 @@ def limits() -> dict[str, int | float]:
     return json.loads(path.read_text(encoding="utf-8"))["per_run"]
 
 
-def guard_budget(step: int, pages: int = 0, tokens: int = 0, cost_usd: float = 0) -> None:
-    budget = limits()
-    if step > int(budget["max_steps"]):
-        raise ValueError("run step budget reached")
-    if pages > int(budget["max_pages"]):
-        raise ValueError("run page budget reached")
-    if tokens > int(budget["max_tokens"]):
-        raise ValueError("run token budget reached")
-    if cost_usd > float(budget["max_cost_usd"]):
-        raise ValueError("run cost budget reached")
+def guard_budget(run: RunState) -> None:
+    BudgetLimits.from_mapping(limits()).enforce(run)
+
+
+async def _save_state(run: RunState) -> None:
+    await redis.setex(f"run:{run.run_id}:orchestration", 86400, json.dumps(state_dict(run)))
+
+
+async def _move(run: RunState, state: WorkflowState) -> None:
+    run.transition(state)
+    await _save_state(run)
+
+
+async def _count_step(run: RunState, pages: int = 0) -> None:
+    run.step += 1
+    run.pages += pages
+    guard_budget(run)
+    await _save_state(run)
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -141,45 +152,20 @@ async def _event(
 @app.post("/orchestrate/validate", response_model=RunStatus)
 async def validate(req: RunOrchestrationRequest) -> RunStatus:
     started = time.monotonic()
-    step = 0
-    tokens_used = 0
-    cost_used = 0.0
+    run = RunState(run_id=req.run_id, flow="validate")
     async with httpx.AsyncClient(timeout=20) as client:
         try:
+            await _move(run, WorkflowState.INTAKE)
             await _event(
                 client, req, "orchestrator", "agent_start", "Starting evidence-first validation"
             )
             scout = await _post(client, "M4", "/scout", {"idea": req.idea})
-            step += 1
-            guard_budget(step)
-            await _trace(client, req, step, "scout", TraceKind.TOOL_CALL, req.idea, str(scout))
+            await _count_step(run)
+            await _trace(client, req, run.step, "scout", TraceKind.TOOL_CALL, req.idea, str(scout))
             await _event(
                 client, req, "scout", "tool_call", "Scout sources are ready", "scout_sources"
             )
-
-            fetch_result = await _post(
-                client, "M5", "/fetch", {"url": "https://hacker-news.firebaseio.com/v0/item/1.json"}
-            )
-            step += 1
-            guard_budget(step)
-            await _trace(
-                client,
-                req,
-                step,
-                "tool_layer",
-                TraceKind.TOOL_CALL,
-                "https://hacker-news.firebaseio.com/v0/item/1.json",
-                str(fetch_result),
-            )
-            await _event(
-                client,
-                req,
-                "tool_layer",
-                "tool_call",
-                "M5 checked its allow-list",
-                "fetch_public_source",
-            )
-
+            await _move(run, WorkflowState.EVIDENCE)
             search = await _post(
                 client,
                 "M6",
@@ -194,12 +180,11 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
             evidence = require_evidence(
                 [EvidenceItem.model_validate(item) for item in search["evidence"]]
             )
-            step += 1
-            guard_budget(step, pages=len(evidence))
+            await _count_step(run, pages=len(evidence))
             await _trace(
                 client,
                 req,
-                step,
+                run.step,
                 "knowledge_base",
                 TraceKind.TOOL_CALL,
                 req.idea,
@@ -221,13 +206,15 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 "/features",
                 {"idea": req.idea, "evidence_ids": [e.evidence_id for e in evidence]},
             )
-            step += 1
-            guard_budget(step, pages=len(evidence))
-            await _trace(client, req, step, "analyst", TraceKind.TOOL_CALL, req.idea, str(features))
+            await _count_step(run)
+            await _trace(
+                client, req, run.step, "analyst", TraceKind.TOOL_CALL, req.idea, str(features)
+            )
             await _event(
                 client, req, "analyst", "agent_progress", "Computed niche and trend features"
             )
 
+            await _move(run, WorkflowState.SCORING)
             plan_raw = await _post(
                 client,
                 "M9",
@@ -242,24 +229,23 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
             )
             plan = ValidationPlanResponse.model_validate(plan_raw)
             scores = plan.scores
-            step += 1
-            guard_budget(step, pages=len(evidence))
+            await _count_step(run)
             await _trace(
                 client,
                 req,
-                step,
+                run.step,
                 "validation_agents",
                 TraceKind.DECISION,
                 req.idea,
                 plan.model_dump_json(),
             )
-            tokens_used += sum(score.tokens_in + score.tokens_out for score in scores)
-            cost_used += sum(score.cost_usd for score in scores)
+            run.tokens += sum(score.tokens_in + score.tokens_out for score in scores)
+            run.cost_usd += sum(score.cost_usd for score in scores)
             for index, score in enumerate(scores, start=1):
                 await _trace(
                     client,
                     req,
-                    step + index,
+                    run.step + index,
                     f"{score.dimension.value}_scorer",
                     TraceKind.LLM_CALL,
                     req.idea,
@@ -268,8 +254,9 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                     tokens_out=score.tokens_out,
                     cost_usd=score.cost_usd,
                 )
-            step += len(scores)
-            guard_budget(step, pages=len(evidence), tokens=tokens_used, cost_usd=cost_used)
+            run.step += len(scores)
+            guard_budget(run)
+            await _save_state(run)
 
             verdict_req = VerdictRequest(
                 idea_id=req.idea_id,
@@ -285,12 +272,12 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
             )
             result_raw = await _post(client, "M11", "/verdict", verdict_req.model_dump(mode="json"))
             result = Verdict.model_validate(result_raw)
-            step += 1
-            guard_budget(step, pages=len(evidence), tokens=tokens_used, cost_usd=cost_used)
+            await _move(run, WorkflowState.VERDICT)
+            await _count_step(run)
             await _trace(
                 client,
                 req,
-                step,
+                run.step,
                 "verdict_engine",
                 TraceKind.DECISION,
                 verdict_req.model_dump_json(),
@@ -301,9 +288,15 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
             await _event(
                 client, req, "orchestrator", "run_complete", "Validation complete", spend=0
             )
+            await _move(run, WorkflowState.COMPLETE)
             return RunStatus(run_id=req.run_id, status="complete", result=result)
         except Exception as exc:
             try:
+                if run.state not in {WorkflowState.COMPLETE, WorkflowState.FAILED}:
+                    if isinstance(exc, BudgetExceeded):
+                        await _move(run, WorkflowState.BUDGET_STOP)
+                    else:
+                        await _move(run, WorkflowState.FAILED)
                 await _event(
                     client,
                     req,
@@ -313,7 +306,8 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 )
             except Exception:
                 pass
-            return RunStatus(run_id=req.run_id, status="failed", error=str(exc)[:500])
+            status = "budget_stop" if isinstance(exc, BudgetExceeded) else "failed"
+            return RunStatus(run_id=req.run_id, status=status, error=str(exc)[:500])
 
 
 @app.post("/orchestrate/discover", response_model=DiscoveryOrchestrationResponse)

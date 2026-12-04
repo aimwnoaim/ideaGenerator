@@ -52,3 +52,13 @@ def test_persisted_run_state_round_trips():
     original = RunState("run_resume", "validate", state=WorkflowState.EVIDENCE, step=2, pages=3)
     restored = RunState.from_dict(state_dict(original))
     assert restored == original
+
+
+def test_budget_stop_is_a_valid_terminal_checkpoint_from_active_states():
+    run = RunState(run_id="run_stop", flow="validate")
+    run.transition(WorkflowState.INTAKE)
+    run.transition(WorkflowState.BUDGET_STOP)
+    run.transition(WorkflowState.AWAITING_APPROVAL)
+    run.transition(WorkflowState.BUDGET_STOP)
+    with pytest.raises(InvalidTransition):
+        run.transition(WorkflowState.COMPLETE)

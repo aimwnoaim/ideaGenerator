@@ -56,6 +56,14 @@ TRANSITIONS: dict[WorkflowState, frozenset[WorkflowState]] = {
     WorkflowState.FAILED: frozenset(),
 }
 
+for active_state in WorkflowState:
+    if active_state not in {
+        WorkflowState.BUDGET_STOP,
+        WorkflowState.COMPLETE,
+        WorkflowState.FAILED,
+    }:
+        TRANSITIONS[active_state] |= {WorkflowState.BUDGET_STOP}
+
 
 class InvalidTransition(ValueError):
     """Raised when a workflow attempts to skip or repeat a state illegally."""
