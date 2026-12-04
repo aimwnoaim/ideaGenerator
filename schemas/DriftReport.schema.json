@@ -58,8 +58,22 @@
     "after": {
       "$ref": "#/$defs/KnowledgeStatsResponse"
     },
+    "after_verdict_distribution": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "After Verdict Distribution",
+      "type": "object"
+    },
     "before": {
       "$ref": "#/$defs/KnowledgeStatsResponse"
+    },
+    "before_verdict_distribution": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Before Verdict Distribution",
+      "type": "object"
     },
     "card_count_change": {
       "title": "Card Count Change",
@@ -89,6 +103,13 @@
         "type": "string"
       },
       "title": "Source Failures",
+      "type": "object"
+    },
+    "verdict_distribution_shift_pct_points": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Verdict Distribution Shift Pct Points",
       "type": "object"
     }
   },

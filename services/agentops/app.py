@@ -1,4 +1,3 @@
-import json
 import os
 from pathlib import Path
 from threading import Lock
@@ -9,10 +8,12 @@ from libs.schemas.models import (
     RunId,
     TraceRecord,
     TraceRecordsResponse,
+    TraceReplayResponse,
     TraceWriteResponse,
 )
 from services.module_api import create_module
 
+from .replay import replay_records
 from .repositories import TraceIndexRepository
 
 TRACE_DIR = Path(os.getenv("TRACE_DIR", "/traces"))
@@ -29,7 +30,14 @@ def write_trace(payload: TraceRecord) -> TraceWriteResponse:
     with write_lock, path.open("a", encoding="utf-8") as stream:
         stream.write(payload.model_dump_json() + "\n")
     try:
-        repository.index(payload.run_id, payload.cost_usd, payload.latency_ms, "running")
+        status = (
+            "failed"
+            if payload.error
+            else "complete"
+            if payload.agent == "verdict_engine" and payload.kind.value == "decision"
+            else "running"
+        )
+        repository.index(payload.run_id, payload.cost_usd, payload.latency_ms, status)
     except Exception as exc:
         raise HTTPException(503, "trace index unavailable") from exc
     return TraceWriteResponse(accepted=True)
@@ -40,8 +48,20 @@ def read_trace(run_id: RunId) -> TraceRecordsResponse:
     if not path.is_file():
         raise HTTPException(404, "trace not found")
     return TraceRecordsResponse(
-        records=[json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        records=[
+            TraceRecord.model_validate_json(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
     )
+
+
+def replay_run(run_id: RunId) -> TraceReplayResponse:
+    trace = read_trace(run_id)
+    try:
+        return replay_records(trace.records)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 def read_drift() -> DriftReport:
@@ -57,4 +77,5 @@ def read_drift() -> DriftReport:
 
 app = create_module("M13", "M13 AgenticOps", {"/trace": write_trace}, ready_check=repository.ping)
 app.add_api_route("/runs/{run_id}/trace", read_trace, methods=["GET"])
+app.add_api_route("/runs/{run_id}/replay", replay_run, methods=["GET"])
 app.add_api_route("/drift/latest", read_drift, methods=["GET"])

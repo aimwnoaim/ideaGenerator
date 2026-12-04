@@ -221,7 +221,7 @@ class TraceRecord(Contract):
     run_id: RunId
     step_id: int = Field(ge=0)
     parent_step: int | None = Field(default=None, ge=0)
-    agent: str
+    agent: str = Field(min_length=1, max_length=100)
     kind: TraceKind
     tool: str | None = None
     input: str = ""
@@ -234,6 +234,7 @@ class TraceRecord(Contract):
     model: str | None = None
     cache_hit: bool = False
     error: str | None = None
+    versions: dict[str, str] = Field(default_factory=dict)
     ts: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -442,6 +443,9 @@ class DriftReport(Contract):
     clustering: dict[str, int]
     niche_coverage: list[dict[str, Any]]
     source_failures: dict[str, str]
+    before_verdict_distribution: dict[str, int] = Field(default_factory=dict)
+    after_verdict_distribution: dict[str, int] = Field(default_factory=dict)
+    verdict_distribution_shift_pct_points: dict[str, float] = Field(default_factory=dict)
 
 
 class ScoreRequest(Contract):
@@ -609,3 +613,23 @@ class ValidationPlanResponse(Contract):
 
 class TraceRecordsResponse(Contract):
     records: list[TraceRecord]
+
+
+class TraceReplayResponse(Contract):
+    run_id: RunId
+    tool_results_replayed: int = Field(ge=0)
+    verdict: Verdict
+    recorded_verdict_sha256: str
+    replayed_verdict_sha256: str
+    matches_recorded: bool
+    versions: dict[str, str]
+
+
+class EvaluationReport(Contract):
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    dataset_sha256: str
+    sample_count: int = Field(ge=0)
+    accuracy: float = Field(ge=0, le=1)
+    confusion_matrix: dict[str, dict[str, int]]
+    baseline_accuracy: float | None = Field(default=None, ge=0, le=1)
+    regressed: bool

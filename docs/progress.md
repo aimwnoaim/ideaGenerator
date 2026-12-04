@@ -109,6 +109,19 @@ docker compose config --quiet
 kubectl kustomize k8s/base
 ```
 
+## Final phase branch status (2026-12-05)
+
+| Area | Status | PR | What was verified | Still unverified |
+|---|---|---|---|---|
+| M3 Windows async recovery tests | done | #14 merged into #12; #12 merged into #10 branch | Linux Docker: 11 targeted tests and 100 full-suite tests passed, 0 skipped; all six Actions jobs passed | These changes remain in open PR #10, awaiting review |
+| M3 live Compose recovery | done (Compose) | local `test/live-recovery`; no PR | Real Compose Postgres/Redis; restart recovery matched the GO control result; 10 JSONL traces and one index row in `docs/evidence/live-recovery/` | Upstream service responses were recorded fixtures; minikube recovery unverified |
+| M12 critic | implemented locally | `feat/critic-guardrails`, issue #15; no PR | Six Linux behavior tests, one contract test, live qwen2.5:0.5b control claim in 8.93s, high/low contradiction rejected, poison rejected and metric +1 | Integration with M8/M1 and larger labelled accuracy/injection study |
+| M13 tracing and replay | in progress | `feat/agentops-complete`, issue #17; no PR | Seven targeted agentops/scorer tests passed locally; M11 replay reproduces recorded verdict hash; JSONL write plus mocked repository indexing tested | Linux full suite, updated-code real Postgres route, drift, evaluation baseline, dashboards and full-system replay |
+| Approval estimate measurement | not started | planned `chore/measure-approval-estimate` | Pinned Ollama image and qwen2.5:3b pulled; qwen2.5:0.5b is local for critic | Timed deep-search workload, configured compute rate and measured estimate |
+| M1/UI, polish, submission, clean-cluster proof | not started | — | — | All acceptance checks in final-phase request |
+
+The M8/M3 stack still requires PR #10 to merge before the local recovery branch can be reviewed. M12 and M13 work is on independent local branches from `origin/main`. No additional PRs have been opened per the user's instruction.
+
 For live collection after required services/tokens exist, follow `README.md`'s Compose setup, `scripts/pull_models.sh`, `docker compose exec kb python -m jobs.ingestion.run`, then export and verify the snapshot.
 
 ## HUMAN STEPS

@@ -13,6 +13,8 @@
       "additionalProperties": false,
       "properties": {
         "agent": {
+          "maxLength": 100,
+          "minLength": 1,
           "title": "Agent",
           "type": "string"
         },
@@ -127,6 +129,13 @@
           "format": "date-time",
           "title": "Ts",
           "type": "string"
+        },
+        "versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Versions",
+          "type": "object"
         }
       },
       "required": [
