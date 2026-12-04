@@ -1,4 +1,4 @@
-# Phase 1 progress
+## Historical Phase 1 progress (as recorded after its delivery)
 
 ## Done in this feature branch
 
@@ -29,7 +29,7 @@
 ## Known gaps / external acceptance
 
 - Docker Desktop's Linux engine is unavailable in this session. Compose builds and browser flow, Minikube, NetworkPolicy, rollout/rollback and Jenkins cannot be verified locally yet. All image builds and CRITICAL scans passed in GitHub Actions run 8.
-- The configured `gh` CLI token was invalid. The feature branch was successfully pushed with Git transport, and issue/PR metadata was created through the connected GitHub integration. PR #2 is open; conflict exercise PR #3 and deliberate failing-check PR #4 are also open for the specified human review/screenshots.
+- The configured `gh` CLI token was invalid. The feature branch was successfully pushed with Git transport; issue/PR metadata was created through the connected GitHub integration. PR #2 was subsequently merged. The conflict exercise and deliberate failing-check demos remain historical human screenshot/cleanup steps.
 - `minikube status` reports no `minikube` profile. No CNI, ingress or resources are provisioned.
 - Scorers default to recorded deterministic responses so offline tests run without model calls. Set `SCORER_MODE=ollama` after pulling configured open models to exercise Ollama. The fine-tuning dataset/training and full retrieval index remain later-phase work.
 - User screenshots, second-member review/signatures, and GPU training are not performed by this branch.
@@ -53,9 +53,9 @@ For local checks run `python -m pytest -q`, `python -m ruff check libs services 
 - Capture the screenshots listed in `docs/screenshots-checklist.md`; have the other project member review the PR.
 - Run GPU training on Colab/Kaggle only when M10 fine-tuning begins.
 
-# Phase 2 and 3 progress (combined local branch)
+## Phase 2 and 3 progress (merged to main)
 
-Branch: `feat/data-rag-and-scoring`, based on the user's merged Phase 1 baseline `feat/phase-1-foundation`. The local `main` ref was stale; fetching `origin/main` failed because GitHub DNS/network access was unavailable. No Phase 1 commit was amended. Local Git author and committer are configured as `momnakhan24 <i243119@isb.nu.edu.pk>`. Four Phase 2 commits existed before the current Phase 3 changes; this branch is still local and has no PR.
+Historical implementation branch: `feat/data-rag-and-scoring`, based on the merged Phase 1 baseline. It was subsequently pushed and merged into `main` by PR #6 on 2026-12-04 at `bc2c7ef9a5bbac94ed193a920cffaba915dea886`. No Phase 1 commit was amended. Existing Phase 2/3 commits retain their original authorship; final-phase commits must use repo-local `aimwnoaim <aimtk20@gmail.com>` identity.
 
 ## Implemented
 
@@ -92,7 +92,7 @@ Branch: `feat/data-rag-and-scoring`, based on the user's merged Phase 1 baseline
 - M9's initial risk and competitor choice heuristics need calibration against real evidence; retrieved competitor candidates are not yet human-confirmed same-user competitors.
 - Fine-tuning draft JSONL, 60 checked labels, training loss, merged GGUF, model comparison metrics, and 40+ human verdict labels have not been generated. `eval/results/finetune_comparison.*` and before/after confusion matrices intentionally remain absent rather than fabricated.
 - Docker Desktop and Minikube/CNI are unavailable; pod health, `kubectl top` measurements, NetworkPolicy enforcement, Jenkins smoke tests, scorer import, API tokens and screenshots remain unverified.
-- GitHub access was unavailable, so this work is not pushed, no issues/PRs have been opened, and no required review or merge has occurred.
+- At the time of this historical progress snapshot, GitHub access was unavailable. This work was later pushed and merged via PR #6; the current final phase has its own audit issue/PR workflow.
 
 ## Reproduction
 
@@ -143,4 +143,28 @@ For live collection after required services/tokens exist, follow `README.md`'s C
 - Prepare >=40 human-labelled verdict cases with 10+ ideas repeated under different profiles: `python jobs/finetune/prepare_labelled_set.py --snapshot eval/snapshots/cards.jsonl`; humans fill `human_verdict`, `case_type`, `labelled_by` and resolution notes.
 - Port-forward `svc/orchestrator` to `localhost:8300` and Redis to `localhost:6379`, set `M3_URL=http://localhost:8300` and `REDIS_URL=redis://localhost:6379/0`, run `python jobs/finetune/evaluate_labelled.py --before --out eval/results/before_confusion.json`, then `python jobs/finetune/tune_verdict.py --evaluation eval/results/before_confusion.json --apply`, update the `decision-config` ConfigMap from `config/decision.json`, update `PROFILE_WEIGHTS_VERSION` in `app-config` to match the new config version, restart the verdict and gateway deployments and rerun evaluation to `eval/results/after_confusion.json`. Inspect the held-out guard and GO-on-human-NO-GO cases.
 - Capture retrieval comparison, drift report, scorer comparison, verdict and insufficient-evidence screenshots using `docs/screenshots-checklist.md`. A second project member must review/approve the PR.
-- Push only after connectivity returns; verify `git log -1 --format='%an <%ae> | %cn <%ce>'`, open reviewable PR(s), and merge only after the other member's approval and required checks. Do not push to `main`.
+- For future changes, verify `git log -1 --format='%an <%ae> | %cn <%ce>'` before each push, open a reviewable PR, and merge only after the other member's approval and required checks. Do not push to `main`.
+
+## Final phase: initial audit (2026-12-04)
+
+- Current upstream main includes Phase 2/3 via merged PR #6 at `bc2c7ef9a5bbac94ed193a920cffaba915dea886`. The final-phase audit branch `chore/initial-audit` is based directly on that commit. Audit tracking issue: #7.
+- Created `docs/audit/initial-audit.md` with environment, exact check results, code-confirmed defects, U1-U10 coverage, M1-M14 inventory, initial Guide/Project compliance tasks, and planned branch/merge order.
+- Verified locally using `.venv`: Python 79 passed, 2 Windows-skipped; Ruff check and format passed; mypy passed on 34 files; UI lint, 4 component tests and production build passed; 75 schemas exported; six rubric definitions validated; Compose config parsed; Kustomize rendered.
+- Not run: `docker compose up`, GHCR-pull deployment, smoke, NetworkPolicy, rollout/rollback, resource measurement, or any clean-Minikube end-to-end flow. Docker reports Linux-engine pipe permission denied; Minikube has no profile.
+- Code-confirmed major gaps: M3 Discover and M8 idea generation are empty stubs; M1 five story routes return 501 and History/Compare are disabled; M12 checks ID membership only; M13 evaluation/Job/baseline are placeholders and full replay/dashboard is not verified. See audit IDs A-01 through A-13.
+- Next: submit this audit PR linked to #7. Then implement orchestrator/M8, M12, M13, story APIs/UI in dependency order. Final clean-cluster audit is blocked until Docker Desktop's Linux engine and Minikube are usable.
+
+Reproduction on this Windows checkout:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check libs services scripts tests jobs
+.\.venv\Scripts\python.exe -m ruff format --check libs services scripts tests jobs
+.\.venv\Scripts\python.exe -m mypy libs services
+cd services/ui; npm run lint; npm test -- --run; npm run build
+cd ../..
+.\.venv\Scripts\python.exe scripts/export_schemas.py
+.\.venv\Scripts\python.exe -m scripts.validate_rubrics
+docker compose config --quiet
+kubectl kustomize k8s/base
+```
