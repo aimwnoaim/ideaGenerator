@@ -10,6 +10,8 @@ COPY --from=build /install /usr/local
 COPY libs ./libs
 COPY services ./services
 COPY config ./config
+COPY rubrics ./rubrics
+COPY prompts ./prompts
 COPY alembic.ini ./alembic.ini
 USER 10001:10001
 EXPOSE 8000

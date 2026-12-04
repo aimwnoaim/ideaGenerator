@@ -93,11 +93,14 @@ spec:
         image: ollama/ollama:0.40.19
         ports: [{containerPort: 11434}]
         env: [{name: OLLAMA_MODELS, value: /models}]
-        volumeMounts: [{name: models, mountPath: /models}]
+        volumeMounts: [{name: models, mountPath: /models}, {name: model-assets, mountPath: /assets}]
         readinessProbe: {tcpSocket: {port: 11434}, initialDelaySeconds: 10, periodSeconds: 10}
         livenessProbe: {tcpSocket: {port: 11434}, initialDelaySeconds: 30, periodSeconds: 20}
         securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
         resources: {requests: {cpu: 500m, memory: 2Gi}, limits: {cpu: 4, memory: 8Gi}}
+      volumes:
+      - name: model-assets
+        persistentVolumeClaim: {claimName: scorer-model-assets}
   volumeClaimTemplates:
   - metadata: {name: models}
     spec:
@@ -110,3 +113,56 @@ metadata: {name: trace-data, namespace: idea-validator}
 spec:
   accessModes: [ReadWriteOnce]
   resources: {requests: {storage: 2Gi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: eval-results, namespace: idea-validator}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 4Gi}}
+
+---
+apiVersion: v1
+kind: Service
+metadata: {name: scorer-model, namespace: idea-validator}
+spec:
+  selector: {app: scorer-model}
+  ports: [{name: http, port: 11434, targetPort: 11434}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: scorer-model, namespace: idea-validator}
+spec:
+  serviceName: scorer-model
+  replicas: 1
+  selector: {matchLabels: {app: scorer-model}}
+  template:
+    metadata: {labels: {app: scorer-model}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: ollama
+        image: ollama/ollama:0.40.19
+        ports: [{containerPort: 11434}]
+        env: [{name: OLLAMA_MODELS, value: /models}]
+        volumeMounts: [{name: models, mountPath: /models}, {name: model-assets, mountPath: /assets}]
+        readinessProbe: {tcpSocket: {port: 11434}, initialDelaySeconds: 10, periodSeconds: 10}
+        livenessProbe: {tcpSocket: {port: 11434}, initialDelaySeconds: 30, periodSeconds: 20}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+        resources: {requests: {cpu: 500m, memory: 2Gi}, limits: {cpu: 4, memory: 8Gi}}
+      volumes:
+      - name: model-assets
+        persistentVolumeClaim: {claimName: scorer-model-assets}
+  volumeClaimTemplates:
+  - metadata: {name: models}
+    spec:
+      accessModes: [ReadWriteOnce]
+      resources: {requests: {storage: 20Gi}}
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: scorer-model-assets, namespace: idea-validator}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 8Gi}}

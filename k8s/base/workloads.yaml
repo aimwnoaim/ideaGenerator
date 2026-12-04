@@ -157,6 +157,9 @@ spec:
         imagePullPolicy: IfNotPresent
         ports: [{name: http, containerPort: 8000}]
         envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: M5_URL, value: http://tools:8000}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -193,6 +196,10 @@ spec:
         imagePullPolicy: IfNotPresent
         ports: [{name: http, containerPort: 8000}]
         envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: GITHUB_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: GITHUB_TOKEN, optional: true}}}
+        - {name: PRODUCT_HUNT_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: PRODUCT_HUNT_TOKEN, optional: true}}}
+        - {name: REDDIT_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: REDDIT_TOKEN, optional: true}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -231,6 +238,11 @@ spec:
         envFrom: [{configMapRef: {name: app-config}}]
         env:
         - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: M13_URL, value: http://agentops:8000}
+        - {name: OLLAMA_EMBEDDING_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_EMBEDDING_MODEL}}}
+        - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -267,6 +279,11 @@ spec:
         imagePullPolicy: IfNotPresent
         ports: [{name: http, containerPort: 8000}]
         envFrom: [{configMapRef: {name: app-config}}]
+        env:
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: M13_URL, value: http://agentops:8000}
+        - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -376,10 +393,12 @@ spec:
         ports: [{name: http, containerPort: 8000}]
         envFrom: [{configMapRef: {name: app-config}}]
         env:
-        - {name: SCORER_MODE, value: recorded}
+        - {name: SCORER_MODE, valueFrom: {configMapKeyRef: {name: app-config, key: SCORER_MODE}}}
         - {name: SCORER_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
         - {name: OLLAMA_FALLBACK_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_FALLBACK_MODEL}}}
         - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: SCORER_MODEL_BASE_URL, value: http://scorer-model:11434}
+        - {name: M13_URL, value: http://agentops:8000}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
@@ -498,10 +517,12 @@ spec:
         env:
         - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
         - {name: TRACE_DIR, value: /traces}
+        - {name: EVAL_RESULTS_DIR, value: /eval/results}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
         livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
         volumeMounts:
         - {name: traces, mountPath: /traces}
+        - {name: eval-results, mountPath: /eval/results}
         securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
         resources:
           requests: {cpu: 100m, memory: 128Mi}
@@ -509,6 +530,8 @@ spec:
       volumes:
       - name: traces
         persistentVolumeClaim: {claimName: trace-data}
+      - name: eval-results
+        persistentVolumeClaim: {claimName: eval-results}
 ---
 apiVersion: v1
 kind: Service

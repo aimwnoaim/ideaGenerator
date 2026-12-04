@@ -40,8 +40,8 @@ def scores(value: float = 4.0, confidence: float = 0.9) -> list[DimensionScore]:
             evidence_ids=["card_0#c0"],
             features={"n_sources": 3},
             reason="Public evidence supports this score.",
-            rubric_version=f"{d.value}@v1",
-            model="recorded-response@v1",
+            rubric_version=f"{d.value}@v2",
+            model="recorded-response@v2",
         )
         for d in Dimension
     ]

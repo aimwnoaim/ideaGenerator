@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "gaps": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Gaps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "gaps"
+  ],
+  "title": "GapResponse",
+  "type": "object"
+}

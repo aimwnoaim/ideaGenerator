@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 
 class Contract(BaseModel):
@@ -45,6 +45,53 @@ class Dimension(StrEnum):
     FEASIBILITY = "feasibility"
     RISK = "risk"
     LEARNING = "learning"
+
+
+class RubricExampleExpected(Contract):
+    score: int = Field(ge=0, le=5)
+    confidence: float = Field(ge=0, le=1)
+    evidence_ids: list[str] = Field(min_length=1)
+    reason: str = Field(min_length=1)
+
+
+class RubricExample(Contract):
+    input: str = Field(min_length=1)
+    expected: RubricExampleExpected
+
+
+class RubricDefinition(Contract):
+    dimension: Dimension
+    version: int = Field(ge=1)
+    scale: str = "0-5"
+    anchors: dict[int, str]
+    features: list[str] = Field(min_length=1)
+    output_schema: list[str] = Field(min_length=1)
+    examples: list[RubricExample] = Field(min_length=6)
+
+    @model_validator(mode="after")
+    def validate_complete_anchors(self):
+        expected_levels = set(range(6))
+        required_fields = {
+            "dimension",
+            "score",
+            "confidence",
+            "evidence_ids",
+            "features",
+            "reason",
+            "rubric_version",
+            "model",
+            "prompt_version",
+        }
+        if set(self.output_schema) != required_fields:
+            raise ValueError("rubric output_schema must declare every score and version field")
+        if set(self.anchors) != expected_levels:
+            raise ValueError("rubric must define exactly six anchors, from 0 through 5")
+        example_levels = [example.expected.score for example in self.examples]
+        if set(example_levels) != expected_levels or len(example_levels) != len(
+            set(example_levels)
+        ):
+            raise ValueError("rubric must include exactly one worked example for each score level")
+        return self
 
 
 class IdeaCard(Contract):
@@ -92,6 +139,7 @@ class DimensionScore(Contract):
     features: dict[str, float | int | str | bool] = Field(default_factory=dict)
     reason: str
     rubric_version: str
+    prompt_version: str = "scoring@v1"
     model: str
     tokens_in: int = Field(default=0, ge=0)
     tokens_out: int = Field(default=0, ge=0)
@@ -121,10 +169,21 @@ class Sensitivity(Contract):
     flipped: int = Field(ge=0)
 
 
+class ChallengeObjection(Contract):
+    dimension: Dimension
+    evidence_ids: list[str] = Field(min_length=1)
+    supported: bool
+
+
 class WhatWouldMakeGo(Contract):
     change: str
     new_score: float = Field(ge=0, le=100)
     new_verdict: VerdictName
+    dimension: Dimension | None = None
+    score_delta: float | None = Field(default=None, ge=0, le=5)
+    extra_hours: float = Field(default=0, ge=0)
+    clear_risk_blocker: bool = False
+    remove_duplicate: bool = False
 
 
 class Verdict(Contract):
@@ -136,12 +195,19 @@ class Verdict(Contract):
     score: float = Field(ge=0, le=100)
     confidence: float = Field(ge=0, le=1)
     gates: GateResults
+    gate_reasons: dict[str, str] = Field(default_factory=dict)
     weights: dict[Dimension, float]
     thresholds: Thresholds
     scores: list[DimensionScore] = Field(min_length=6, max_length=6)
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    estimated_hours: float = Field(default=0, ge=0)
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
     weakest_dimension: Dimension | None = None
     what_would_make_go: list[WhatWouldMakeGo] = Field(default_factory=list)
     sensitivity: Sensitivity
+    sensitivity_details: list[str] = Field(default_factory=list)
+    what_if_change: str | None = None
     versions: dict[str, str]
 
 
@@ -269,6 +335,8 @@ class CompareRequest(Contract):
 
 class FetchRequest(Contract):
     url: HttpUrl
+    method: str = Field(default="GET", pattern="^(GET|POST)$")
+    body: dict[str, Any] | None = None
 
 
 class SearchRequest(Contract):
@@ -287,11 +355,102 @@ class SearchResponse(Contract):
     cache_hit: bool = False
 
 
+class RawIdea(Contract):
+    name: str = Field(min_length=1, max_length=300)
+    summary: str = Field(min_length=1, max_length=4000)
+    url: HttpUrl
+    source: str = Field(min_length=2, max_length=64)
+    external_id: str | None = None
+    published_at: datetime | None = None
+
+
+class IngestRequest(Contract):
+    source: str = Field(min_length=2, max_length=64)
+    items: list[RawIdea] = Field(max_length=500)
+
+
+class IngestResponse(Contract):
+    run_id: str
+    source: str
+    added: int = Field(ge=0)
+    dropped: int = Field(ge=0)
+    reasons: dict[str, int]
+    stale_cards: int = Field(ge=0)
+
+
+class KnowledgeStatsResponse(Contract):
+    cards: int = Field(ge=0)
+    stale_cards: int = Field(ge=0)
+    sources: int = Field(ge=0)
+    platforms: int = Field(ge=0)
+    niches: int = Field(ge=0)
+    freshness_utc: datetime | None = None
+
+
+class CardLookupRequest(Contract):
+    card_id: str = Field(min_length=1, max_length=64)
+
+
+class CompetitorLookupRequest(Contract):
+    idea: str = Field(min_length=1, max_length=10000)
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class CompetitorCandidate(Contract):
+    card_id: str
+    name: str
+    customer: str
+    evidence: EvidenceItem
+
+
+class CompetitorLookupResponse(Contract):
+    candidates: list[CompetitorCandidate]
+
+
+class SourceCountsRequest(Contract):
+    query: str = Field(min_length=1, max_length=1000)
+
+
+class SourceCountsResponse(Contract):
+    query: str
+    platform_counts: dict[str, int]
+    n_sources: int = Field(ge=0)
+    n_platforms: int = Field(ge=0)
+
+
+class CoverageRequest(Contract):
+    niche: str | None = None
+
+
+class CoverageRow(Contract):
+    id: int
+    name: str
+    cards: int = Field(ge=0)
+    freshest: datetime | None = None
+    stale: int = Field(ge=0)
+
+
+class CoverageResponse(Contract):
+    niches: list[CoverageRow]
+
+
+class DriftReport(Contract):
+    created_at: datetime
+    before: KnowledgeStatsResponse
+    after: KnowledgeStatsResponse
+    card_count_change: int
+    clustering: dict[str, int]
+    niche_coverage: list[dict[str, Any]]
+    source_failures: dict[str, str]
+
+
 class ScoreRequest(Contract):
     dimension: Dimension
     rubric: str
     idea: str
     evidence: list[EvidenceItem] = Field(min_length=1)
+    run_id: RunId | None = None
+    computed_features: dict[str, float | int | str | bool] = Field(default_factory=dict)
 
 
 class ScoreResponse(DimensionScore):
@@ -309,11 +468,17 @@ class VerdictRequest(Contract):
     risk_blocker: str | None = None
     duplicate_product: str | None = None
     rubric_version: str = "r1"
+    accepted_objections: list[ChallengeObjection] = Field(default_factory=list)
 
 
 class WhatIfVerdictRequest(Contract):
     change: str
     candidate: VerdictRequest
+    dimension: Dimension | None = None
+    score_delta: float | None = Field(default=None, ge=0, le=5)
+    extra_hours: float = Field(default=0, ge=0)
+    clear_risk_blocker: bool = False
+    remove_duplicate: bool = False
 
 
 class ClaimCheck(Contract):
@@ -356,6 +521,7 @@ class HealthResponse(Contract):
 
 
 class ScoutRequest(Contract):
+    source: str | None = None
     idea: str | None = None
     niche: str | None = None
 
@@ -364,6 +530,10 @@ class ScoutResponse(Contract):
     status: str
     sources: list[str]
     scheduled: bool
+    fetched: int = 0
+    failures: dict[str, str] = Field(default_factory=dict)
+    checkpoint: str | None = None
+    items: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class FeatureRequest(Contract):
@@ -376,6 +546,36 @@ class FeatureResponse(Contract):
     n_platforms: int = Field(ge=0)
     trend_growth: float
     cache_hit: bool
+    complaint_count: int = Field(default=0, ge=0)
+    competitor_count: int = Field(default=0, ge=0)
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class NicheRecord(Contract):
+    id: str
+    name: str
+    size: int = Field(ge=0)
+    trend_slope: float
+    trend: str
+    mentions: int = Field(ge=0)
+
+
+class NicheName(Contract):
+    name: str = Field(min_length=3, max_length=64, pattern=r"^[^\r\n<>]+$")
+
+
+class NicheListResponse(Contract):
+    niches: list[NicheRecord]
+
+
+class NicheDetailResponse(Contract):
+    niche: NicheRecord
+    stats: list[dict[str, int | str]]
+    gaps: list[dict[str, Any]]
+
+
+class GapResponse(Contract):
+    gaps: list[dict[str, Any]]
 
 
 class IdeaGenerationRequest(Contract):
@@ -393,11 +593,18 @@ class IdeaGenerationResponse(Contract):
 class ValidationPlanRequest(Contract):
     idea: str
     profile: StudentProfile
+    run_id: RunId | None = None
+    evidence: list[EvidenceItem] = Field(min_length=1)
+    computed_features: dict[str, float | int | str | bool] = Field(default_factory=dict)
 
 
 class ValidationPlanResponse(Contract):
     scorers: list[str]
     parallel: bool
+    scores: list[DimensionScore] = Field(min_length=6, max_length=6)
+    estimated_hours: float = Field(ge=0)
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
 
 
 class TraceRecordsResponse(Contract):

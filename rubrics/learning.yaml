@@ -1,19 +1,78 @@
 dimension: learning
-version: 1
+version: 2
 scale: 0-5
 anchors:
-  0: "Does not serve the student's stated goal."
-  1: "Little relevant learning or portfolio value."
-  2: "Some relevant learning, weak demonstration."
-  3: "Useful learning with a credible demo."
-  4: "Strong alignment and a demonstrable outcome."
-  5: "Excellent fit to goals and a compelling, reviewable artifact."
-features: [independent_sources, platform_count, profile_fit, freshness]
-output_schema: score, confidence, evidence_ids, reason
+  0: Little relevant learning or portfolio value for the stated goal.
+  1: Mostly routine work with weak skill transfer.
+  2: Some useful learning, but limited portfolio relevance.
+  3: Clear practice in relevant skills and a demonstrable artifact.
+  4: Strong skill growth and a portfolio project aligned with the goal.
+  5: Exceptional learning value with transferable skills, measurable outcomes, and
+    a compelling public artifact.
+features:
+- goal_alignment
+- skill_growth
+- portfolio_value
+- measurable_outcomes
+- transferability
+output_schema:
+- dimension
+- score
+- confidence
+- evidence_ids
+- features
+- reason
+- rubric_version
+- model
+- prompt_version
 examples:
-  - {input: "Phase 1 placeholder: Does not serve the student's stated goal.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Little relevant learning or portfolio value.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Some relevant learning, weak demonstration.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Useful learning with a credible demo.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Strong alignment and a demonstrable outcome.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Excellent fit to goals and a compelling, reviewable artifact.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}
+- input: 'Idea: a campus meal-planning service. A copy of an existing tool with no
+    new skill goals or artifact.'
+  expected:
+    score: 0
+    confidence: 0.55
+    evidence_ids:
+    - demo_learning_0#c0
+    reason: Little relevant learning or portfolio value for the stated goal.
+- input: 'Idea: a campus meal-planning service. A small tutorial clone with limited
+    customization.'
+  expected:
+    score: 1
+    confidence: 0.62
+    evidence_ids:
+    - demo_learning_1#c0
+    reason: Mostly routine work with weak skill transfer.
+- input: 'Idea: a campus meal-planning service. A useful prototype practices one relevant
+    skill but has no evaluation plan.'
+  expected:
+    score: 2
+    confidence: 0.69
+    evidence_ids:
+    - demo_learning_2#c0
+    reason: Some useful learning, but limited portfolio relevance.
+- input: 'Idea: a campus meal-planning service. A working prototype demonstrates core
+    skills with a user test.'
+  expected:
+    score: 3
+    confidence: 0.76
+    evidence_ids:
+    - demo_learning_3#c0
+    reason: Clear practice in relevant skills and a demonstrable artifact.
+- input: 'Idea: a campus meal-planning service. A measurable project aligns with the
+    profile goal and has a polished demo.'
+  expected:
+    score: 4
+    confidence: 0.83
+    evidence_ids:
+    - demo_learning_4#c0
+    reason: Strong skill growth and a portfolio project aligned with the goal.
+- input: 'Idea: a campus meal-planning service. The project has a public artifact,
+    independent evaluation, transferable engineering work, and measurable learning
+    outcomes.'
+  expected:
+    score: 5
+    confidence: 0.9
+    evidence_ids:
+    - demo_learning_5#c0
+    reason: Exceptional learning value with transferable skills, measurable outcomes,
+      and a compelling public artifact.

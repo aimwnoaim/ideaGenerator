@@ -62,6 +62,11 @@
           "title": "Model",
           "type": "string"
         },
+        "prompt_version": {
+          "default": "scoring@v1",
+          "title": "Prompt Version",
+          "type": "string"
+        },
         "reason": {
           "title": "Reason",
           "type": "string"
@@ -99,6 +104,49 @@
         "model"
       ],
       "title": "DimensionScore",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
       "type": "object"
     },
     "GateResults": {
@@ -208,6 +256,28 @@
           "title": "Change",
           "type": "string"
         },
+        "clear_risk_blocker": {
+          "default": false,
+          "title": "Clear Risk Blocker",
+          "type": "boolean"
+        },
+        "dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "extra_hours": {
+          "default": 0,
+          "minimum": 0.0,
+          "title": "Extra Hours",
+          "type": "number"
+        },
         "new_score": {
           "maximum": 100.0,
           "minimum": 0.0,
@@ -216,6 +286,25 @@
         },
         "new_verdict": {
           "$ref": "#/$defs/VerdictName"
+        },
+        "remove_duplicate": {
+          "default": false,
+          "title": "Remove Duplicate",
+          "type": "boolean"
+        },
+        "score_delta": {
+          "anyOf": [
+            {
+              "maximum": 5.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Delta"
         }
       },
       "required": [
@@ -235,12 +324,56 @@
       "title": "Confidence",
       "type": "number"
     },
+    "duplicate_product": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duplicate Product"
+    },
+    "estimated_hours": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Estimated Hours",
+      "type": "number"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "gate_reasons": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Gate Reasons",
+      "type": "object"
+    },
     "gates": {
       "$ref": "#/$defs/GateResults"
     },
     "idea_id": {
       "title": "Idea Id",
       "type": "string"
+    },
+    "risk_blocker": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Risk Blocker"
     },
     "run_id": {
       "pattern": "^run_[A-Za-z0-9_-]{1,64}$",
@@ -264,6 +397,13 @@
     },
     "sensitivity": {
       "$ref": "#/$defs/Sensitivity"
+    },
+    "sensitivity_details": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sensitivity Details",
+      "type": "array"
     },
     "stability": {
       "$ref": "#/$defs/Stability"
@@ -306,6 +446,18 @@
       },
       "title": "Weights",
       "type": "object"
+    },
+    "what_if_change": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "What If Change"
     },
     "what_would_make_go": {
       "items": {

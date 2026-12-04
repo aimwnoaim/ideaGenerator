@@ -24,6 +24,18 @@
       ],
       "default": null,
       "title": "Niche"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
     }
   },
   "title": "ScoutRequest",

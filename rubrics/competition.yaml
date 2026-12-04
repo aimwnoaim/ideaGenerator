@@ -1,19 +1,25 @@
 dimension: competition
-version: 1
+version: 2
 scale: 0-5
 anchors:
-  0: "Many strong direct competitors dominate the exact segment."
-  1: "Several capable direct competitors with little room."
-  2: "Established competitors serve most stated needs."
-  3: "Some competitors, with a visible underserved segment."
-  4: "Few weak direct competitors in the target segment."
-  5: "No strong direct competitor addresses this user's core need."
-features: [independent_sources, platform_count, profile_fit, freshness]
-output_schema: score, confidence, evidence_ids, reason
+  0: "Several dominant direct competitors serve the same user and core workflow."
+  1: "Strong incumbents cover nearly all stated needs with little reachable room."
+  2: "Multiple capable competitors serve the target segment; differentiation is thin."
+  3: "Some direct competitors exist, with a supported underserved segment."
+  4: "Few weak direct competitors serve the specific target segment."
+  5: "No strong direct competitor in the knowledge base serves the same user and core need."
+features: [competitor_count, competitor_strength, same_user_match, platform_count, source_freshness]
+output_schema: [dimension, score, confidence, evidence_ids, features, reason, rubric_version, model, prompt_version]
 examples:
-  - {input: "Phase 1 placeholder: Many strong direct competitors dominate the exact segment.", expected: {score: 0, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Several capable direct competitors with little room.", expected: {score: 1, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Established competitors serve most stated needs.", expected: {score: 2, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Some competitors, with a visible underserved segment.", expected: {score: 3, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: Few weak direct competitors in the target segment.", expected: {score: 4, evidence_ids: ["card_example#c0"]}}
-  - {input: "Phase 1 placeholder: No strong direct competitor addresses this user's core need.", expected: {score: 5, evidence_ids: ["card_example#c0"]}}
+  - input: "Idea: campus meal planner. Five well-funded products match the same user and feature set."
+    expected: {score: 0, confidence: 0.9, evidence_ids: [demo_comp_0#c0], reason: "Many strong direct products target the same user."}
+  - input: "Idea: campus meal planner. Four established direct products have active adoption and broad coverage."
+    expected: {score: 1, confidence: 0.84, evidence_ids: [demo_comp_1#c0], reason: "Strong incumbents leave little supported room."}
+  - input: "Idea: campus meal planner. Three direct products cover most common meal-planning features."
+    expected: {score: 2, confidence: 0.75, evidence_ids: [demo_comp_2#c0], reason: "Several competitors already serve the core need."}
+  - input: "Idea: campus meal planner. Two direct products omit a documented campus dining workflow."
+    expected: {score: 3, confidence: 0.7, evidence_ids: [demo_comp_3#c0], reason: "Competition exists, with a specific underserved segment."}
+  - input: "Idea: campus meal planner. One weak competitor serves general households but not campus groups."
+    expected: {score: 4, confidence: 0.68, evidence_ids: [demo_comp_4#c0], reason: "Few weak competitors address this defined target."}
+  - input: "Idea: campus meal planner. Search across the indexed sources finds no strong same-user product."
+    expected: {score: 5, confidence: 0.55, evidence_ids: [demo_comp_5#c0], reason: "No strong competitor was found; search coverage limits confidence."}

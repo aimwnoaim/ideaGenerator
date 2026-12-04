@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "n_platforms": {
+      "minimum": 0,
+      "title": "N Platforms",
+      "type": "integer"
+    },
+    "n_sources": {
+      "minimum": 0,
+      "title": "N Sources",
+      "type": "integer"
+    },
+    "platform_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Platform Counts",
+      "type": "object"
+    },
+    "query": {
+      "title": "Query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "query",
+    "platform_counts",
+    "n_sources",
+    "n_platforms"
+  ],
+  "title": "SourceCountsResponse",
+  "type": "object"
+}

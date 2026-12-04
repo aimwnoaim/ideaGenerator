@@ -45,7 +45,22 @@ def env_block(name: str) -> str:
         - {name: M13_URL, value: http://agentops:8000}
         - {name: BUDGET_CONFIG, value: /app/config/budgets.json}
 """,
+        "scouts": """        - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: M5_URL, value: http://tools:8000}
+""",
         "kb": """        - {name: REDIS_URL, value: redis://redis:6379/0}
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: OLLAMA_EMBEDDING_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_EMBEDDING_MODEL}}}
+        - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
+""",
+        "tools": """        - {name: GITHUB_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: GITHUB_TOKEN, optional: true}}}
+        - {name: PRODUCT_HUNT_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: PRODUCT_HUNT_TOKEN, optional: true}}}
+        - {name: REDDIT_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: REDDIT_TOKEN, optional: true}}}
+""",
+        "analyst": """        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
+        - {name: OLLAMA_BASE_URL, value: http://ollama:11434}
+        - {name: OLLAMA_EXTRACTION_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
 """,
         "scorer": """        - {name: SCORER_MODE, value: recorded}
         - {name: SCORER_MODEL, valueFrom: {configMapKeyRef: {name: app-config, key: OLLAMA_SMALL_MODEL}}}
@@ -56,6 +71,7 @@ def env_block(name: str) -> str:
 """,
         "agentops": """        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: app-secrets, key: DATABASE_URL}}}
         - {name: TRACE_DIR, value: /traces}
+        - {name: EVAL_RESULTS_DIR, value: /eval/results}
 """,
         "ui": """        - {name: PUBLIC_API_BASE_URL, value: /api}
 """,
@@ -86,6 +102,8 @@ def build() -> None:
             """      volumes:
       - name: traces
         persistentVolumeClaim: {claimName: trace-data}
+      - name: eval-results
+        persistentVolumeClaim: {claimName: eval-results}
 """
             if name == "agentops"
             else ""
@@ -93,6 +111,7 @@ def build() -> None:
         trace_mount = (
             """        volumeMounts:
         - {name: traces, mountPath: /traces}
+        - {name: eval-results, mountPath: /eval/results}
 """
             if name == "agentops"
             else ""

@@ -1,6 +1,37 @@
 {
   "additionalProperties": false,
   "properties": {
+    "checkpoint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Checkpoint"
+    },
+    "failures": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Failures",
+      "type": "object"
+    },
+    "fetched": {
+      "default": 0,
+      "title": "Fetched",
+      "type": "integer"
+    },
+    "items": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Items",
+      "type": "array"
+    },
     "scheduled": {
       "title": "Scheduled",
       "type": "boolean"

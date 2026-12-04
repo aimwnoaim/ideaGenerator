@@ -64,6 +64,13 @@ pipeline {
         }
       }
     }
+    stage('NetworkPolicy egress test') {
+      steps {
+        withCredentials([file(credentialsId: 'minikube-kubeconfig', variable: 'KUBECONFIG')]) {
+          sh './scripts/netpol_test.sh'
+        }
+      }
+    }
     stage('Nightly Eval') {
       when { triggeredBy 'TimerTrigger' }
       steps {

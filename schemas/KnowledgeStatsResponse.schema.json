@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cards": {
+      "minimum": 0,
+      "title": "Cards",
+      "type": "integer"
+    },
+    "freshness_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Freshness Utc"
+    },
+    "niches": {
+      "minimum": 0,
+      "title": "Niches",
+      "type": "integer"
+    },
+    "platforms": {
+      "minimum": 0,
+      "title": "Platforms",
+      "type": "integer"
+    },
+    "sources": {
+      "minimum": 0,
+      "title": "Sources",
+      "type": "integer"
+    },
+    "stale_cards": {
+      "minimum": 0,
+      "title": "Stale Cards",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "cards",
+    "stale_cards",
+    "sources",
+    "platforms",
+    "niches"
+  ],
+  "title": "KnowledgeStatsResponse",
+  "type": "object"
+}

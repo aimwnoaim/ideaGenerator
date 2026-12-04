@@ -1,5 +1,32 @@
 {
   "$defs": {
+    "ChallengeObjection": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "supported": {
+          "title": "Supported",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dimension",
+        "evidence_ids",
+        "supported"
+      ],
+      "title": "ChallengeObjection",
+      "type": "object"
+    },
     "Compute": {
       "enum": [
         "laptop",
@@ -69,6 +96,11 @@
         },
         "model": {
           "title": "Model",
+          "type": "string"
+        },
+        "prompt_version": {
+          "default": "scoring@v1",
+          "title": "Prompt Version",
           "type": "string"
         },
         "reason": {
@@ -230,6 +262,13 @@
   },
   "additionalProperties": false,
   "properties": {
+    "accepted_objections": {
+      "items": {
+        "$ref": "#/$defs/ChallengeObjection"
+      },
+      "title": "Accepted Objections",
+      "type": "array"
+    },
     "duplicate_product": {
       "anyOf": [
         {

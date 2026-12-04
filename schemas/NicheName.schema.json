@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "maxLength": 64,
+      "minLength": 3,
+      "pattern": "^[^\\r\\n<>]+$",
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "title": "NicheName",
+  "type": "object"
+}

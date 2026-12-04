@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "niche": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Niche"
+    }
+  },
+  "title": "CoverageRequest",
+  "type": "object"
+}

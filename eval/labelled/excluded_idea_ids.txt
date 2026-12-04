@@ -1,0 +1,1 @@
+# One labelled idea card id per line. Keep verdict-set ideas out of scorer training.

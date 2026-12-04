@@ -10,7 +10,11 @@ data:
   OLLAMA_FALLBACK_MODEL: qwen2.5:7b
   OLLAMA_EMBEDDING_MODEL: nomic-embed-text
   OLLAMA_BASE_URL: http://ollama:11434
-  SCORER_MODE: recorded
+  SCORER_MODE: base
+  RUBRIC_VERSION: rubrics@v2
+  PROMPT_VERSION: scoring@v1
+  ENGINE_VERSION: m11@v2
+  PROFILE_WEIGHTS_VERSION: decision-config@v1
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -19,6 +23,7 @@ data:
   decision.json: |
     {
       "version":"decision-config@v1",
+      "engine_version":"m11@v2",
       "weights": {
         "startup":{"demand_pain":25,"competition":20,"differentiation":20,"feasibility":15,"risk":15,"learning":5},
         "portfolio":{"demand_pain":15,"competition":15,"differentiation":15,"feasibility":25,"risk":10,"learning":20},

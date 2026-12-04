@@ -4,6 +4,7 @@ import { LoginForm } from "./LoginForm";
 import { ProfileForm } from "./ProfileForm";
 import { ProgressPanel } from "./ProgressPanel";
 import type { Verdict } from "./types";
+import { VerdictCard } from "./VerdictCard";
 
 export function App() {
   const [apiBase, setApiBase] = useState("/api");
@@ -39,10 +40,7 @@ export function App() {
       {error && <p role="alert" className="error">{error}</p>}
     </section>
     {runId && <div className="results-grid"><ProgressPanel apiBase={apiBase} runId={runId} token={token} onVerdict={onVerdict} />
-      <section className="verdict-card"><div className="eyebrow">M11 · DETERMINISTIC VERDICT</div><h2>{verdict ? verdict.verdict.replaceAll("_", " ") : "Your verdict will appear here"}</h2>
-        {verdict ? <><div className="score-line"><strong>{verdict.score.toFixed(1)}</strong><span>/ 100</span><span className="confidence">{Math.round(verdict.confidence * 100)}% confidence</span></div><p>Stability · {verdict.stability.toLowerCase()}</p>{verdict.weakest_dimension && <p>Focus area · {verdict.weakest_dimension.replaceAll("_", " ")}</p>}</> : <p className="muted">Evidence, scores, gates and stability checks are being assembled.</p>}
-        <div className="verdict-note">Phase 1 uses recorded fixture evidence and scorer responses to prove the integration path. It is not a real product validation. M11 applies the rules and decides the verdict.</div>
-      </section>
+      <VerdictCard verdict={verdict} />
     </div>}
     <footer className="page-footer">A project guide, not a promise of success. Every score should lead back to evidence.</footer>
   </main>;

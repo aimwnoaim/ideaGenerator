@@ -1,6 +1,5 @@
 """M3 thin supervisor. Every stage is traced and progress is pushed to M1."""
 
-import asyncio
 import json
 import os
 import time
@@ -9,10 +8,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI
 from libs.schemas.models import (
-    ClaimCheck,
-    ClaimCheckRequest,
     Dimension,
-    DimensionScore,
     DiscoveryOrchestrationRequest,
     DiscoveryOrchestrationResponse,
     EvidenceItem,
@@ -20,10 +16,10 @@ from libs.schemas.models import (
     ProgressEvent,
     RunOrchestrationRequest,
     RunStatus,
-    ScoreRequest,
     SearchRequest,
     TraceKind,
     TraceRecord,
+    ValidationPlanResponse,
     Verdict,
     VerdictRequest,
 )
@@ -189,7 +185,10 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 "M6",
                 "/search",
                 SearchRequest(
-                    query=req.idea, profile_version=req.profile.profile_version
+                    query=req.idea,
+                    profile_version=req.profile.profile_version,
+                    rubric_version="rubrics@v2",
+                    engine_version="m11@v2",
                 ).model_dump(mode="json"),
             )
             evidence = require_evidence(
@@ -229,52 +228,39 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 client, req, "analyst", "agent_progress", "Computed niche and trend features"
             )
 
-            plan = await _post(
+            plan_raw = await _post(
                 client,
                 "M9",
                 "/validate",
-                {"idea": req.idea, "profile": req.profile.model_dump(mode="json")},
+                {
+                    "idea": req.idea,
+                    "profile": req.profile.model_dump(mode="json"),
+                    "run_id": req.run_id,
+                    "evidence": [item.model_dump(mode="json") for item in evidence],
+                    "computed_features": features,
+                },
             )
+            plan = ValidationPlanResponse.model_validate(plan_raw)
+            scores = plan.scores
             step += 1
             guard_budget(step, pages=len(evidence))
             await _trace(
-                client, req, step, "validation_agents", TraceKind.DECISION, req.idea, str(plan)
+                client,
+                req,
+                step,
+                "validation_agents",
+                TraceKind.DECISION,
+                req.idea,
+                plan.model_dump_json(),
             )
-
-            async def score_dimension(index: int, dimension: Dimension) -> DimensionScore:
-                raw = await _post(
-                    client,
-                    "M10",
-                    "/score",
-                    ScoreRequest(
-                        dimension=dimension,
-                        rubric=f"{dimension.value}@v1",
-                        idea=req.idea,
-                        evidence=evidence,
-                    ).model_dump(mode="json"),
-                )
-                score = DimensionScore.model_validate(raw)
-                tokens_used_local = tokens_used + score.tokens_in + score.tokens_out
-                guard_budget(
-                    step + index + 1,
-                    pages=len(evidence),
-                    tokens=tokens_used_local,
-                    cost_usd=cost_used + score.cost_usd,
-                )
-                score_step = step + index + 1
-                await _event(
-                    client,
-                    req,
-                    f"{dimension.value}_scorer",
-                    "agent_progress",
-                    f"Scored {dimension.value} using evidence ids",
-                    spend=0,
-                )
+            tokens_used += sum(score.tokens_in + score.tokens_out for score in scores)
+            cost_used += sum(score.cost_usd for score in scores)
+            for index, score in enumerate(scores, start=1):
                 await _trace(
                     client,
                     req,
-                    score_step,
-                    f"{dimension.value}_scorer",
+                    step + index,
+                    f"{score.dimension.value}_scorer",
                     TraceKind.LLM_CALL,
                     req.idea,
                     score.model_dump_json(),
@@ -282,14 +268,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                     tokens_out=score.tokens_out,
                     cost_usd=score.cost_usd,
                 )
-                return score
-
-            scores = await asyncio.gather(
-                *(score_dimension(index, dimension) for index, dimension in enumerate(DIMENSIONS))
-            )
-            step += len(Dimension)
-            tokens_used += sum(score.tokens_in + score.tokens_out for score in scores)
-            cost_used += sum(score.cost_usd for score in scores)
+            step += len(scores)
             guard_budget(step, pages=len(evidence), tokens=tokens_used, cost_usd=cost_used)
 
             verdict_req = VerdictRequest(
@@ -299,7 +278,10 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 profile=req.profile,
                 scores=scores,
                 evidence=evidence,
-                estimated_hours=80,
+                estimated_hours=plan.estimated_hours,
+                risk_blocker=plan.risk_blocker,
+                duplicate_product=plan.duplicate_product,
+                rubric_version="rubrics@v2",
             )
             result_raw = await _post(client, "M11", "/verdict", verdict_req.model_dump(mode="json"))
             result = Verdict.model_validate(result_raw)
@@ -316,23 +298,6 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 latency_ms=int((time.monotonic() - started) * 1000),
             )
 
-            critic = await _post(
-                client,
-                "M12",
-                "/check",
-                ClaimCheckRequest(
-                    claims=[
-                        ClaimCheck(
-                            claim="The validation result cites the retrieved evidence.",
-                            evidence_ids=[item.evidence_id for item in evidence],
-                        )
-                    ],
-                    available_evidence_ids=[item.evidence_id for item in evidence],
-                ).model_dump(mode="json"),
-            )
-            step += 1
-            await _trace(client, req, step, "critic", TraceKind.DECISION, req.idea, str(critic))
-            await _event(client, req, "critic", "agent_progress", "Evidence references checked")
             await _event(
                 client, req, "orchestrator", "run_complete", "Validation complete", spend=0
             )

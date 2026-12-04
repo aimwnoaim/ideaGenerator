@@ -5,6 +5,25 @@
       "title": "Cache Hit",
       "type": "boolean"
     },
+    "competitor_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Competitor Count",
+      "type": "integer"
+    },
+    "complaint_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Complaint Count",
+      "type": "integer"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
     "n_platforms": {
       "minimum": 0,
       "title": "N Platforms",

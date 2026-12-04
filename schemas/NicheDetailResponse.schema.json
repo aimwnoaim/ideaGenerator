@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "NicheRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "mentions": {
+          "minimum": 0,
+          "title": "Mentions",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "trend": {
+          "title": "Trend",
+          "type": "string"
+        },
+        "trend_slope": {
+          "title": "Trend Slope",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "size",
+        "trend_slope",
+        "trend",
+        "mentions"
+      ],
+      "title": "NicheRecord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "gaps": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Gaps",
+      "type": "array"
+    },
+    "niche": {
+      "$ref": "#/$defs/NicheRecord"
+    },
+    "stats": {
+      "items": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Stats",
+      "type": "array"
+    }
+  },
+  "required": [
+    "niche",
+    "stats",
+    "gaps"
+  ],
+  "title": "NicheDetailResponse",
+  "type": "object"
+}

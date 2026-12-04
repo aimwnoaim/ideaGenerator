@@ -17,12 +17,12 @@
 - `python -m ruff format --check libs services scripts tests` — passed.
 - `python -m mypy libs services` — passed with no issues in 32 source files.
 - `python -m pytest -q` — 33 passed, 1 skipped. The HTTPX async retry test is skipped on Windows because its MockTransport stalls under this host's asyncio runtime; it remains enabled on Linux CI.
-- `cd services/ui && npm run lint` — passed.
-- `cd services/ui && npm test` — 3 component tests passed.
-- `cd services/ui && npm run build` — passed (Vite production bundle).
-- `docker compose config --quiet` — passed; this validates Compose syntax only, not container startup.
-- `kubectl kustomize k8s/base` — passed.
-- `git diff --check` — passed.
+- `cd services/ui && npm run lint` â€” passed.
+- `cd services/ui && npm test` â€” 3 component tests passed.
+- `cd services/ui && npm run build` â€” passed (Vite production bundle).
+- `docker compose config --quiet` â€” passed; this validates Compose syntax only, not container startup.
+- `kubectl kustomize k8s/base` â€” passed.
+- `git diff --check` â€” passed.
 - GitHub Actions run 8 on PR #2 (`54648bec31783f6ed7ab1929981f3f3a5666b0e9`) passed all six jobs: Python checks and module exercises, UI checks, verdict-engine, retrieval-quality, Kubernetes manifest validation, and build plus CRITICAL scan for every image. Earlier runs found scanner configuration and image vulnerabilities; the resulting fixes were verified by this full green run.
 - `npm audit` could not reach registry.npmjs.org in this session; the initial install reported 6 advisories (2 critical, 1 high, 3 moderate). Recheck with network before merge.
 
@@ -52,3 +52,95 @@ For local checks run `python -m pytest -q`, `python -m ruff check libs services 
 - Run the real Compose and Minikube acceptance flow, NetworkPolicy test, rollout/rollback demo, and Jenkins green/failing builds when Docker and minikube are available.
 - Capture the screenshots listed in `docs/screenshots-checklist.md`; have the other project member review the PR.
 - Run GPU training on Colab/Kaggle only when M10 fine-tuning begins.
+
+# Phase 2 and 3 progress (combined local branch)
+
+Branch: `feat/data-rag-and-scoring`, based on the user's merged Phase 1 baseline `feat/phase-1-foundation`. The local `main` ref was stale; fetching `origin/main` failed because GitHub DNS/network access was unavailable. No Phase 1 commit was amended. Local Git author and committer are configured as `momnakhan24 <i243119@isb.nu.edu.pk>`. Four Phase 2 commits existed before the current Phase 3 changes; this branch is still local and has no PR.
+
+## Implemented
+
+- M5 HTTPS allow-list, per-domain Redis rate limits, robots rules, User-Agent, bounded streaming/timeouts, retries, response cache, optional GitHub/Product Hunt tokens, read-only Product Hunt requests, and sanitization of HTML, zero-width/unicode tricks and model-directed phrases with findings and an `untrusted` marker. Injection corpus: `eval/injection/poisoned-page.txt`.
+- M4 Hacker News, GitHub REST and Product Hunt API scouts with M5-only access, Redis checkpoints, failure/empty handling and source CronJobs.
+- M6i schema-validated extraction with local Ollama and deterministic fallback, URL/name/embedding dedupe, card-linked chunks, embeddings, ingestion reasons, stale flags, and snapshot export/import.
+- M6 Postgres vector+FTS candidate retrieval, RRF, filters, evidence IDs/URLs, source/platform counts, card lookup, named competitor candidates, coverage/freshness and Redis versioned retrieval cache. Drift reports are generated after ingestion and exposed at M13 `/drift/latest`.
+- M7 deterministic cosine clustering with member-hash IDs, validated local naming with a deterministic fallback, monthly statistics, trend slope/classification, evidence-linked complaint gaps and deterministic feature computation.
+- M11 deterministic engine v2: evidence/feasibility/risk/duplicate gates, profile-hour gate, dimension floors, confidence threshold, supported capped challenge adjustments, 14 sensitivity runs, weakest-score what-if search, version-incremented what-if requests and explanations.
+- Six rubric v2 files with six anchors and six worked examples each; shared Pydantic rubric contract and JSON Schema exports; versioned prompt registry. M10 validates rubric versions and output citations, retries the preferred local scorer once, falls back once to the larger local model and writes a fallback trace to M13. `base` mode identifies its scorer as not fine-tuned.
+- M9 makes six parallel dimension-score calls across four validator groups, passes M7 deterministic features and a feasibility hours gap, and uses M6 named competitor candidates. M3 wires retrieved evidence through M9, M11 and the verdict response. Verdicts contain evidence links and are cached with idea, profile, rubric, engine and profile-weight versions.
+- UI verdict card shows gate states/reasons, six dimension scores and evidence links, weights, confidence, sensitivity/BORDERLINE, what-would-make-GO and insufficient-evidence explanations.
+- Fine-tuning scaffolding: public-snapshot JSONL builder, idea-level 80/20 split, labelled-idea exclusion file, human review CLI, PEFT/QLoRA script and notebook, adapter merge/GGUF export, base/fine-tuned/fallback comparison, unlabelled human verdict-set candidate tool, full-pipeline evaluation runner and idea-held-out tuning guard. These scripts do not create human labels or claim trained-model performance.
+- K8s/Compose model-service separation, scorer PVC and manual import Job, ConfigMap switches, snapshot/drift storage, ingestion/scout schedules and M5-only external egress policy.
+
+## Verified locally
+
+- `python scripts/export_schemas.py` — 75 Pydantic JSON Schemas exported.
+- `python -m pytest -q` — 79 passed, 2 skipped. The M9 parallel HTTP test and pre-existing async MockTransport test are skipped on this Windows host because its asyncio runtime stalls; the M9 test remains active on Linux.
+- `python -m ruff check libs services scripts tests jobs` — passed.
+- `python -m ruff format --check libs services scripts tests jobs` — passed.
+- `python -m mypy libs services` — passed on 34 source files.
+- `python -m compileall -q jobs/finetune` — passed.
+- `npm run lint` and `npm run build` in `services/ui` — passed.
+- `npm test -- --run` in `services/ui` — 4 component tests passed, including the verdict card with insufficient-evidence reasons and evidence links.
+- `docker compose config --quiet`, `kubectl kustomize k8s/base`, and `git diff --check` — passed.
+- No Docker/Minikube cluster test, remote Git push, PR check, live model inference or model import was run.
+
+## Acceptance gaps and limits
+
+- The cluster still needs >=1,500 real cards from >=3 sources and an idempotent second ingestion. No live data was fetched or indexed in this session.
+- M6 has vector+FTS RRF but no cross-encoder reranker. Retrieval expected IDs are not hand-verified, and the committed CI score is not a measured baseline.
+- The injection, source-failure, empty-source, M11 gates and score/citation behaviors have local tests, but M5 internet-only access, API terms, M4/M5 live calls, M7 outputs on real clusters and M9-to-M11 live end-to-end runs are unverified.
+- M9's initial risk and competitor choice heuristics need calibration against real evidence; retrieved competitor candidates are not yet human-confirmed same-user competitors.
+- Fine-tuning draft JSONL, 60 checked labels, training loss, merged GGUF, model comparison metrics, and 40+ human verdict labels have not been generated. `eval/results/finetune_comparison.*` and before/after confusion matrices intentionally remain absent rather than fabricated.
+- Docker Desktop and Minikube/CNI are unavailable; pod health, `kubectl top` measurements, NetworkPolicy enforcement, Jenkins smoke tests, scorer import, API tokens and screenshots remain unverified.
+- GitHub access was unavailable, so this work is not pushed, no issues/PRs have been opened, and no required review or merge has occurred.
+
+## Reproduction
+
+```powershell
+python scripts/export_schemas.py
+python -m scripts.validate_rubrics
+python -m pytest -q
+python -m ruff check libs services scripts tests jobs
+python -m ruff format --check libs services scripts tests jobs
+python -m mypy libs services
+cd services/ui; npm run lint; npm test; npm run build
+cd ../..
+docker compose config --quiet
+kubectl kustomize k8s/base
+```
+
+For live collection after required services/tokens exist, follow `README.md`'s Compose setup, `scripts/pull_models.sh`, `docker compose exec kb python -m jobs.ingestion.run`, then export and verify the snapshot.
+
+## HUMAN STEPS
+
+- Set source credentials as Kubernetes Secrets (never commit tokens):
+  ```powershell
+  $dbUrl = "postgresql+psycopg://idea:$($env:POSTGRES_PASSWORD)@postgres:5432/idea_generator"
+  kubectl -n idea-validator create secret generic app-secrets --from-literal="POSTGRES_PASSWORD=$env:POSTGRES_PASSWORD" --from-literal="DATABASE_URL=$dbUrl" --from-literal="JWT_SECRET=$env:JWT_SECRET" --from-literal="GITHUB_TOKEN=$env:GITHUB_TOKEN" --from-literal="PRODUCT_HUNT_TOKEN=$env:PRODUCT_HUNT_TOKEN" --from-literal="REDDIT_TOKEN=$env:REDDIT_TOKEN" --dry-run=client -o yaml | kubectl apply -f -
+  ```
+- Install Cilium/Calico with NetworkPolicy enforcement, deploy Minikube, run `scripts/netpol_test.sh`, the Jenkins smoke test and `kubectl top pods -n idea-validator`; record actual numbers.
+- Ingest at least 1,500 real cards from three sources, rerun ingestion and record zero duplicates. Human-check >=20 retrieval expected IDs, run `pytest eval/retrieval`, and record measured comparison/results.
+- Export a snapshot and prepare scorer drafts: `python jobs/finetune/prepare_labelled_set.py --snapshot eval/snapshots/cards.jsonl`; then `python jobs/finetune/build_dataset.py --snapshot eval/snapshots/cards.jsonl`. Hand-check retrieval queries, correct and mark >=60 draft rows with `checked=true` and `reviewer`, then validate using `python jobs/finetune/review_dataset.py eval/finetune/drafts.jsonl --reviewer <reviewer-name>`.
+- Run GPU training on Colab/Kaggle with `jobs/finetune/train.ipynb` or `python jobs/finetune/train.py --data eval/finetune/drafts.jsonl`; review validation loss and publish `artifacts/gguf/scorer-q4_k_m.gguf` as a versioned release asset. Keep weights out of Git.
+- NetworkPolicy blocks model pods from the public internet. Download approved open GGUF weights outside the cluster, then copy them to the shared model-assets PVC and import them with the Ollama Jobs:
+  ```powershell
+  kubectl -n idea-validator cp <qwen-3b.gguf> pod/scorer-model-0:/assets/scorer-q4_k_m.gguf
+  kubectl -n idea-validator cp jobs/finetune/Modelfile.template pod/scorer-model-0:/assets/scorer.Modelfile
+  kubectl apply -f k8s/jobs/scorer-model-import.yaml
+  kubectl -n idea-validator logs job/scorer-model-import
+  kubectl -n idea-validator cp <qwen-7b.gguf> pod/ollama-0:/assets/fallback-qwen2.5-7b.gguf
+  kubectl -n idea-validator cp jobs/finetune/Modelfile.fallback.template pod/ollama-0:/assets/fallback.Modelfile
+  kubectl apply -f k8s/jobs/ollama-fallback-import.yaml
+  kubectl -n idea-validator cp <nomic-embedding.gguf> pod/ollama-0:/assets/nomic-embed-text.gguf
+  kubectl -n idea-validator cp jobs/finetune/Modelfile.embedding.template pod/ollama-0:/assets/embeddings.Modelfile
+  kubectl apply -f k8s/jobs/ollama-embedding-import.yaml
+  ```
+  After GPU training, delete and recreate the scorer import Job with `OLLAMA_SMALL_MODEL=scorer-ft`, and copy the trained GGUF to `/assets/scorer-q4_k_m.gguf`; then set `SCORER_MODE=finetuned` and `OLLAMA_SMALL_MODEL=scorer-ft` in `app-config`, and restart the scorer.
+  ```powershell
+  kubectl -n idea-validator rollout restart deployment/scorer
+  ```
+- Run `python jobs/finetune/compare.py --review eval/finetune/drafts.jsonl --base qwen2.5:3b --fine scorer-ft --fallback qwen2.5:7b` after setting `GPU_USD_PER_HOUR` to the actual compute rate. Review the generated table and candidate misses.
+- Prepare >=40 human-labelled verdict cases with 10+ ideas repeated under different profiles: `python jobs/finetune/prepare_labelled_set.py --snapshot eval/snapshots/cards.jsonl`; humans fill `human_verdict`, `case_type`, `labelled_by` and resolution notes.
+- Port-forward `svc/orchestrator` to `localhost:8300` and Redis to `localhost:6379`, set `M3_URL=http://localhost:8300` and `REDIS_URL=redis://localhost:6379/0`, run `python jobs/finetune/evaluate_labelled.py --before --out eval/results/before_confusion.json`, then `python jobs/finetune/tune_verdict.py --evaluation eval/results/before_confusion.json --apply`, update the `decision-config` ConfigMap from `config/decision.json`, update `PROFILE_WEIGHTS_VERSION` in `app-config` to match the new config version, restart the verdict and gateway deployments and rerun evaluation to `eval/results/after_confusion.json`. Inspect the held-out guard and GO-on-human-NO-GO cases.
+- Capture retrieval comparison, drift report, scorer comparison, verdict and insufficient-evidence screenshots using `docs/screenshots-checklist.md`. A second project member must review/approve the PR.
+- Push only after connectivity returns; verify `git log -1 --format='%an <%ae> | %cn <%ce>'`, open reviewable PR(s), and merge only after the other member's approval and required checks. Do not push to `main`.
