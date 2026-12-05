@@ -278,7 +278,7 @@ async def _record_verdict(request: VerdictRequest, verdict: Verdict) -> None:
 
 async def _post_orchestrator(url: str, payload: dict) -> dict:
     """Reconnect to M3 after a pod restart, allowing its saved checkpoint to resume."""
-    for attempt in range(3):
+    for attempt in range(5):
         try:
             async with httpx.AsyncClient(timeout=180) as client:
                 response = await client.post(url, json=payload)
@@ -287,7 +287,7 @@ async def _post_orchestrator(url: str, payload: dict) -> dict:
         except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as exc:
             if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
                 raise
-            if attempt == 2:
+            if attempt == 4:
                 raise
             await asyncio.sleep(0.5 * (attempt + 1))
     raise RuntimeError("orchestrator retry loop exhausted")
