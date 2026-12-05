@@ -276,25 +276,40 @@ async def _record_verdict(request: VerdictRequest, verdict: Verdict) -> None:
     )
 
 
-async def _orchestrate(req: RunOrchestrationRequest, owner_id: str) -> None:
-    async with httpx.AsyncClient(timeout=180) as client:
+async def _post_orchestrator(url: str, payload: dict) -> dict:
+    """Reconnect to M3 after a pod restart, allowing its saved checkpoint to resume."""
+    for attempt in range(3):
         try:
-            response = await client.post(
-                f"{M3_URL}/orchestrate/validate", json=req.model_dump(mode="json")
-            )
-            response.raise_for_status()
-            result = RunStatus.model_validate(response.json())
-        except Exception as exc:
-            result = RunStatus(
-                run_id=req.run_id,
-                status="failed",
-                error=f"orchestrator unavailable: {type(exc).__name__}",
-            )
-        await _store_status(req.run_id, result)
-        if result.status == "complete" and result.result is not None:
-            key = verdict_cache_key(req.idea, req.profile)
-            await redis.setex(f"{key}:value", 900, result.result.model_dump_json())
-            await _persist_idea(owner_id, req.idea_id, req.idea, req.run_id, result.result)
+            async with httpx.AsyncClient(timeout=180) as client:
+                response = await client.post(url, json=payload)
+                response.raise_for_status()
+                return response.json()
+        except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as exc:
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
+                raise
+            if attempt == 2:
+                raise
+            await asyncio.sleep(0.5 * (attempt + 1))
+    raise RuntimeError("orchestrator retry loop exhausted")
+
+
+async def _orchestrate(req: RunOrchestrationRequest, owner_id: str) -> None:
+    try:
+        raw = await _post_orchestrator(
+            f"{M3_URL}/orchestrate/validate", req.model_dump(mode="json")
+        )
+        result = RunStatus.model_validate(raw)
+    except Exception as exc:
+        result = RunStatus(
+            run_id=req.run_id,
+            status="failed",
+            error=f"orchestrator unavailable: {type(exc).__name__}",
+        )
+    await _store_status(req.run_id, result)
+    if result.status == "complete" and result.result is not None:
+        key = verdict_cache_key(req.idea, req.profile)
+        await redis.setex(f"{key}:value", 900, result.result.model_dump_json())
+        await _persist_idea(owner_id, req.idea_id, req.idea, req.run_id, result.result)
 
 
 @app.post("/validate", response_model=RunResponse, status_code=202)
