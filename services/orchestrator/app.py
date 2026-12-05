@@ -146,6 +146,11 @@ def _published_at(value: object) -> datetime | None:
     raise ValueError("scout publication time has an unsupported format")
 
 
+def _scoring_features(features: FeatureResponse) -> dict[str, float | int | str | bool]:
+    """Exclude M7 evidence IDs from M9/M10's scalar feature map."""
+    return features.model_dump(mode="json", exclude={"evidence_ids"})
+
+
 async def _run_deep_search(
     client: httpx.AsyncClient,
     req: RunOrchestrationRequest,
@@ -568,7 +573,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                         "profile": req.profile.model_dump(mode="json"),
                         "run_id": req.run_id,
                         "evidence": [item.model_dump(mode="json") for item in evidence],
-                        "computed_features": features.model_dump(mode="json"),
+                        "computed_features": _scoring_features(features),
                     },
                 )
                 plan = ValidationPlanResponse.model_validate(plan_raw)

@@ -1,4 +1,6 @@
 import pytest
+from libs.schemas.models import FeatureResponse
+from services.orchestrator.app import _scoring_features
 from services.orchestrator.state import (
     BudgetExceeded,
     BudgetLimits,
@@ -59,6 +61,26 @@ def test_persisted_run_state_round_trips():
     )
     restored = RunState.from_dict(state_dict(original))
     assert restored == original
+
+
+def test_scoring_features_excludes_the_evidence_id_list():
+    features = FeatureResponse(
+        n_sources=2,
+        n_platforms=2,
+        trend_growth=0.1,
+        cache_hit=False,
+        complaint_count=1,
+        competitor_count=0,
+        evidence_ids=["card_1#c0"],
+    )
+    assert _scoring_features(features) == {
+        "n_sources": 2,
+        "n_platforms": 2,
+        "trend_growth": 0.1,
+        "cache_hit": False,
+        "complaint_count": 1,
+        "competitor_count": 0,
+    }
 
 
 def test_budget_stop_is_a_valid_terminal_checkpoint_from_active_states():
