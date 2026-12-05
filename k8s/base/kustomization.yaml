@@ -9,3 +9,10 @@ resources:
 - networkpolicy.yaml
 - hpa.yaml
 - cronjobs.yaml
+- monitoring.yaml
+configMapGenerator:
+- name: idea-validator-dashboard
+  files:
+  - idea-validator.json=dashboards/idea-validator.json
+  options:
+    disableNameSuffixHash: true
