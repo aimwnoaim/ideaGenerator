@@ -170,3 +170,8 @@ For live collection after required services/tokens exist, follow `README.md`'s C
 
 
 | M3 partial reruns and sensitivity gate | implemented locally | `feat/orchestrator-partial-runs`; based on existing `origin/feat/idea-generator-agents` stack; no PR | Linux orchestrator, recovery, approval and Discover tests: 15 passed, 0 skipped; Ruff/mypy and 86 schema export passed | Gateway wiring for rerun, live Redis/Postgres integration, end-to-end no-op question flow and cluster recovery |
+
+
+## Required merge order for dependent work
+
+The current M3 work is at the three-branch dependency limit: PR #10 (M8/base stack) → PR #12 (M3 state machines, already present in the stack branch) → `feat/orchestrator-partial-runs`. Keep subsequent work on independent `feat/gateway-ui-complete` or other main-based branches; do not add a fourth dependent branch. After implementation is complete, the other member must review and merge PR #10 first, then rebase/review/merge PR #12, then rebase/review/merge M3 partial reruns. The gateway/M12/M13 work remains its own main-based branch and should be reviewed/merged after its final checks; then rebase M3 partial reruns on the integrated gateway head. Finally rebase and merge `test/live-recovery` after M3. Do not self-approve or bypass required checks.
