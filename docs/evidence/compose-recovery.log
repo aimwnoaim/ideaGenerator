@@ -1,0 +1,81 @@
+> docker compose kill orchestrator
+Container ideagenerator-orchestrator-1 Killing
+Container ideagenerator-orchestrator-1 Killed
+checkpoint_at_kill=evidence:0
+> docker compose up -d --no-deps orchestrator
+Container ideagenerator-orchestrator-1 Recreated
+Container ideagenerator-orchestrator-1 Started
+GET /runs/run_2809995c3f4a48e6 -> status=complete verdict=INSUFFICIENT_EVIDENCE score=60 scores=6
+trace_records=10
+> equivalent clean run (same idea/profile, profile_version changed to bypass cache)
+Recovered verdict matches clean control: INSUFFICIENT_EVIDENCE, 60, 6 dimensions
+> docker compose ps postgres redis gateway orchestrator agentops
+NAME                           IMAGE                                 COMMAND                  SERVICE        CREATED              STATUS                        PORTS
+ideagenerator-agentops-1       idea-generator-agentops:local         "uvicorn services.ag…"   agentops       39 minutes ago       Up 39 minutes (healthy)       8000/tcp
+ideagenerator-gateway-1        idea-generator-gateway:local          "uvicorn services.ga…"   gateway        2 minutes ago        Up 2 minutes (healthy)        0.0.0.0:18080->8000/tcp, [::]:18080->8000/tcp
+ideagenerator-orchestrator-1   idea-generator-orchestrator:local     "uvicorn services.or…"   orchestrator   About a minute ago   Up About a minute (healthy)   8000/tcp
+ideagenerator-postgres-1       pgvector/pgvector:0.8.7-pg16-trixie   "docker-entrypoint.s…"   postgres       2 hours ago          Up 2 hours (healthy)          5432/tcp
+ideagenerator-redis-1          redis:7.4.12-alpine3.22               "docker-entrypoint.s…"   redis          2 hours ago          Up 2 hours (healthy)          6379/tcp
+> filtered service logs
+orchestrator-1  | INFO:     172.23.0.18:44398 - "POST /orchestrate/validate HTTP/1.1" 200 OK
+orchestrator-1  | INFO:     172.23.0.18:39792 - "POST /orchestrate/validate HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.6:45200 - "POST /internal/runs/run_2809995c3f4a48e6/events HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53920 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53934 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53938 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53950 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53956 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53962 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53978 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53984 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53992 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:53996 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:54012 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:54028 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:54036 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:54046 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:54060 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:47388 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.6:50022 - "POST /internal/runs/run_2809995c3f4a48e6/events HTTP/1.1" 200 OK
+gateway-1       | INFO:     172.23.0.1:47396 - "GET /runs/run_2809995c3f4a48e6 HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:49026 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:32940 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:55886 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.6:50288 - "POST /trace HTTP/1.1" 200 OK
+agentops-1      | INFO:     172.23.0.12:51720 - "GET /runs/run_2809995c3f4a48e6/trace HTTP/1.1" 200 OK
