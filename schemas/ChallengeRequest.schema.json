@@ -1,9 +1,26 @@
 {
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    }
+  },
   "additionalProperties": false,
   "properties": {
     "claim": {
       "title": "Claim",
       "type": "string"
+    },
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
     },
     "evidence_ids": {
       "items": {
@@ -16,7 +33,8 @@
   },
   "required": [
     "claim",
-    "evidence_ids"
+    "evidence_ids",
+    "dimension"
   ],
   "title": "ChallengeRequest",
   "type": "object"

@@ -106,6 +106,45 @@
       "title": "DimensionScore",
       "type": "object"
     },
+    "DiscoveryOrchestrationResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "ideas": {
+          "items": {
+            "type": "object"
+          },
+          "title": "Ideas",
+          "type": "array"
+        },
+        "run_id": {
+          "pattern": "^run_[A-Za-z0-9_-]{1,64}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "run_id"
+      ],
+      "title": "DiscoveryOrchestrationResponse",
+      "type": "object"
+    },
     "EvidenceItem": {
       "additionalProperties": false,
       "properties": {
@@ -495,6 +534,17 @@
   },
   "additionalProperties": false,
   "properties": {
+    "discovery": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DiscoveryOrchestrationResponse"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "error": {
       "anyOf": [
         {

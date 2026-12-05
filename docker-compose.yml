@@ -62,6 +62,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       M2_URL: http://profile:8000
       M3_URL: http://orchestrator:8000
+      M11_URL: http://verdict:8000
+      M12_URL: http://critic:8000
+      M13_URL: http://agentops:8000
       RUBRIC_VERSION: rubrics@v2
       PROMPT_VERSION: scoring@v1
       ENGINE_VERSION: m11@v2

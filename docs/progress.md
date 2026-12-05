@@ -118,7 +118,7 @@ kubectl kustomize k8s/base
 | M12 critic and guardrails | implemented locally | `feat/critic-guardrails`; no PR | Linux Docker: six behavior tests and one contract test passed; live Ollama control claim supported in 8.93s, contradiction and poisoned page rejected, injection counter rose 0→1 | M1 integration and broader labelled accuracy/injection study |
 | M13 tracing, replay, evaluation and observability | implemented locally; runtime proof pending | `feat/agentops-complete`; no PR | Linux full suite 93 passed, 0 skipped; targeted M13 tests 14 passed; Ruff/mypy, schemas and Kustomize passed | Labelled set/baseline, live monitoring, nightly cluster Job and full-system replay |
 | Approval estimate measurement | done locally | `chore/measure-approval-estimate`; no PR | Three local Ollama deep-search samples; measured 2,500.3 compute seconds and configurable estimate $0.083344; four tests passed | Validate estimate under representative workload and hardware |
-| M1/UI, polish, submission and clean-cluster proof | in progress | `feat/gateway-ui-complete`; no PR | Gateway history/challenge/what-if tests previously passed; UI focused verdict tests passed | Full UI/backend suite, Playwright, polish and live-cluster acceptance |
+| M1/UI, polish, submission and clean-cluster proof | in progress | `feat/gateway-ui-complete`; no PR | Linux gateway/critic tests 9 passed; UI typecheck, 7 component tests, production build; targeted Ruff/mypy; schema export (85), Compose config, Kustomize render | Playwright U1-U10, live cluster, full end-to-end stack, polish and submission package |
 
 No new PRs have been opened, per the user's instruction. Existing PR #10 still awaits review; dependent M3 work remains ordered behind it.
 

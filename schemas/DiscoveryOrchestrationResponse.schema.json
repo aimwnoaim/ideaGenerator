@@ -1,9 +1,21 @@
 {
   "additionalProperties": false,
   "properties": {
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
     "ideas": {
       "items": {
-        "type": "string"
+        "type": "object"
       },
       "title": "Ideas",
       "type": "array"
