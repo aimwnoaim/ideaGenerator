@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ComparePanel } from "./ComparePanel";
 import { DiscoverForm } from "./DiscoverForm";
+import { DiscoveryResults } from "./DiscoveryResults";
 import { HistoryPanel } from "./HistoryPanel";
 import { LoginForm } from "./LoginForm";
 import { ProfileForm } from "./ProfileForm";
@@ -19,6 +20,7 @@ export function App() {
   const [runId, setRunId] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [discovered, setDiscovered] = useState<DiscoveryIdea[]>([]);
+  const [discoveryStatus, setDiscoveryStatus] = useState("");
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,7 +32,10 @@ export function App() {
   const saveToken = (value: string) => { localStorage.setItem("idea-token", value); setToken(value); };
   const onVerdict = useCallback((value: unknown) => setVerdict(value as Verdict), []);
   const onRunStatus = useCallback((status: RunStatus) => {
-    if (status.discovery) setDiscovered(status.discovery.ideas);
+    if (status.discovery) {
+      setDiscovered(status.discovery.ideas);
+      setDiscoveryStatus(status.discovery.status);
+    }
     if (status.error) setError(status.error);
   }, []);
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
@@ -76,12 +81,12 @@ export function App() {
       <div className="eyebrow">START WITH A QUESTION</div><h2>What are you thinking of building?</h2>
       <form onSubmit={startValidation}><label>Idea<textarea aria-label="Idea" value={idea} onChange={e => setIdea(e.target.value)} minLength={5} maxLength={10000} required placeholder="Describe the idea, who it helps, and the problem it solves…" /></label><div className="form-footer"><span>{idea.length}/10,000 characters</span><button className="primary" disabled={busy}>{busy ? "Starting…" : "Run validation ↗"}</button></div></form>
     </section>}
-    {view === "discover" && <DiscoverForm apiBase={apiBase} token={token} onStart={id => { setRunId(id); setDiscovered([]); setError(""); }} />}
+    {view === "discover" && <DiscoverForm apiBase={apiBase} token={token} onStart={id => { setRunId(id); setDiscovered([]); setDiscoveryStatus(""); setError(""); }} />}
     {view === "history" && <HistoryPanel apiBase={apiBase} token={token} onCompare={ids => { setCompareIds(ids); setView("compare"); }} />}
     {view === "compare" && <>{compareIds.length === 2 ? <ComparePanel apiBase={apiBase} token={token} ideaIds={compareIds} /> : <HistoryPanel apiBase={apiBase} token={token} onCompare={setCompareIds} />}{compareIds.length === 2 && <button className="secondary" onClick={() => setView("history")}>Choose different ideas</button>}</>}
     {error && <p role="alert" className="error">{error}</p>}
     {runId && <div className="results-grid"><ProgressPanel apiBase={apiBase} runId={runId} token={token} onVerdict={onVerdict} onRunStatus={onRunStatus} />
-      {view === "discover" && discovered.length > 0 ? <section className="discovery-results" aria-label="Ranked ideas"><h2>Ranked ideas</h2>{discovered.map((item, index) => <article className="profile-form" key={`${item.verdict.idea_id}-${index}`}><div className="eyebrow">RANK {index + 1} · {item.short_reason}</div><h3>{item.idea.title}</h3><p>{item.idea.problem}</p><p>{item.idea.solution}</p><VerdictCard verdict={item.verdict} onChallenge={challenge} onWhatIf={whatIf} /></article>)}</section> : <VerdictCard verdict={verdict} onChallenge={challenge} onWhatIf={whatIf} />}
+      {view === "discover" ? <DiscoveryResults ideas={discovered} status={discoveryStatus} onChallenge={challenge} onWhatIf={whatIf} /> : <VerdictCard verdict={verdict} onChallenge={challenge} onWhatIf={whatIf} />}
     </div>}
     <footer className="page-footer">A project guide, not a promise of success. Every score should lead back to evidence.</footer>
   </main>;

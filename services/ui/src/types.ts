@@ -22,7 +22,7 @@ export type Verdict = {
   what_would_make_go: { dimension?: string | null; change: string; new_score: number; new_verdict: string }[];
 };
 
-export type RunStatus = { run_id: string; status: string; result?: Verdict | null; discovery?: { ideas: DiscoveryIdea[] } | null; error?: string | null };
+export type RunStatus = { run_id: string; status: string; result?: Verdict | null; discovery?: { status: string; ideas: DiscoveryIdea[] } | null; error?: string | null };
 export type DiscoveryIdea = { idea: { title: string; problem: string; solution: string; differentiator?: string }; verdict: Verdict; short_reason: string };
 export type IdeaSummary = { idea_id: string; title: string; current_version: number; verdict: Verdict };
 export type IdeaVersion = { version: number; text: string; run_id: string; verdict: Verdict };

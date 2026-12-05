@@ -72,7 +72,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-unsafe-local-secret-change-this}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-/api}
-    ports: ["8000:8000"]
+    ports: ["${GATEWAY_PORT:-8000}:8000"]
     depends_on:
       redis: {condition: service_healthy}
       profile: {condition: service_started}
@@ -225,7 +225,7 @@ services:
     image: idea-generator-ui:local
     build: {context: ., dockerfile: services/ui/Dockerfile}
     environment: {PUBLIC_API_BASE_URL: "${PUBLIC_API_BASE_URL:-/api}"}
-    ports: ["8080:8080"]
+    ports: ["${UI_HTTP_PORT:-8080}:8080"]
     depends_on: {gateway: {condition: service_healthy}}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]

@@ -11,6 +11,7 @@ from libs.schemas.models import (
     Goal,
     IdeaCard,
     ProfileUpdate,
+    ProgressEvent,
     RegisterRequest,
     StudentProfile,
     TraceKind,
@@ -83,6 +84,16 @@ def test_guide_sample_contracts_validate_and_export_schemas():
         (EvidenceItem, evidence),
         (DimensionScore, score),
         (TraceRecord, trace),
+        (
+            ProgressEvent,
+            ProgressEvent(
+                run_id="run_0123456789abcdef",
+                agent="approval_gate",
+                kind="approval_required",
+                message="Deep search estimate",
+                estimated_cost_usd=0.08,
+            ),
+        ),
         (
             RegisterRequest,
             RegisterRequest(email="student@example.edu", password="a-long-password-123"),
