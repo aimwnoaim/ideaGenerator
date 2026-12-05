@@ -9,6 +9,8 @@ WORKDIR /app
 COPY --from=build /install /usr/local
 COPY libs ./libs
 COPY services ./services
+COPY jobs ./jobs
+COPY eval ./eval
 COPY config ./config
 COPY alembic.ini ./alembic.ini
 USER 10001:10001

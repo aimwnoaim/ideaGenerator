@@ -633,3 +633,27 @@ class EvaluationReport(Contract):
     confusion_matrix: dict[str, dict[str, int]]
     baseline_accuracy: float | None = Field(default=None, ge=0, le=1)
     regressed: bool
+    regression_reasons: list[str] = Field(default_factory=list)
+
+
+class LabeledVerdictCase(Contract):
+    case_id: str = Field(min_length=1, max_length=128)
+    expected_verdict: VerdictName
+    request: VerdictRequest
+
+
+class EvaluationBaseline(Contract):
+    dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    sample_count: int = Field(gt=0)
+    accuracy: float = Field(ge=0, le=1)
+    confusion_matrix: dict[str, dict[str, int]]
+
+    @model_validator(mode="after")
+    def validate_baseline_matrix(self):
+        total = sum(sum(row.values()) for row in self.confusion_matrix.values())
+        if total != self.sample_count:
+            raise ValueError("baseline confusion matrix count must equal sample_count")
+        diagonal = sum(row.get(label, 0) for label, row in self.confusion_matrix.items())
+        if abs(diagonal / total - self.accuracy) > 1e-6:
+            raise ValueError("baseline accuracy must match the confusion matrix diagonal")
+        return self
