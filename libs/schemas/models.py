@@ -289,6 +289,12 @@ class RunOrchestrationRequest(Contract):
     event_callback: HttpUrl
 
 
+class PartialRerunRequest(Contract):
+    previous_run_id: RunId
+    request: RunOrchestrationRequest
+    changed_fields: list[str] = Field(min_length=1, max_length=20)
+
+
 class ProgressEvent(Contract):
     run_id: RunId
     agent: str

@@ -27,6 +27,7 @@ from libs.schemas.models import (
     IngestRequest,
     IngestResponse,
     NicheListResponse,
+    PartialRerunRequest,
     ProgressEvent,
     RawIdea,
     RunOrchestrationRequest,
@@ -45,6 +46,7 @@ from pydantic import TypeAdapter
 from redis.asyncio import Redis
 
 from .guards import require_evidence
+from .rerun import clarification_can_change_verdict, reusable_checkpoint
 from .state import BudgetExceeded, BudgetLimits, RunState, WorkflowState, state_dict
 
 app = FastAPI(title="M3 Workflow Orchestrator", version="0.1.0")
@@ -592,7 +594,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
 
             verdict_req = VerdictRequest(
                 idea_id=req.idea_id,
-                version=1,
+                version=int(run.checkpoint.get("next_version", 1)),
                 run_id=req.run_id,
                 profile=req.profile,
                 scores=plan.scores,
@@ -652,6 +654,41 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 run.checkpoint["terminal_status"] = status
                 await _save_state(run)
             return RunStatus(run_id=req.run_id, status=status, error=str(exc)[:500])
+
+
+@app.post("/orchestrate/partial-rerun", response_model=RunStatus)
+async def partial_rerun(payload: PartialRerunRequest) -> RunStatus:
+    """Start a new run while retaining checkpoints unaffected by the user change."""
+    request = payload.request
+    parent = await _load_state(payload.previous_run_id, f"validate:{request.idea_id}")
+    if parent is None:
+        raise HTTPException(404, "previous run checkpoints were not found")
+    # Validate the declared change before persisting any new state.
+    checkpoint = reusable_checkpoint(parent.checkpoint, payload.changed_fields)
+    previous_result = parent.checkpoint.get("result")
+    next_version = (
+        Verdict.model_validate(previous_result).version + 1 if previous_result is not None else 1
+    )
+    checkpoint["next_version"] = next_version
+    checkpoint["partial_rerun_from"] = payload.previous_run_id
+    run = RunState(
+        run_id=request.run_id,
+        flow=f"validate:{request.idea_id}",
+        step=parent.step,
+        pages=parent.pages,
+        tokens=parent.tokens,
+        cost_usd=parent.cost_usd,
+        checkpoint=checkpoint,
+    )
+    await _save_state(run)
+    if previous_result is not None:
+        verdict = Verdict.model_validate(previous_result)
+        if not clarification_can_change_verdict(verdict.sensitivity.model_dump()):
+            # Sensitivity is recorded for the audit trail; a user change may still
+            # be explicitly requested, so rerun it, but never ask a follow-up.
+            run.checkpoint["clarification_skipped"] = "engine sensitivity reported no flips"
+            await _save_state(run)
+    return await validate(request)
 
 
 @app.post("/orchestrate/discover", response_model=DiscoveryOrchestrationResponse)
