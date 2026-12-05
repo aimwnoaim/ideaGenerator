@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "accuracy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Accuracy",
+      "type": "number"
+    },
+    "confusion_matrix": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "title": "Confusion Matrix",
+      "type": "object"
+    },
+    "dataset_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Dataset Sha256",
+      "type": "string"
+    },
+    "sample_count": {
+      "exclusiveMinimum": 0,
+      "title": "Sample Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dataset_sha256",
+    "sample_count",
+    "accuracy",
+    "confusion_matrix"
+  ],
+  "title": "EvaluationBaseline",
+  "type": "object"
+}
