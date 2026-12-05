@@ -7,14 +7,14 @@ from services.orchestrator import app as orchestrator
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="asyncio HTTPX MockTransport stalls on Windows")
-def test_service_timeout_retries_once(monkeypatch):
+def test_service_read_error_retries_once(monkeypatch):
     calls = 0
 
     async def handler(request):
         nonlocal calls
         calls += 1
         if calls == 1:
-            raise httpx.ReadTimeout("recorded timeout")
+            raise httpx.ReadError("recorded mid-response disconnect")
         return httpx.Response(200, json={"ok": True})
 
     monkeypatch.setitem(orchestrator.SERVICES, "M10", "https://scorer.example")

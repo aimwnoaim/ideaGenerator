@@ -296,7 +296,12 @@ async def _post(client: httpx.AsyncClient, module: str, path: str, payload: dict
             response = await client.post(f"{SERVICES[module]}{path}", json=payload)
             response.raise_for_status()
             return response.json()
-        except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPStatusError) as exc:
+        except (
+            httpx.TimeoutException,
+            httpx.ConnectError,
+            httpx.ReadError,
+            httpx.HTTPStatusError,
+        ) as exc:
             last_error = exc
             if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
                 raise
@@ -312,7 +317,12 @@ async def _get(client: httpx.AsyncClient, module: str, path: str) -> dict:
             response = await client.get(f"{SERVICES[module]}{path}")
             response.raise_for_status()
             return response.json()
-        except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPStatusError) as exc:
+        except (
+            httpx.TimeoutException,
+            httpx.ConnectError,
+            httpx.ReadError,
+            httpx.HTTPStatusError,
+        ) as exc:
             last_error = exc
             if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
                 raise
