@@ -368,6 +368,7 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                         },
                         "niche": query,
                         "evidence_ids": [item.evidence_id for item in evidence],
+                        "evidence": [item.model_dump(mode="json") for item in evidence],
                     },
                 )
                 candidates = generated.get("ideas", []) or [query]
