@@ -9,6 +9,18 @@ type Props = {
 };
 
 export function DiscoveryResults({ ideas, status, onChallenge, onWhatIf }: Props) {
+  if (ideas.length === 0 && status === "running") {
+    return <section className="discovery-results" aria-label="Discovery result" aria-live="polite">
+      <h2>Finding evidence-backed ideas</h2>
+      <p>Searching available niches, generating candidates, and checking each against your profile.</p>
+    </section>;
+  }
+  if (ideas.length === 0 && status === "failed") {
+    return <section className="discovery-results" aria-label="Discovery result" aria-live="polite">
+      <h2>Discovery could not finish</h2>
+      <p>Check the live progress details and try again when the services are available.</p>
+    </section>;
+  }
   if (ideas.length === 0 && status === "insufficient_evidence") {
     return <section className="discovery-results" aria-label="Discovery result" aria-live="polite">
       <h2>Not enough evidence yet</h2>

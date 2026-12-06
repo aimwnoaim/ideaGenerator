@@ -26,14 +26,18 @@ export function ProgressPanel({ apiBase, runId, token, onVerdict, onRunStatus }:
             const event = JSON.parse(line.slice(6)) as ProgressEvent;
             setEvents(current => [...current, event]);
             if (event.kind === "run_complete") {
-              setState("Validation complete");
-              for (let attempt = 0; attempt < 20; attempt += 1) {
+              setState("Run complete");
+              for (let attempt = 0; attempt < 40; attempt += 1) {
                 const response = await fetch(`${apiBase}/runs/${runId}`, { headers: { Authorization: `Bearer ${token}` } });
                 const run = await response.json() as RunStatus;
                 if (run.status !== "running") { if (run.result) onVerdict?.(run.result); onRunStatus?.(run); break; }
-                await new Promise(resolve => setTimeout(resolve, 150));
+                await new Promise(resolve => setTimeout(resolve, 250));
               }
-            } else if (event.kind === "run_error") setState("Run failed");
+            } else if (event.kind === "run_error") {
+              setState("Run failed");
+              const response = await fetch(`${apiBase}/runs/${runId}`, { headers: { Authorization: `Bearer ${token}` } });
+              onRunStatus?.(await response.json() as RunStatus);
+            }
             else setState(`Working · ${event.agent}`);
           }
         }

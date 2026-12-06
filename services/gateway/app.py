@@ -371,13 +371,31 @@ async def validate(payload: ValidateRequest, request: Request, uid: str = Depend
 @app.post("/discover", response_model=RunResponse, status_code=202)
 async def discover(payload: DiscoverRequest, uid: str = Depends(user_id)):
     run_id = f"run_{uuid.uuid4().hex[:16]}"
+    async with httpx.AsyncClient(timeout=15) as client:
+        profile_response = await client.get(f"{M2_URL}/users/{uid}/profile")
+    if profile_response.status_code == 404:
+        raise HTTPException(409, "save a profile before starting discovery")
+    profile_response.raise_for_status()
+    profile = StudentProfile.model_validate(profile_response.json())
     await _store_status(run_id, RunStatus(run_id=run_id, status="running"), uid)
-    request = DiscoveryOrchestrationRequest(run_id=run_id, user_id=uid, request=payload)
+    request = DiscoveryOrchestrationRequest(
+        run_id=run_id, user_id=uid, request=payload, profile=profile
+    )
     asyncio.create_task(_orchestrate_discover(request))
     return RunResponse(run_id=run_id, status="running")
 
 
 async def _orchestrate_discover(payload: DiscoveryOrchestrationRequest) -> None:
+    await redis.rpush(
+        f"run:{payload.run_id}:events",
+        ProgressEvent(
+            run_id=payload.run_id,
+            agent="orchestrator",
+            kind="agent_start",
+            message="Searching evidence and ranking profile-fit ideas",
+        ).model_dump_json(),
+    )
+    await redis.expire(f"run:{payload.run_id}:events", 86400)
     try:
         async with httpx.AsyncClient(timeout=600) as client:
             response = await client.post(
@@ -396,11 +414,14 @@ async def _orchestrate_discover(payload: DiscoveryOrchestrationRequest) -> None:
             payload.run_id,
             RunStatus(run_id=payload.run_id, status=result.status, discovery=result),
         )
+        is_failure = result.status == "failed"
         event = ProgressEvent(
             run_id=payload.run_id,
             agent="orchestrator",
-            kind="run_complete",
-            message=f"Discovery finished with {len(result.ideas)} ranked ideas.",
+            kind="run_error" if is_failure else "run_complete",
+            message=(result.error or "Discovery failed")
+            if is_failure
+            else f"Discovery finished with {len(result.ideas)} ranked ideas.",
         )
     except Exception as exc:
         await _store_status(

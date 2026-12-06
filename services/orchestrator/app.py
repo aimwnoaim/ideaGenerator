@@ -9,6 +9,7 @@ import httpx
 from fastapi import FastAPI
 from libs.schemas.models import (
     Dimension,
+    DiscoverRequest,
     DiscoveryOrchestrationRequest,
     DiscoveryOrchestrationResponse,
     EvidenceItem,
@@ -32,6 +33,7 @@ SERVICES = {
     "M5": os.getenv("M5_URL", "http://tools:8000"),
     "M6": os.getenv("M6_URL", "http://kb:8000"),
     "M7": os.getenv("M7_URL", "http://analyst:8000"),
+    "M8": os.getenv("M8_URL", "http://ideation:8000"),
     "M9": os.getenv("M9_URL", "http://validators:8000"),
     "M10": os.getenv("M10_URL", "http://scorer:8000"),
     "M11": os.getenv("M11_URL", "http://verdict:8000"),
@@ -317,5 +319,115 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
 
 
 @app.post("/orchestrate/discover", response_model=DiscoveryOrchestrationResponse)
-def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestrationResponse:
-    return DiscoveryOrchestrationResponse(status="stub", run_id=payload.run_id, ideas=[])
+async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestrationResponse:
+    request: DiscoverRequest = payload.request
+    async with httpx.AsyncClient(timeout=120) as client:
+        try:
+            if request.niche:
+                queries = [request.niche]
+            else:
+                niches = await _post(client, "M7", "/niches", {})
+                queries = [item["name"] for item in niches.get("niches", [])[: request.limit]]
+            if not queries:
+                return DiscoveryOrchestrationResponse(
+                    status="insufficient_evidence", run_id=payload.run_id
+                )
+
+            ranked: list[dict] = []
+            for index, query in enumerate(queries[: request.limit]):
+                search = await _post(
+                    client,
+                    "M6",
+                    "/search",
+                    SearchRequest(
+                        query=query,
+                        niche=request.niche or query,
+                        limit=10,
+                        rubric_version="rubrics@v2",
+                        engine_version="m11@v2",
+                    ).model_dump(mode="json"),
+                )
+                evidence = require_evidence(
+                    [EvidenceItem.model_validate(item) for item in search.get("evidence", [])]
+                )
+                if not evidence:
+                    continue
+                features = await _post(
+                    client,
+                    "M7",
+                    "/features",
+                    {"idea": query, "evidence_ids": [item.evidence_id for item in evidence]},
+                )
+                generated = await _post(
+                    client,
+                    "M8",
+                    "/generate",
+                    {
+                        "profile": {
+                            **payload.profile.model_dump(mode="json"),
+                        },
+                        "niche": query,
+                        "evidence_ids": [item.evidence_id for item in evidence],
+                    },
+                )
+                candidates = generated.get("ideas", []) or [query]
+                for candidate_index, candidate in enumerate(candidates[:3]):
+                    idea_text = str(candidate)
+                    if len(idea_text.strip()) < 5:
+                        continue
+                    plan = ValidationPlanResponse.model_validate(
+                        await _post(
+                            client,
+                            "M9",
+                            "/validate",
+                            {
+                                "idea": idea_text,
+                                "profile": payload.profile.model_dump(mode="json"),
+                                "run_id": payload.run_id,
+                                "evidence": [item.model_dump(mode="json") for item in evidence],
+                                "computed_features": features,
+                            },
+                        )
+                    )
+                    result = Verdict.model_validate(
+                        await _post(
+                            client,
+                            "M11",
+                            "/verdict",
+                            VerdictRequest(
+                                idea_id=f"discovery_{index}_{candidate_index}_{payload.run_id}",
+                                run_id=payload.run_id,
+                                profile=payload.profile,
+                                scores=plan.scores,
+                                evidence=evidence,
+                                estimated_hours=plan.estimated_hours,
+                                risk_blocker=plan.risk_blocker,
+                                duplicate_product=plan.duplicate_product,
+                                rubric_version="rubrics@v2",
+                            ).model_dump(mode="json"),
+                        )
+                    )
+                    ranked.append(
+                        {
+                            "idea": {
+                                "title": idea_text[:160],
+                                "problem": evidence[0].quote[:1000],
+                                "solution": idea_text,
+                                "differentiator": "Generated from retrieved niche evidence",
+                            },
+                            "verdict": result.model_dump(mode="json"),
+                            "short_reason": result.gate_reasons.get(
+                                "evidence", "Ranked by M11 verdict score"
+                            ),
+                        }
+                    )
+            ranked.sort(key=lambda item: item["verdict"]["score"], reverse=True)
+            return DiscoveryOrchestrationResponse(
+                status="complete" if ranked else "insufficient_evidence",
+                run_id=payload.run_id,
+                ideas=ranked[: request.limit],
+            )
+        except Exception as exc:
+            return DiscoveryOrchestrationResponse(
+                status="failed", run_id=payload.run_id, error=f"{type(exc).__name__}: {exc}"[:500]
+            )
