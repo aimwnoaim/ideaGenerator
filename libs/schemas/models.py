@@ -625,6 +625,14 @@ class IdeaGenerationRequest(Contract):
     profile: StudentProfile
     niche: str | None = None
     evidence_ids: list[str] = Field(default_factory=list)
+    evidence: list[EvidenceItem] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def validate_evidence_references(self):
+        supplied_ids = {item.evidence_id for item in self.evidence}
+        if set(self.evidence_ids) - supplied_ids:
+            raise ValueError("every evidence identifier must include its evidence excerpt")
+        return self
 
 
 class IdeaGenerationResponse(Contract):
