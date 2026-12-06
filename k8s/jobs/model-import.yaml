@@ -23,7 +23,7 @@ spec:
           ollama pull "$OLLAMA_FALLBACK_MODEL"
           ollama pull "$OLLAMA_EMBEDDING_MODEL"
         envFrom: [{configMapRef: {name: app-config}}]
-        env: [{name: OLLAMA_MODELS, value: /models}]
+        env: [{name: HOME, value: /models}, {name: OLLAMA_MODELS, value: /models}]
         volumeMounts: [{name: models, mountPath: /models}]
         resources: {requests: {cpu: 500m, memory: 2Gi}, limits: {cpu: 4, memory: 8Gi}}
       volumes:
