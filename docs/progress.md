@@ -164,6 +164,31 @@ For live collection after required services/tokens exist, follow `README.md`'s C
 - Prepare >=40 human-labelled verdict cases with 10+ ideas repeated under different profiles: `python jobs/finetune/prepare_labelled_set.py --snapshot eval/snapshots/cards.jsonl`; humans fill `human_verdict`, `case_type`, `labelled_by` and resolution notes.
 - Port-forward `svc/orchestrator` to `localhost:8300` and Redis to `localhost:6379`, set `M3_URL=http://localhost:8300` and `REDIS_URL=redis://localhost:6379/0`, run `python jobs/finetune/evaluate_labelled.py --before --out eval/results/before_confusion.json`, then `python jobs/finetune/tune_verdict.py --evaluation eval/results/before_confusion.json --apply`, update the `decision-config` ConfigMap from `config/decision.json`, update `PROFILE_WEIGHTS_VERSION` in `app-config` to match the new config version, restart the verdict and gateway deployments and rerun evaluation to `eval/results/after_confusion.json`. Inspect the held-out guard and GO-on-human-NO-GO cases.
 - Capture retrieval comparison, drift report, scorer comparison, verdict and insufficient-evidence screenshots using `docs/screenshots-checklist.md`. A second project member must review/approve the PR.
+
+- Push only after connectivity returns; verify `git log -1 --format='%an <%ae> | %cn <%ce>'`, open reviewable PR(s), and merge only after the other member's approval and required checks. Do not push to `main`.
+
+### M8 branch: `feat/idea-generator-agents` (issue #9)
+
+- Added distinct M8 Ideator, Gap Analyst and Skeptic response contracts and versioned prompts in `prompts/ideation/v1.yaml`.
+- M8 now requires gap and evidence payloads, validates every generated citation against supplied IDs, excludes `user_id` from model context, calls the M12 critic for Skeptic objections, drops supported defeated claims, rejects same-customer exact feature clones and ideas above profile hours, and runs at most three bounded rounds.
+- Ollama calls use a small open model, retry once, then try the larger open Ollama fallback. Schema-invalid JSON also triggers retry/fallback. Model calls, M12 calls, and round decisions write M13 trace records when a run id is supplied.
+- New schemas exported: 84 total. M8 tests use recorded responses for profile differentiation, supported objection removal, renamed clone rejection, hours rejection, fabricated citation rejection, network retry/fallback and invalid-JSON retry/fallback.
+- Checks on this branch: 87 Python tests passed and 2 Windows-only async tests skipped; Ruff check/format passed; mypy passed on 34 files; UI check is unchanged from the audit branch; 9 M8/contract tests passed; 84 schemas exported with no generation drift after commit; Compose config and Kustomize render passed. PR Actions run `47357352784` passed all six jobs.
+- GitHub Actions run `47357352784` completed successfully: all six jobs (retrieval quality, Python, Verdict engine, manifest validation, UI, container build/scan) passed.
+- Remaining M8 limit: behavior is covered with deterministic recorded responses, but no Ollama model is installed here to measure idea quality or duplicate-detection accuracy on real KB data.
+
+### M3 branch: `feat/orchestrator-state-machines` (issue #11; depends on PR #10)
+
+- Began M3 with a strict workflow state enum and transition graph for intake, evidence, Discover ideation/debate, scoring, verdict, challenge, user waits, budget stop, completion and failure.
+- Added a serializable per-flow ledger and cumulative enforcement for steps, retrieved pages, tokens and USD spend. Validate checkpoints are written to Redis after transitions and budget updates; the unrelated hard-coded Hacker News sample fetch is removed.
+- Replaced M3 Discover's stub with niche ranking, evidence-grounded M7 gaps and M6 retrieval, M8 generation/debate, and M9-M11 verdict evaluation. The gateway schedules Discover asynchronously and returns idea/verdict cards from `GET /runs/{id}`.
+- Added `DiscoveredIdea` contracts and exported schema; added a recorded-response Discover integration test. Local Windows asyncio setup hangs while creating its event-loop socketpair, so the async test is skipped locally and must be verified by Linux PR CI.
+- Validate now searches M6 first and asks M4 only when fewer than 3 evidence items are available. Before search, it publishes the configurable local-compute estimate, waits for approve/decline/timeout via `/approve`, then scouts and ingests within the page budget. Decline/timeout prevent any scout call.
+- The default estimate is `$0.12`, with a `$0.10` approval threshold in `config/budgets.json`. This is a configurable starting estimate, not a measured hardware cost; recalibrate it on the target deployment hardware.
+- Added tests for approval consumption, timeout, decline-before-scout and approved scout ingestion. All five M3 async integration tests are skipped on this Windows runner because asyncio event-loop setup hangs; Linux CI must exercise them.
+- Added Redis checkpoint recovery for validation stages, approval decisions, scout results, ingestion, features, scorer plans, and verdicts. Gateway startup schedules persisted running requests again, and M3 returns persisted terminal results without recomputing completed stages. Added a recorded-response recovery test.
+- PR #12 remains a draft targeting `feat/idea-generator-agents` and depends on PR #10. CI run `47363128870` on `c4c49fe` passed all six jobs; the latest pushed commit's Actions run `47366027615` was still in progress at last check. Recovery changes are uncommitted and must be run through CI after push.
+- Verification after recovery edits: full Python suite passed (92 passed, 8 skipped); focused checkpoint tests passed (5 passed, 1 skipped); Ruff and mypy passed locally after a gateway type fix. Async recovery tests are skipped by this Windows runner and need Linux CI execution. No Redis or cluster runtime verification has been done. Multi-replica recovery coordination and partial reruns after changed profile/what-if inputs remain unimplemente
 - For future changes, verify `git log -1 --format='%an <%ae> | %cn <%ce>'` before each push, open a reviewable PR, and merge only after the other member's approval and required checks. Do not push to `main`.
 
 ## Final phase: initial audit (2026-12-04)
@@ -189,3 +214,4 @@ cd ../..
 docker compose config --quiet
 kubectl kustomize k8s/base
 ```
+

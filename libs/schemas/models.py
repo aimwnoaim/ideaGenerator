@@ -123,10 +123,10 @@ class StudentProfile(Contract):
 
 
 class EvidenceItem(Contract):
-    evidence_id: str = Field(min_length=1, max_length=128)
-    card_id: str = Field(min_length=1, max_length=128)
-    quote: str = Field(max_length=8000)
-    source: str = Field(min_length=1, max_length=160)
+    evidence_id: str
+    card_id: str
+    quote: str
+    source: str
     url: HttpUrl
     retrieved_at: datetime
 
@@ -221,7 +221,7 @@ class TraceRecord(Contract):
     run_id: RunId
     step_id: int = Field(ge=0)
     parent_step: int | None = Field(default=None, ge=0)
-    agent: str = Field(min_length=1, max_length=100)
+    agent: str
     kind: TraceKind
     tool: str | None = None
     input: str = ""
@@ -234,7 +234,6 @@ class TraceRecord(Contract):
     model: str | None = None
     cache_hit: bool = False
     error: str | None = None
-    versions: dict[str, str] = Field(default_factory=dict)
     ts: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -271,14 +270,6 @@ class DiscoveryOrchestrationRequest(Contract):
     run_id: RunId
     user_id: str
     request: DiscoverRequest
-    profile: StudentProfile
-
-
-class DiscoveryOrchestrationResponse(Contract):
-    status: str
-    run_id: RunId
-    ideas: list[dict[str, Any]] = Field(default_factory=list)
-    error: str | None = None
 
 
 class ValidateRequest(Contract):
@@ -288,41 +279,6 @@ class ValidateRequest(Contract):
 class RunResponse(Contract):
     run_id: RunId
     status: str
-
-
-class RunStatus(Contract):
-    run_id: RunId
-    status: str
-    result: Verdict | None = None
-    discovery: DiscoveryOrchestrationResponse | None = None
-    error: str | None = None
-
-
-class IdeaVersionRecord(Contract):
-    version: int = Field(ge=1)
-    text: str
-    run_id: RunId
-    verdict: Verdict
-
-
-class IdeaSummary(Contract):
-    idea_id: str
-    title: str
-    current_version: int = Field(ge=1)
-    verdict: Verdict
-
-
-class IdeaHistoryResponse(Contract):
-    ideas: list[IdeaSummary]
-
-
-class IdeaVersionsResponse(Contract):
-    idea_id: str
-    versions: list[IdeaVersionRecord]
-
-
-class IdeaComparisonResponse(Contract):
-    ideas: list[IdeaSummary] = Field(min_length=2, max_length=2)
 
 
 class RunOrchestrationRequest(Contract):
@@ -481,9 +437,6 @@ class DriftReport(Contract):
     clustering: dict[str, int]
     niche_coverage: list[dict[str, Any]]
     source_failures: dict[str, str]
-    before_verdict_distribution: dict[str, int] = Field(default_factory=dict)
-    after_verdict_distribution: dict[str, int] = Field(default_factory=dict)
-    verdict_distribution_shift_pct_points: dict[str, float] = Field(default_factory=dict)
 
 
 class ScoreRequest(Contract):
@@ -524,14 +477,13 @@ class WhatIfVerdictRequest(Contract):
 
 
 class ClaimCheck(Contract):
-    claim: str = Field(min_length=1, max_length=1200)
-    evidence_ids: list[str] = Field(min_length=1, max_length=20)
+    claim: str
+    evidence_ids: list[str] = Field(min_length=1)
 
 
 class ClaimCheckRequest(Contract):
-    claims: list[ClaimCheck] = Field(min_length=1, max_length=30)
-    available_evidence_ids: list[str] = Field(default_factory=list, max_length=100)
-    evidence: list[EvidenceItem] = Field(default_factory=list, max_length=30)
+    claims: list[ClaimCheck] = Field(min_length=1)
+    available_evidence_ids: list[str] = Field(default_factory=list)
 
 
 class ClaimCheckResult(Contract):
@@ -621,24 +573,129 @@ class GapResponse(Contract):
     gaps: list[dict[str, Any]]
 
 
+class IdeaGap(Contract):
+    problem: str = Field(min_length=12, max_length=500)
+    evidence_ids: list[str] = Field(min_length=1)
+    competitor_density: int = Field(ge=0)
+
+
+class ExistingProduct(Contract):
+    card_id: str
+    name: str = Field(min_length=1, max_length=160)
+    customer: str = Field(default="", max_length=500)
+    core_features: list[str] = Field(default_factory=list, max_length=30)
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class IdeaDraft(Contract):
+    title: str = Field(min_length=5, max_length=120)
+    problem: str = Field(min_length=12, max_length=1000)
+    customer: str = Field(min_length=3, max_length=300)
+    solution: str = Field(min_length=12, max_length=1200)
+    differentiator: str = Field(min_length=8, max_length=800)
+    niche_tags: list[str] = Field(min_length=1, max_length=8)
+    required_skills: list[str] = Field(default_factory=list, max_length=20)
+    estimated_hours: float = Field(gt=0)
+    gap_evidence_ids: list[str] = Field(min_length=1)
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class IdeatorResponse(Contract):
+    ideas: list[IdeaDraft] = Field(min_length=1, max_length=5)
+
+
+class GapAnalysis(Contract):
+    idea_title: str = Field(min_length=5, max_length=120)
+    missing_capability: str = Field(min_length=8, max_length=800)
+    user_complaint: str = Field(min_length=8, max_length=800)
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class GapAnalystResponse(Contract):
+    analyses: list[GapAnalysis] = Field(min_length=1, max_length=5)
+
+
+class SkepticObjection(Contract):
+    idea_title: str = Field(min_length=5, max_length=120)
+    objection: str = Field(min_length=8, max_length=800)
+    evidence_ids: list[str] = Field(min_length=1)
+    defeats_idea: bool = False
+    duplicate_product: bool = False
+
+
+class SkepticResponse(Contract):
+    objections: list[SkepticObjection] = Field(default_factory=list, max_length=10)
+
+
+class GeneratedIdea(IdeaDraft):
+    gap_analysis: GapAnalysis
+
+
+class DiscoveredIdea(Contract):
+    idea: GeneratedIdea
+    verdict: Verdict
+    short_reason: str = Field(min_length=1, max_length=500)
+
+
+class DiscoveryOrchestrationResponse(Contract):
+    status: str
+    run_id: RunId
+    ideas: list[DiscoveredIdea] = Field(default_factory=list)
+    error: str | None = None
+
+
+class RunStatus(Contract):
+    run_id: RunId
+    status: str
+    result: Verdict | None = None
+    discovery: DiscoveryOrchestrationResponse | None = None
+    error: str | None = None
+
+
+class IdeaVersionRecord(Contract):
+    version: int = Field(ge=1)
+    text: str
+    run_id: RunId
+    verdict: Verdict
+
+
+class IdeaSummary(Contract):
+    idea_id: str
+    title: str
+    current_version: int = Field(ge=1)
+    verdict: Verdict
+
+
+class IdeaHistoryResponse(Contract):
+    ideas: list[IdeaSummary]
+
+
+class IdeaVersionsResponse(Contract):
+    idea_id: str
+    versions: list[IdeaVersionRecord]
+
+
+class IdeaComparisonResponse(Contract):
+    ideas: list[IdeaSummary] = Field(min_length=2, max_length=2)
+
+
 class IdeaGenerationRequest(Contract):
     profile: StudentProfile
     niche: str | None = None
-    evidence_ids: list[str] = Field(default_factory=list)
-    evidence: list[EvidenceItem] = Field(default_factory=list, max_length=20)
-
-    @model_validator(mode="after")
-    def validate_evidence_references(self):
-        supplied_ids = {item.evidence_id for item in self.evidence}
-        if set(self.evidence_ids) - supplied_ids:
-            raise ValueError("every evidence identifier must include its evidence excerpt")
-        return self
+    gaps: list[IdeaGap] = Field(min_length=1, max_length=20)
+    evidence: list[EvidenceItem] = Field(min_length=1, max_length=100)
+    existing_products: list[ExistingProduct] = Field(default_factory=list, max_length=100)
+    max_rounds: int = Field(default=3, ge=1, le=3)
+    run_id: RunId | None = None
 
 
 class IdeaGenerationResponse(Contract):
-    ideas: list[str]
+    ideas: list[GeneratedIdea]
     evidence_ids: list[str]
     rounds: int = Field(ge=0, le=3)
+    defeated_ideas: list[str] = Field(default_factory=list)
+    prompt_version: str
+    model: str
 
 
 class ValidationPlanRequest(Contract):
@@ -660,47 +717,3 @@ class ValidationPlanResponse(Contract):
 
 class TraceRecordsResponse(Contract):
     records: list[TraceRecord]
-
-
-class TraceReplayResponse(Contract):
-    run_id: RunId
-    tool_results_replayed: int = Field(ge=0)
-    verdict: Verdict
-    recorded_verdict_sha256: str
-    replayed_verdict_sha256: str
-    matches_recorded: bool
-    versions: dict[str, str]
-
-
-class EvaluationReport(Contract):
-    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
-    dataset_sha256: str
-    sample_count: int = Field(ge=0)
-    accuracy: float = Field(ge=0, le=1)
-    confusion_matrix: dict[str, dict[str, int]]
-    baseline_accuracy: float | None = Field(default=None, ge=0, le=1)
-    regressed: bool
-    regression_reasons: list[str] = Field(default_factory=list)
-
-
-class LabeledVerdictCase(Contract):
-    case_id: str = Field(min_length=1, max_length=128)
-    expected_verdict: VerdictName
-    request: VerdictRequest
-
-
-class EvaluationBaseline(Contract):
-    dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    sample_count: int = Field(gt=0)
-    accuracy: float = Field(ge=0, le=1)
-    confusion_matrix: dict[str, dict[str, int]]
-
-    @model_validator(mode="after")
-    def validate_baseline_matrix(self):
-        total = sum(sum(row.values()) for row in self.confusion_matrix.values())
-        if total != self.sample_count:
-            raise ValueError("baseline confusion matrix count must equal sample_count")
-        diagonal = sum(row.get(label, 0) for label, row in self.confusion_matrix.items())
-        if abs(diagonal / total - self.accuracy) > 1e-6:
-            raise ValueError("baseline accuracy must match the confusion matrix diagonal")
-        return self

@@ -113,6 +113,7 @@ spec:
         - {name: M5_URL, value: http://tools:8000}
         - {name: M6_URL, value: http://kb:8000}
         - {name: M7_URL, value: http://analyst:8000}
+        - {name: M8_URL, value: http://ideation:8000}
         - {name: M9_URL, value: http://validators:8000}
         - {name: M10_URL, value: http://scorer:8000}
         - {name: M11_URL, value: http://verdict:8000}
