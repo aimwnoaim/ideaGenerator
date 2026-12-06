@@ -1,8 +1,8 @@
-Merge order: PR #10 -> PR #12 -> feat/orchestrator-partial-runs -> feat/gateway-ui-complete.
-P1 Compose verified: Discover and Validate UI flows; M11 verdict includes six scores and evidence references.
-P2 verified selectively: live Compose M3 kill/resume matched uncached result; focused M3/M8/M11/M12/M13 tests passed.
-P2 dashboard: gateway metrics aggregation + UI dashboard; focused UI test, lint/build, Ruff passed; Windows gateway pytest stalled (Linux run passed earlier).
-Remaining: P3/P4 and broader acceptance; snapshot has 20 GitHub cards; GitHub/Product Hunt tokens absent, HN source blocked.
+Merge order: PR #10 -> PR #12 -> feat/orchestrator-partial-runs -> feat/gateway-ui-complete; no new PRs opened per instruction. Head bac52c0 pushed.
+P1 Compose Discover/Validate verified; P2 focused tests and live M3 kill/resume match-control verified; metrics dashboard added.
+Final suites once: Linux pytest 104 passed; UI Vitest 9 passed. UI lint/build and targeted Ruff passed.
+P4 started: fresh Calico Minikube, ingress, metrics-server; generated dashboard ConfigMap namespace fix verified. Workload rollout incomplete; raw output in docs/evidence/.
+Remaining: P3 acceptance and P4 cluster proof; snapshot is 20 GitHub cards; GitHub/Product Hunt tokens absent, HN blocked.
 
 ## Historical Phase 1 progress (as recorded after its delivery)
 
