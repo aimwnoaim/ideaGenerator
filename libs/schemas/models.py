@@ -33,6 +33,40 @@ class VerdictName(StrEnum):
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
 
 
+class LabeledVerdictCase(Contract):
+    case_id: str = Field(min_length=1, max_length=128)
+    expected_verdict: VerdictName
+    request: "VerdictRequest"
+
+
+class EvaluationBaseline(Contract):
+    dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    sample_count: int = Field(gt=0)
+    accuracy: float = Field(ge=0, le=1)
+    confusion_matrix: dict[str, dict[str, int]]
+
+    @model_validator(mode="after")
+    def validate_baseline_matrix(self):
+        total = sum(sum(row.values()) for row in self.confusion_matrix.values())
+        if total != self.sample_count:
+            raise ValueError("baseline confusion matrix count must equal sample_count")
+        diagonal = sum(row.get(label, 0) for label, row in self.confusion_matrix.items())
+        if abs(diagonal / total - self.accuracy) > 1e-6:
+            raise ValueError("baseline accuracy must match the confusion matrix diagonal")
+        return self
+
+
+class EvaluationReport(Contract):
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    dataset_sha256: str
+    sample_count: int = Field(ge=0)
+    accuracy: float = Field(ge=0, le=1)
+    confusion_matrix: dict[str, dict[str, int]]
+    baseline_accuracy: float | None = Field(default=None, ge=0, le=1)
+    regressed: bool
+    regression_reasons: list[str] = Field(default_factory=list)
+
+
 class Stability(StrEnum):
     STABLE = "STABLE"
     BORDERLINE = "BORDERLINE"
@@ -123,10 +157,10 @@ class StudentProfile(Contract):
 
 
 class EvidenceItem(Contract):
-    evidence_id: str
-    card_id: str
-    quote: str
-    source: str
+    evidence_id: str = Field(min_length=1, max_length=128)
+    card_id: str = Field(min_length=1, max_length=128)
+    quote: str = Field(max_length=8000)
+    source: str = Field(min_length=1, max_length=160)
     url: HttpUrl
     retrieved_at: datetime
 
@@ -437,6 +471,9 @@ class DriftReport(Contract):
     clustering: dict[str, int]
     niche_coverage: list[dict[str, Any]]
     source_failures: dict[str, str]
+    before_verdict_distribution: dict[str, int] = Field(default_factory=dict)
+    after_verdict_distribution: dict[str, int] = Field(default_factory=dict)
+    verdict_distribution_shift_pct_points: dict[str, float] = Field(default_factory=dict)
 
 
 class ScoreRequest(Contract):
