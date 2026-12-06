@@ -60,7 +60,7 @@ def _hackernews() -> tuple[list[dict], str]:
 
 def _github() -> tuple[list[dict], str]:
     data = _fetch(
-        "https://api.github.com/search/repositories?q=topic%3Astartup+OR+topic%3Asaas&sort=updated&per_page=20"
+        "https://api.github.com/search/repositories?q=topic%3Astartup&sort=updated&per_page=20"
     )
     payload = _json(data)
     rows = [

@@ -40,7 +40,10 @@ test("full Discover run returns ranked ideas with verdict cards", async ({ page 
   await expect(page.getByRole("heading", { name: /Ranked ideas|Not enough evidence yet/ })).toBeVisible({ timeout: 60000 });
   const result = page.getByRole("region", { name: /Ranked ideas|Discovery result/ });
   await expect(result).toBeVisible();
-  if (await page.getByRole("heading", { name: "Ranked ideas" }).count()) {
+  const ranked = page.getByRole("heading", { name: "Ranked ideas" });
+  const insufficient = page.getByRole("heading", { name: "Not enough evidence yet" });
+  await expect(ranked.or(insufficient)).toBeVisible({ timeout: 180000 });
+  if (await ranked.isVisible()) {
     await expect(result.locator("article").first().getByText(/GO|PIVOT|NO-GO|INSUFFICIENT EVIDENCE/)).toBeVisible();
-  }
+  } else await expect(insufficient).toBeVisible();
 });

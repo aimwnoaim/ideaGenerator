@@ -57,3 +57,26 @@ def test_m4_calls_only_m5_and_requires_untrusted_marker(monkeypatch):
     data = scouts._fetch("https://hacker-news.firebaseio.com/v0/topstories.json")
     assert data["untrusted"] is True
     assert calls[0][0] == "http://tools:8000/fetch"
+
+
+def test_github_search_uses_valid_topic_query_and_maps_recorded_response(monkeypatch):
+    requested = []
+    monkeypatch.setattr(
+        scouts,
+        "_fetch",
+        lambda url: requested.append(url)
+        or {
+            "text": '{"items":[{"id":17,"full_name":"demo/study-planner",'
+            '"description":"Study planning tool","html_url":"https://github.com/demo/study-planner",'
+            '"created_at":"2026-01-01T00:00:00Z","updated_at":"2026-02-01T00:00:00Z"}]}'
+        },
+    )
+
+    rows, checkpoint = scouts._github()
+
+    assert requested == [
+        "https://api.github.com/search/repositories?q=topic%3Astartup&sort=updated&per_page=20"
+    ]
+    assert rows[0]["external_id"] == "17"
+    assert rows[0]["source"] == "github"
+    assert checkpoint == "2026-02-01T00:00:00Z"
