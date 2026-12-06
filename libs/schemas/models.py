@@ -271,6 +271,7 @@ class DiscoveryOrchestrationRequest(Contract):
     run_id: RunId
     user_id: str
     request: DiscoverRequest
+    profile: StudentProfile
 
 
 class DiscoveryOrchestrationResponse(Contract):

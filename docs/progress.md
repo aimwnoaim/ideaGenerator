@@ -1,4 +1,5 @@
 Merge order: PR #10 -> PR #12 -> feat/orchestrator-partial-runs -> feat/gateway-ui-complete; no new PRs opened per instruction. Head bac52c0 pushed.
+M3 Discover now retrieves niche evidence, calls M8 generation, validates candidates through M9/M11 using the saved profile, and reports empty/failure states; M8 calls local Ollama with fail-closed JSON parsing. Final local suites: Python 112 passed, 2 skipped; UI 11 passed; UI typecheck/build and targeted Ruff passed. Live cluster verification remains unavailable from the attached terminal. Scheduled ingestion handled 20 GitHub and 20 Product Hunt cards, all duplicates (0 added); manual retry fails, and card/source targets remain unmet.
 P1 Compose Discover/Validate verified; P2 focused tests and live M3 kill/resume match-control verified; metrics dashboard added.
 Final suites once: Linux pytest 104 passed; UI Vitest 9 passed. UI lint/build and targeted Ruff passed.
 P4 started: fresh Calico Minikube, ingress, metrics-server; generated dashboard ConfigMap namespace fix verified. Workload rollout incomplete; raw output in docs/evidence/.

@@ -22,6 +22,7 @@ export function App() {
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [discovered, setDiscovered] = useState<DiscoveryIdea[]>([]);
   const [discoveryStatus, setDiscoveryStatus] = useState("");
+  const [discovering, setDiscovering] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +37,9 @@ export function App() {
     if (status.discovery) {
       setDiscovered(status.discovery.ideas);
       setDiscoveryStatus(status.discovery.status);
+      setDiscovering(false);
     }
+    if (status.status === "failed") setDiscovering(false);
     if (status.error) setError(status.error);
   }, []);
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
@@ -82,13 +85,13 @@ export function App() {
       <div className="eyebrow">START WITH A QUESTION</div><h2>What are you thinking of building?</h2>
       <form onSubmit={startValidation}><label>Idea<textarea aria-label="Idea" value={idea} onChange={e => setIdea(e.target.value)} minLength={5} maxLength={10000} required placeholder="Describe the idea, who it helps, and the problem it solves…" /></label><div className="form-footer"><span>{idea.length}/10,000 characters</span><button className="primary" disabled={busy}>{busy ? "Starting…" : "Run validation ↗"}</button></div></form>
     </section>}
-    {view === "discover" && <DiscoverForm apiBase={apiBase} token={token} onStart={id => { setRunId(id); setDiscovered([]); setDiscoveryStatus(""); setError(""); }} />}
+    {view === "discover" && <DiscoverForm apiBase={apiBase} token={token} onStart={id => { setRunId(id); setDiscovered([]); setDiscoveryStatus("running"); setDiscovering(true); setError(""); }} />}
     {view === "history" && <HistoryPanel apiBase={apiBase} token={token} onCompare={ids => { setCompareIds(ids); setView("compare"); }} />}
     {view === "dashboard" && <MetricsDashboard apiBase={apiBase} token={token} />}
     {view === "compare" && <>{compareIds.length === 2 ? <ComparePanel apiBase={apiBase} token={token} ideaIds={compareIds} /> : <HistoryPanel apiBase={apiBase} token={token} onCompare={setCompareIds} />}{compareIds.length === 2 && <button className="secondary" onClick={() => setView("history")}>Choose different ideas</button>}</>}
     {error && <p role="alert" className="error">{error}</p>}
     {runId && <div className="results-grid"><ProgressPanel apiBase={apiBase} runId={runId} token={token} onVerdict={onVerdict} onRunStatus={onRunStatus} />
-      {view === "discover" ? <DiscoveryResults ideas={discovered} status={discoveryStatus} onChallenge={challenge} onWhatIf={whatIf} /> : <VerdictCard verdict={verdict} onChallenge={challenge} onWhatIf={whatIf} />}
+      {view === "discover" ? <DiscoveryResults ideas={discovered} status={discovering ? "running" : discoveryStatus} onChallenge={challenge} onWhatIf={whatIf} /> : <VerdictCard verdict={verdict} onChallenge={challenge} onWhatIf={whatIf} />}
     </div>}
     <footer className="page-footer">A project guide, not a promise of success. Every score should lead back to evidence.</footer>
   </main>;

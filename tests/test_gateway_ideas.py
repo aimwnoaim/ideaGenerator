@@ -4,6 +4,7 @@ from libs.schemas.models import (
     ChallengeRequest,
     CompareRequest,
     Dimension,
+    DiscoverRequest,
     VerdictRequest,
     WhatIfRequest,
     WhatIfVerdictRequest,
@@ -37,6 +38,12 @@ class MemoryRedis:
     async def set(self, name, value, ex=None):
         self.values[name] = value
 
+    async def expire(self, *_args, **_kwargs):
+        return True
+
+    async def rpush(self, *_args, **_kwargs):
+        return 1
+
 
 def request(run_id="run_gateway1", idea_id="idea_gateway1"):
     return VerdictRequest(
@@ -47,6 +54,32 @@ def request(run_id="run_gateway1", idea_id="idea_gateway1"):
         evidence=evidence(),
         estimated_hours=60,
     )
+
+
+@pytest.mark.asyncio
+async def test_discover_requires_saved_profile(monkeypatch):
+    class Response:
+        status_code = 404
+
+        @staticmethod
+        def json():
+            return {"detail": "profile not found"}
+
+    class Client:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def get(self, _url):
+            return Response()
+
+    monkeypatch.setattr(gateway.httpx, "AsyncClient", lambda **_kwargs: Client())
+    with pytest.raises(HTTPException) as caught:
+        await gateway.discover(DiscoverRequest(limit=1), uid="user1")
+    assert caught.value.status_code == 409
+    assert "save a profile" in caught.value.detail
 
 
 @pytest.mark.asyncio
