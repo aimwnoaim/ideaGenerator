@@ -621,4 +621,13 @@ async def metrics():
         cache_misses.set(float(await redis.get("metrics:cache:misses") or 0))
     except Exception:
         pass
-    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+    payload = generate_latest().decode("utf-8")
+    async with httpx.AsyncClient(timeout=2) as client:
+        for service_url in (M12_URL, M13_URL):
+            try:
+                response = await client.get(f"{service_url}/metrics")
+                response.raise_for_status()
+                payload += "\n" + response.text
+            except httpx.HTTPError:
+                continue
+    return Response(payload, media_type=CONTENT_TYPE_LATEST)

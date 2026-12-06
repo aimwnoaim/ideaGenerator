@@ -5,12 +5,13 @@ import { DiscoverForm } from "./DiscoverForm";
 import { DiscoveryResults } from "./DiscoveryResults";
 import { HistoryPanel } from "./HistoryPanel";
 import { LoginForm } from "./LoginForm";
+import { MetricsDashboard } from "./MetricsDashboard";
 import { ProfileForm } from "./ProfileForm";
 import { ProgressPanel } from "./ProgressPanel";
 import type { DiscoveryIdea, RunStatus, Verdict } from "./types";
 import { VerdictCard } from "./VerdictCard";
 
-type View = "validate" | "discover" | "history" | "compare";
+type View = "validate" | "discover" | "history" | "compare" | "dashboard";
 
 export function App() {
   const [apiBase, setApiBase] = useState("/api");
@@ -71,7 +72,7 @@ export function App() {
   return <main className="shell">
     <header className="brand"><span className="brand-mark">i</span><span>idea / validator</span>
       <nav aria-label="Main navigation">
-        {(["validate", "discover", "history", "compare"] as View[]).map(item => <button key={item} className={view === item ? "nav-active" : ""} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
+        {(["validate", "discover", "history", "compare", "dashboard"] as View[]).map(item => <button key={item} className={view === item ? "nav-active" : ""} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
       </nav>
       <button className="link-button signout" onClick={() => { localStorage.removeItem("idea-token"); setToken(""); }}>Sign out</button>
     </header>
@@ -83,6 +84,7 @@ export function App() {
     </section>}
     {view === "discover" && <DiscoverForm apiBase={apiBase} token={token} onStart={id => { setRunId(id); setDiscovered([]); setDiscoveryStatus(""); setError(""); }} />}
     {view === "history" && <HistoryPanel apiBase={apiBase} token={token} onCompare={ids => { setCompareIds(ids); setView("compare"); }} />}
+    {view === "dashboard" && <MetricsDashboard apiBase={apiBase} token={token} />}
     {view === "compare" && <>{compareIds.length === 2 ? <ComparePanel apiBase={apiBase} token={token} ideaIds={compareIds} /> : <HistoryPanel apiBase={apiBase} token={token} onCompare={setCompareIds} />}{compareIds.length === 2 && <button className="secondary" onClick={() => setView("history")}>Choose different ideas</button>}</>}
     {error && <p role="alert" className="error">{error}</p>}
     {runId && <div className="results-grid"><ProgressPanel apiBase={apiBase} runId={runId} token={token} onVerdict={onVerdict} onRunStatus={onRunStatus} />

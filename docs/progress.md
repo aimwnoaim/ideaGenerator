@@ -1,8 +1,8 @@
 Merge order: PR #10 -> PR #12 -> feat/orchestrator-partial-runs -> feat/gateway-ui-complete.
-P1 verified on Compose: Discover reached insufficient-evidence UI; Validate returned an M11 verdict, six dimensions and evidence links.
-Fixed live blockers: M13 trace volume ownership for UID 10001; M7 evidence_ids removed from M9 scalar features.
-Snapshot exported: data/snapshots/cards.jsonl has 20 GitHub cards; target >=1,500 cards and >=3 sources remains unmet.
-Not verified: Minikube, service-kill recovery, remaining final-phase priorities; GitHub and Product Hunt tokens are absent.
+P1 Compose verified: Discover and Validate UI flows; M11 verdict includes six scores and evidence references.
+P2 verified selectively: live Compose M3 kill/resume matched uncached result; focused M3/M8/M11/M12/M13 tests passed.
+P2 dashboard: gateway metrics aggregation + UI dashboard; focused UI test, lint/build, Ruff passed; Windows gateway pytest stalled (Linux run passed earlier).
+Remaining: P3/P4 and broader acceptance; snapshot has 20 GitHub cards; GitHub/Product Hunt tokens absent, HN source blocked.
 
 ## Historical Phase 1 progress (as recorded after its delivery)
 
