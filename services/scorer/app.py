@@ -164,7 +164,6 @@ def _log_success(
         latency_ms=latency_ms,
         retries=retries,
         model=result.model,
-        versions={"rubric": result.rubric_version, "prompt": result.prompt_version},
     )
     try:
         httpx.post(
