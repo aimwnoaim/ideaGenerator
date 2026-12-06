@@ -484,6 +484,7 @@ class ClaimCheck(Contract):
 class ClaimCheckRequest(Contract):
     claims: list[ClaimCheck] = Field(min_length=1)
     available_evidence_ids: list[str] = Field(default_factory=list)
+    evidence: list[EvidenceItem] = Field(default_factory=list)
 
 
 class ClaimCheckResult(Contract):
