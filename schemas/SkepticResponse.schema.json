@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "SkepticObjection": {
+      "additionalProperties": false,
+      "properties": {
+        "defeats_idea": {
+          "default": false,
+          "title": "Defeats Idea",
+          "type": "boolean"
+        },
+        "duplicate_product": {
+          "default": false,
+          "title": "Duplicate Product",
+          "type": "boolean"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "idea_title": {
+          "maxLength": 120,
+          "minLength": 5,
+          "title": "Idea Title",
+          "type": "string"
+        },
+        "objection": {
+          "maxLength": 800,
+          "minLength": 8,
+          "title": "Objection",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idea_title",
+        "objection",
+        "evidence_ids"
+      ],
+      "title": "SkepticObjection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "objections": {
+      "items": {
+        "$ref": "#/$defs/SkepticObjection"
+      },
+      "maxItems": 10,
+      "title": "Objections",
+      "type": "array"
+    }
+  },
+  "title": "SkepticResponse",
+  "type": "object"
+}

@@ -4,8 +4,6 @@
       "additionalProperties": false,
       "properties": {
         "claim": {
-          "maxLength": 1200,
-          "minLength": 1,
           "title": "Claim",
           "type": "string"
         },
@@ -13,7 +11,6 @@
           "items": {
             "type": "string"
           },
-          "maxItems": 20,
           "minItems": 1,
           "title": "Evidence Ids",
           "type": "array"
@@ -30,19 +27,14 @@
       "additionalProperties": false,
       "properties": {
         "card_id": {
-          "maxLength": 128,
-          "minLength": 1,
           "title": "Card Id",
           "type": "string"
         },
         "evidence_id": {
-          "maxLength": 128,
-          "minLength": 1,
           "title": "Evidence Id",
           "type": "string"
         },
         "quote": {
-          "maxLength": 8000,
           "title": "Quote",
           "type": "string"
         },
@@ -52,8 +44,6 @@
           "type": "string"
         },
         "source": {
-          "maxLength": 160,
-          "minLength": 1,
           "title": "Source",
           "type": "string"
         },
@@ -83,7 +73,6 @@
       "items": {
         "type": "string"
       },
-      "maxItems": 100,
       "title": "Available Evidence Ids",
       "type": "array"
     },
@@ -91,7 +80,6 @@
       "items": {
         "$ref": "#/$defs/ClaimCheck"
       },
-      "maxItems": 30,
       "minItems": 1,
       "title": "Claims",
       "type": "array"
@@ -100,7 +88,6 @@
       "items": {
         "$ref": "#/$defs/EvidenceItem"
       },
-      "maxItems": 30,
       "title": "Evidence",
       "type": "array"
     }

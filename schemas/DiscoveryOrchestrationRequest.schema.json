@@ -1,14 +1,5 @@
 {
   "$defs": {
-    "Compute": {
-      "enum": [
-        "laptop",
-        "free_gpu",
-        "paid"
-      ],
-      "title": "Compute",
-      "type": "string"
-    },
     "DiscoverRequest": {
       "additionalProperties": false,
       "properties": {
@@ -34,87 +25,10 @@
       },
       "title": "DiscoverRequest",
       "type": "object"
-    },
-    "Goal": {
-      "enum": [
-        "startup",
-        "portfolio",
-        "course_project"
-      ],
-      "title": "Goal",
-      "type": "string"
-    },
-    "StudentProfile": {
-      "additionalProperties": false,
-      "properties": {
-        "compute": {
-          "$ref": "#/$defs/Compute"
-        },
-        "goal": {
-          "$ref": "#/$defs/Goal"
-        },
-        "hours_per_week": {
-          "maximum": 168,
-          "minimum": 1,
-          "title": "Hours Per Week",
-          "type": "integer"
-        },
-        "interests": {
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 50,
-          "title": "Interests",
-          "type": "array"
-        },
-        "profile_version": {
-          "default": 1,
-          "minimum": 1,
-          "title": "Profile Version",
-          "type": "integer"
-        },
-        "skills": {
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 50,
-          "title": "Skills",
-          "type": "array"
-        },
-        "team_size": {
-          "maximum": 100,
-          "minimum": 1,
-          "title": "Team Size",
-          "type": "integer"
-        },
-        "user_id": {
-          "title": "User Id",
-          "type": "string"
-        },
-        "weeks_available": {
-          "maximum": 104,
-          "minimum": 1,
-          "title": "Weeks Available",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "user_id",
-        "hours_per_week",
-        "weeks_available",
-        "team_size",
-        "compute",
-        "goal"
-      ],
-      "title": "StudentProfile",
-      "type": "object"
     }
   },
   "additionalProperties": false,
   "properties": {
-    "profile": {
-      "$ref": "#/$defs/StudentProfile"
-    },
     "request": {
       "$ref": "#/$defs/DiscoverRequest"
     },
@@ -131,8 +45,7 @@
   "required": [
     "run_id",
     "user_id",
-    "request",
-    "profile"
+    "request"
   ],
   "title": "DiscoveryOrchestrationRequest",
   "type": "object"
