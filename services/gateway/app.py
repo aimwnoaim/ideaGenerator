@@ -376,11 +376,9 @@ async def discover(payload: DiscoverRequest, uid: str = Depends(user_id)):
     if profile_response.status_code == 404:
         raise HTTPException(409, "save a profile before starting discovery")
     profile_response.raise_for_status()
-    profile = StudentProfile.model_validate(profile_response.json())
+    StudentProfile.model_validate(profile_response.json())
     await _store_status(run_id, RunStatus(run_id=run_id, status="running"), uid)
-    request = DiscoveryOrchestrationRequest(
-        run_id=run_id, user_id=uid, request=payload, profile=profile
-    )
+    request = DiscoveryOrchestrationRequest(run_id=run_id, user_id=uid, request=payload)
     asyncio.create_task(_orchestrate_discover(request))
     return RunResponse(run_id=run_id, status="running")
 
@@ -404,10 +402,10 @@ async def _orchestrate_discover(payload: DiscoveryOrchestrationRequest) -> None:
             response.raise_for_status()
         result = DiscoveryOrchestrationResponse.model_validate(response.json())
         for item in result.ideas:
-            verdict = Verdict.model_validate(item["verdict"])
-            idea = item.get("idea", {})
+            verdict = item.verdict
+            idea = item.idea
             text = "\n".join(
-                str(idea.get(field, "")) for field in ("title", "problem", "solution")
+                str(getattr(idea, field, "")) for field in ("title", "problem", "solution")
             ).strip()
             await _persist_idea(payload.user_id, verdict.idea_id, text, payload.run_id, verdict)
         await _store_status(

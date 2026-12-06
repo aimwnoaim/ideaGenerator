@@ -9,6 +9,93 @@
       "title": "Compute",
       "type": "string"
     },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "ExistingProduct": {
+      "additionalProperties": false,
+      "properties": {
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "core_features": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Core Features",
+          "type": "array"
+        },
+        "customer": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Customer",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_id",
+        "name",
+        "evidence_ids"
+      ],
+      "title": "ExistingProduct",
+      "type": "object"
+    },
     "Goal": {
       "enum": [
         "startup",
@@ -17,6 +104,37 @@
       ],
       "title": "Goal",
       "type": "string"
+    },
+    "IdeaGap": {
+      "additionalProperties": false,
+      "properties": {
+        "competitor_density": {
+          "minimum": 0,
+          "title": "Competitor Density",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "problem": {
+          "maxLength": 500,
+          "minLength": 12,
+          "title": "Problem",
+          "type": "string"
+        }
+      },
+      "required": [
+        "problem",
+        "evidence_ids",
+        "competitor_density"
+      ],
+      "title": "IdeaGap",
+      "type": "object"
     },
     "StudentProfile": {
       "additionalProperties": false,
@@ -86,12 +204,38 @@
   },
   "additionalProperties": false,
   "properties": {
-    "evidence_ids": {
+    "evidence": {
       "items": {
-        "type": "string"
+        "$ref": "#/$defs/EvidenceItem"
       },
-      "title": "Evidence Ids",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Evidence",
       "type": "array"
+    },
+    "existing_products": {
+      "items": {
+        "$ref": "#/$defs/ExistingProduct"
+      },
+      "maxItems": 100,
+      "title": "Existing Products",
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "$ref": "#/$defs/IdeaGap"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Gaps",
+      "type": "array"
+    },
+    "max_rounds": {
+      "default": 3,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Max Rounds",
+      "type": "integer"
     },
     "niche": {
       "anyOf": [
@@ -107,10 +251,25 @@
     },
     "profile": {
       "$ref": "#/$defs/StudentProfile"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "pattern": "^run_[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Id"
     }
   },
   "required": [
-    "profile"
+    "profile",
+    "gaps",
+    "evidence"
   ],
   "title": "IdeaGenerationRequest",
   "type": "object"

@@ -1,5 +1,9 @@
 {
   "version": "budgets@v1",
   "per_run": {"max_tokens": 12000, "max_pages": 40, "max_steps": 32, "max_cost_usd": 0.25},
-  "approval_required_above_usd": 0.10
+  "approval_required_above_usd": 0.10,
+  "deep_search_cost_estimate_usd": 0.12,
+  "deep_search_min_evidence": 3,
+  "deep_search_page_reserve": 10,
+  "approval_timeout_seconds": 120
 }
