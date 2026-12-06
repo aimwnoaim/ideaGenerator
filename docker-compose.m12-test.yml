@@ -1,0 +1,3 @@
+services:
+  critic:
+    ports: ["127.0.0.1:18112:8000"]

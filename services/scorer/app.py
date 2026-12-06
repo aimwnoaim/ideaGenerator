@@ -4,6 +4,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from time import monotonic
 
 import httpx
 import yaml  # type: ignore[import-untyped]
@@ -144,6 +145,37 @@ def _log_fallback(payload: ScoreRequest, error: Exception, model: str) -> None:
         LOGGER.exception("Unable to persist M10 fallback trace")
 
 
+def _log_success(
+    payload: ScoreRequest, result: DimensionScore, latency_ms: int, retries: int
+) -> None:
+    if payload.run_id is None:
+        return
+    record = TraceRecord(
+        run_id=payload.run_id,
+        step_id=1000 + list(type(payload.dimension)).index(payload.dimension),
+        agent="scorer",
+        kind=TraceKind.LLM_CALL,
+        tool="score",
+        input=payload.model_dump_json(),
+        output=result.model_dump_json(),
+        tokens_in=result.tokens_in,
+        tokens_out=result.tokens_out,
+        cost_usd=result.cost_usd,
+        latency_ms=latency_ms,
+        retries=retries,
+        model=result.model,
+        versions={"rubric": result.rubric_version, "prompt": result.prompt_version},
+    )
+    try:
+        httpx.post(
+            f"{os.getenv('M13_URL', 'http://agentops:8000')}/trace",
+            json=record.model_dump(mode="json"),
+            timeout=3,
+        ).raise_for_status()
+    except httpx.HTTPError:
+        LOGGER.exception("Unable to persist M10 score trace")
+
+
 def score(payload: ScoreRequest) -> DimensionScore:
     if not payload.evidence:
         raise HTTPException(422, "scorer abstains without evidence")
@@ -182,9 +214,11 @@ def score(payload: ScoreRequest) -> DimensionScore:
         reported_model = (
             f"{model} (base, not fine-tuned)" if mode == "base" and model == preferred else model
         )
-        for _ in range(attempts):
+        for attempt in range(attempts):
             try:
+                started = monotonic()
                 result = _ollama_score(payload, model, rubric_text, base_url)
+                _log_success(payload, result, int((monotonic() - started) * 1000), attempt)
                 return result.model_copy(update={"model": reported_model})
             except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
                 last_error = exc

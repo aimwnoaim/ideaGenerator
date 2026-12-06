@@ -1,0 +1,511 @@
+LAST SEEN   TYPE      REASON                         OBJECT                                        MESSAGE
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/scorer-model-assets     Successfully provisioned volume pvc-7cf4d191-cc10-451c-8a21-313a1b025632
+112m        Normal    ScalingReplicaSet              deployment/grafana                            Scaled up replica set grafana-76854b6d49 from 0 to 1
+112m        Normal    Scheduled                      pod/ideation-5c77844cb4-pj29d                 Successfully assigned idea-validator/ideation-5c77844cb4-pj29d to minikube
+112m        Normal    SuccessfulCreate               replicaset/ideation-5c77844cb4                Created pod: ideation-5c77844cb4-pj29d
+112m        Normal    ScalingReplicaSet              deployment/ideation                           Scaled up replica set ideation-5c77844cb4 from 0 to 1
+112m        Normal    Scheduled                      pod/kb-7d69898464-2xx25                       Successfully assigned idea-validator/kb-7d69898464-2xx25 to minikube
+112m        Normal    SuccessfulCreate               replicaset/grafana-76854b6d49                 Created pod: grafana-76854b6d49-m6szb
+112m        Normal    SuccessfulCreate               replicaset/kb-7d69898464                      Created pod: kb-7d69898464-2xx25
+112m        Normal    ScalingReplicaSet              deployment/kb                                 Scaled up replica set kb-7d69898464 from 0 to 1
+112m        Normal    Scheduled                      pod/grafana-76854b6d49-m6szb                  Successfully assigned idea-validator/grafana-76854b6d49-m6szb to minikube
+112m        Normal    ScalingReplicaSet              deployment/gateway                            Scaled up replica set gateway-578b6f4dc6 from 0 to 2
+112m        Normal    SuccessfulCreate               replicaset/orchestrator-54cd4bf95c            Created pod: orchestrator-54cd4bf95c-l7sl9
+112m        Normal    ScalingReplicaSet              deployment/orchestrator                       Scaled up replica set orchestrator-54cd4bf95c from 0 to 1
+112m        Normal    SuccessfulCreate               replicaset/gateway-578b6f4dc6                 Created pod: gateway-578b6f4dc6-4cgxn
+112m        Normal    SuccessfulCreate               replicaset/gateway-578b6f4dc6                 Created pod: gateway-578b6f4dc6-x2dnm
+112m        Warning   FailedScheduling               pod/agentops-6875d98c9b-66g67                 0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+112m        Normal    Scheduled                      pod/agentops-6875d98c9b-66g67                 Successfully assigned idea-validator/agentops-6875d98c9b-66g67 to minikube
+112m        Normal    Scheduled                      pod/gateway-578b6f4dc6-x2dnm                  Successfully assigned idea-validator/gateway-578b6f4dc6-x2dnm to minikube
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/trace-data              Successfully provisioned volume pvc-6277f33d-9aaf-424f-8b66-ccb31fa3aaa6
+112m        Normal    Provisioning                   persistentvolumeclaim/trace-data              External provisioner is provisioning volume for claim "idea-validator/trace-data"
+112m        Normal    Scheduled                      pod/gateway-578b6f4dc6-4cgxn                  Successfully assigned idea-validator/gateway-578b6f4dc6-4cgxn to minikube
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/eval-results            Successfully provisioned volume pvc-947b3700-7270-4888-a882-3dbfb444ce84
+112m        Normal    SuccessfulCreate               replicaset/agentops-6875d98c9b                Created pod: agentops-6875d98c9b-66g67
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/trace-data              Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    ScalingReplicaSet              deployment/agentops                           Scaled up replica set agentops-6875d98c9b from 0 to 1
+112m        Normal    Provisioning                   persistentvolumeclaim/eval-results            External provisioner is provisioning volume for claim "idea-validator/eval-results"
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/eval-results            Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    ScalingReplicaSet              deployment/critic                             Scaled up replica set critic-6949956945 from 0 to 1
+112m        Normal    SuccessfulCreate               replicaset/critic-6949956945                  Created pod: critic-6949956945-l5ktc
+112m        Normal    Scheduled                      pod/critic-6949956945-l5ktc                   Successfully assigned idea-validator/critic-6949956945-l5ktc to minikube
+112m        Normal    ScalingReplicaSet              deployment/analyst                            Scaled up replica set analyst-db9f66988 from 0 to 1
+112m        Normal    SuccessfulCreate               replicaset/analyst-db9f66988                  Created pod: analyst-db9f66988-r6kdz
+112m        Normal    Scheduled                      pod/analyst-db9f66988-r6kdz                   Successfully assigned idea-validator/analyst-db9f66988-r6kdz to minikube
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/scorer-model-assets     Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    Provisioning                   persistentvolumeclaim/scorer-model-assets     External provisioner is provisioning volume for claim "idea-validator/scorer-model-assets"
+112m        Normal    Scheduled                      pod/prometheus-75f9c9695b-cnm2r               Successfully assigned idea-validator/prometheus-75f9c9695b-cnm2r to minikube
+112m        Normal    SuccessfulCreate               statefulset/ollama                            Create Pod ollama-0 in StatefulSet ollama successful
+112m        Normal    ScalingReplicaSet              deployment/scorer                             Scaled up replica set scorer-6d6c688648 from 0 to 1
+112m        Normal    SuccessfulCreate               statefulset/scorer-model                      Create Pod scorer-model-0 in StatefulSet scorer-model successful
+112m        Normal    SuccessfulCreate               statefulset/scorer-model                      Create Claim models-scorer-model-0 Pod scorer-model-0 in StatefulSet scorer-model success
+112m        Normal    Scheduled                      pod/profile-c784f46f8-v7qmd                   Successfully assigned idea-validator/profile-c784f46f8-v7qmd to minikube
+112m        Normal    SuccessfulCreate               statefulset/postgres                          Create Pod postgres-0 in StatefulSet postgres successful
+112m        Normal    SuccessfulCreate               statefulset/postgres                          Create Claim data-postgres-0 Pod postgres-0 in StatefulSet postgres success
+112m        Normal    SuccessfulCreate               replicaset/scouts-76d8db7bdc                  Created pod: scouts-76d8db7bdc-lsrzb
+112m        Normal    Scheduled                      pod/postgres-0                                Successfully assigned idea-validator/postgres-0 to minikube
+112m        Warning   FailedScheduling               pod/postgres-0                                0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+112m        Normal    Scheduled                      pod/scouts-76d8db7bdc-lsrzb                   Successfully assigned idea-validator/scouts-76d8db7bdc-lsrzb to minikube
+112m        Normal    Scheduled                      pod/orchestrator-54cd4bf95c-l7sl9             Successfully assigned idea-validator/orchestrator-54cd4bf95c-l7sl9 to minikube
+112m        Normal    ScalingReplicaSet              deployment/tools                              Scaled up replica set tools-56fd97d6bf from 0 to 1
+112m        Normal    ScalingReplicaSet              deployment/scouts                             Scaled up replica set scouts-76d8db7bdc from 0 to 1
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/data-redis-0            Successfully provisioned volume pvc-cacede16-34a4-4517-96df-88960b7513c4
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/data-redis-0            Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    SuccessfulCreate               replicaset/scorer-6d6c688648                  Created pod: scorer-6d6c688648-zsmd5
+112m        Normal    Provisioning                   persistentvolumeclaim/data-redis-0            External provisioner is provisioning volume for claim "idea-validator/data-redis-0"
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/data-postgres-0         Successfully provisioned volume pvc-5f44f920-cf5c-4041-8d05-a3d835e58b27
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/data-postgres-0         Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    Scheduled                      pod/scorer-6d6c688648-zsmd5                   Successfully assigned idea-validator/scorer-6d6c688648-zsmd5 to minikube
+112m        Normal    SuccessfulCreate               statefulset/redis                             Create Pod redis-0 in StatefulSet redis successful
+112m        Normal    SuccessfulCreate               statefulset/redis                             Create Claim data-redis-0 Pod redis-0 in StatefulSet redis success
+112m        Normal    Provisioning                   persistentvolumeclaim/data-postgres-0         External provisioner is provisioning volume for claim "idea-validator/data-postgres-0"
+112m        Normal    SuccessfulCreate               statefulset/ollama                            Create Claim models-ollama-0 Pod ollama-0 in StatefulSet ollama success
+112m        Normal    Scheduled                      pod/ollama-0                                  Successfully assigned idea-validator/ollama-0 to minikube
+112m        Normal    SuccessfulCreate               replicaset/profile-c784f46f8                  Created pod: profile-c784f46f8-v7qmd
+112m        Warning   FailedScheduling               pod/ollama-0                                  0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+112m        Normal    ScalingReplicaSet              deployment/prometheus                         Scaled up replica set prometheus-75f9c9695b from 0 to 1
+112m        Normal    SuccessfulCreate               replicaset/prometheus-75f9c9695b              Created pod: prometheus-75f9c9695b-cnm2r
+112m        Normal    ScalingReplicaSet              deployment/profile                            Scaled up replica set profile-c784f46f8 from 0 to 1
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/models-scorer-model-0   Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    Provisioning                   persistentvolumeclaim/models-ollama-0         External provisioner is provisioning volume for claim "idea-validator/models-ollama-0"
+112m        Normal    ExternalProvisioning           persistentvolumeclaim/models-ollama-0         Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/models-ollama-0         Successfully provisioned volume pvc-af681f80-3044-4043-8733-5f5387664257
+112m        Normal    Provisioning                   persistentvolumeclaim/models-scorer-model-0   External provisioner is provisioning volume for claim "idea-validator/models-scorer-model-0"
+112m        Normal    SuccessfulCreate               replicaset/tools-56fd97d6bf                   Created pod: tools-56fd97d6bf-tz9vn
+112m        Normal    ScalingReplicaSet              deployment/verdict                            Scaled up replica set verdict-5f56ddb7 from 0 to 1
+112m        Normal    SuccessfulCreate               replicaset/verdict-5f56ddb7                   Created pod: verdict-5f56ddb7-zth86
+112m        Normal    ProvisioningSucceeded          persistentvolumeclaim/models-scorer-model-0   Successfully provisioned volume pvc-12255408-c269-4cc0-a74d-837ca7cd09df
+112m        Normal    Scheduled                      pod/ui-75d58799db-n7pl2                       Successfully assigned idea-validator/ui-75d58799db-n7pl2 to minikube
+112m        Normal    SuccessfulCreate               replicaset/validators-7688fdf894              Created pod: validators-7688fdf894-ch42p
+112m        Normal    ScalingReplicaSet              deployment/validators                         Scaled up replica set validators-7688fdf894 from 0 to 1
+112m        Warning   FailedScheduling               pod/redis-0                                   0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+112m        Normal    SuccessfulCreate               replicaset/ui-75d58799db                      Created pod: ui-75d58799db-n7pl2
+112m        Normal    Scheduled                      pod/redis-0                                   Successfully assigned idea-validator/redis-0 to minikube
+112m        Normal    ScalingReplicaSet              deployment/ui                                 Scaled up replica set ui-75d58799db from 0 to 1
+112m        Normal    Scheduled                      pod/scorer-model-0                            Successfully assigned idea-validator/scorer-model-0 to minikube
+112m        Normal    Scheduled                      pod/validators-7688fdf894-ch42p               Successfully assigned idea-validator/validators-7688fdf894-ch42p to minikube
+112m        Normal    Scheduled                      pod/verdict-5f56ddb7-zth86                    Successfully assigned idea-validator/verdict-5f56ddb7-zth86 to minikube
+112m        Normal    Scheduled                      pod/tools-56fd97d6bf-tz9vn                    Successfully assigned idea-validator/tools-56fd97d6bf-tz9vn to minikube
+112m        Warning   FailedScheduling               pod/scorer-model-0                            0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+112m        Normal    Pulling                        pod/profile-c784f46f8-v7qmd                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Warning   Failed                         pod/kb-7d69898464-2xx25                       Error: ImagePullBackOff
+112m        Normal    Pulling                        pod/prometheus-75f9c9695b-cnm2r               Pulling image "prom/prometheus:v3.16.0"
+112m        Normal    BackOff                        pod/kb-7d69898464-2xx25                       Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Normal    Pulling                        pod/ollama-0                                  Pulling image "ollama/ollama:0.40.19"
+112m        Normal    BackOff                        pod/scorer-6d6c688648-zsmd5                   Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Normal    Pulling                        pod/redis-0                                   Pulling image "redis:7.4.12-alpine3.22"
+112m        Normal    Pulling                        pod/validators-7688fdf894-ch42p               Pulling image "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Warning   Failed                         pod/scorer-6d6c688648-zsmd5                   Error: ImagePullBackOff
+112m        Normal    Pulling                        pod/postgres-0                                Pulling image "pgvector/pgvector:0.8.7-pg16-trixie"
+112m        Normal    Pulling                        pod/ui-75d58799db-n7pl2                       Pulling image "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Normal    BackOff                        pod/ideation-5c77844cb4-pj29d                 Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Normal    Pulling                        pod/scorer-model-0                            Pulling image "ollama/ollama:0.40.19"
+112m        Warning   Failed                         pod/ideation-5c77844cb4-pj29d                 Error: ImagePullBackOff
+112m        Warning   Failed                         pod/gateway-578b6f4dc6-x2dnm                  Error: ImagePullBackOff
+112m        Normal    BackOff                        pod/gateway-578b6f4dc6-x2dnm                  Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Warning   Failed                         pod/gateway-578b6f4dc6-4cgxn                  Error: ImagePullBackOff
+112m        Normal    BackOff                        pod/gateway-578b6f4dc6-4cgxn                  Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Normal    BackOff                        pod/critic-6949956945-l5ktc                   Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Warning   Failed                         pod/critic-6949956945-l5ktc                   Error: ImagePullBackOff
+112m        Warning   Failed                         pod/orchestrator-54cd4bf95c-l7sl9             Error: ImagePullBackOff
+112m        Normal    BackOff                        pod/orchestrator-54cd4bf95c-l7sl9             Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Normal    BackOff                        pod/analyst-db9f66988-r6kdz                   Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b"
+112m        Warning   Failed                         pod/analyst-db9f66988-r6kdz                   Error: ImagePullBackOff
+112m        Normal    Sync                           ingress/idea-generator                        Scheduled for sync
+111m        Normal    Pulling                        pod/ideation-5c77844cb4-pj29d                 Pulling image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/scorer-6d6c688648-zsmd5                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/gateway-578b6f4dc6-x2dnm                  Pulling image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/kb-7d69898464-2xx25                       Pulling image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/critic-6949956945-l5ktc                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/orchestrator-54cd4bf95c-l7sl9             Pulling image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/gateway-578b6f4dc6-4cgxn                  Pulling image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/analyst-db9f66988-r6kdz                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Created                        pod/prometheus-75f9c9695b-cnm2r               Container created
+111m        Normal    Started                        pod/prometheus-75f9c9695b-cnm2r               Container started
+111m        Normal    Pulled                         pod/prometheus-75f9c9695b-cnm2r               Successfully pulled image "prom/prometheus:v3.16.0" in 41.81s (49.367s including waiting). Image size: 116090172 bytes.
+111m        Warning   Unhealthy                      pod/prometheus-75f9c9695b-cnm2r               Readiness probe failed: Get "http://10.244.120.79:9090/-/ready": dial tcp 10.244.120.79:9090: connect: connection refused
+111m        Normal    BackOff                        pod/agentops-6875d98c9b-66g67                 Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Warning   Failed                         pod/agentops-6875d98c9b-66g67                 Error: ImagePullBackOff
+111m        Normal    BackOff                        pod/scouts-76d8db7bdc-lsrzb                   Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Warning   Failed                         pod/profile-c784f46f8-v7qmd                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+111m        Warning   Failed                         pod/profile-c784f46f8-v7qmd                   Error: ErrImagePull
+111m        Warning   Failed                         pod/scouts-76d8db7bdc-lsrzb                   Error: ImagePullBackOff
+111m        Normal    BackOff                        pod/profile-c784f46f8-v7qmd                   Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Warning   Failed                         pod/profile-c784f46f8-v7qmd                   Error: ImagePullBackOff
+111m        Warning   Failed                         pod/verdict-5f56ddb7-zth86                    Error: ImagePullBackOff
+111m        Normal    BackOff                        pod/verdict-5f56ddb7-zth86                    Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/agentops-6875d98c9b-66g67                 Pulling image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/scouts-76d8db7bdc-lsrzb                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulling                        pod/verdict-5f56ddb7-zth86                    Pulling image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b"
+111m        Normal    Pulled                         pod/profile-c784f46f8-v7qmd                   Container image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b" already present on machine and can be accessed by the pod
+111m        Normal    Created                        pod/profile-c784f46f8-v7qmd                   Container created
+111m        Normal    Started                        pod/profile-c784f46f8-v7qmd                   Container started
+110m        Normal    Started                        pod/postgres-0                                Container started
+110m        Normal    Created                        pod/postgres-0                                Container created
+110m        Normal    Pulled                         pod/postgres-0                                Successfully pulled image "pgvector/pgvector:0.8.7-pg16-trixie" in 58.372s (1m50.926s including waiting). Image size: 167273018 bytes.
+110m        Warning   Unhealthy                      pod/postgres-0                                Readiness probe failed: /var/run/postgresql:5432 - no response
+110m        Normal    BackOff                        pod/tools-56fd97d6bf-tz9vn                    Back-off pulling image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b"
+110m        Warning   Failed                         pod/tools-56fd97d6bf-tz9vn                    Error: ImagePullBackOff
+110m        Normal    Pulling                        pod/tools-56fd97d6bf-tz9vn                    Pulling image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b"
+109m        Normal    Started                        pod/profile-c784f46f8-v7qmd                   Container started
+109m        Normal    Created                        pod/profile-c784f46f8-v7qmd                   Container created
+109m        Normal    Pulled                         pod/profile-c784f46f8-v7qmd                   Container image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b" already present on machine and can be accessed by the pod
+109m        Warning   Unhealthy                      pod/profile-c784f46f8-v7qmd                   Readiness probe failed: Get "http://10.244.120.82:8000/ready": dial tcp 10.244.120.82:8000: connect: connection refused
+109m        Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/gateway               invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+109m        Warning   Unhealthy                      pod/prometheus-75f9c9695b-cnm2r               Liveness probe failed: Get "http://10.244.120.79:9090/-/healthy": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+109m        Warning   Unhealthy                      pod/profile-c784f46f8-v7qmd                   Liveness probe failed: Get "http://10.244.120.82:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+104m        Normal    ScalingReplicaSet              deployment/gateway                            Scaled up replica set gateway-5f5878747d from 0 to 1
+104m        Normal    SuccessfulCreate               replicaset/gateway-5f5878747d                 Created pod: gateway-5f5878747d-qks7x
+104m        Normal    SuccessfulCreate               replicaset/critic-5d57cffd47                  Created pod: critic-5d57cffd47-zkrjz
+104m        Normal    ScalingReplicaSet              deployment/grafana                            Scaled up replica set grafana-844964fdf5 from 0 to 1
+104m        Normal    SuccessfulCreate               replicaset/grafana-844964fdf5                 Created pod: grafana-844964fdf5-djw5h
+104m        Normal    ScalingReplicaSet              deployment/kb                                 Scaled up replica set kb-6fbd497776 from 0 to 1
+104m        Normal    ScalingReplicaSet              deployment/ideation                           Scaled up replica set ideation-7ddc94bb5b from 0 to 1
+104m        Normal    ScalingReplicaSet              deployment/critic                             Scaled up replica set critic-5d57cffd47 from 0 to 1
+104m        Normal    Scheduled                      pod/grafana-844964fdf5-djw5h                  Successfully assigned idea-validator/grafana-844964fdf5-djw5h to minikube
+104m        Normal    Scheduled                      pod/gateway-5f5878747d-qks7x                  Successfully assigned idea-validator/gateway-5f5878747d-qks7x to minikube
+104m        Normal    Scheduled                      pod/analyst-654fff66cd-phw5h                  Successfully assigned idea-validator/analyst-654fff66cd-phw5h to minikube
+104m        Normal    Scheduled                      pod/agentops-5bf79d8476-g27s9                 Successfully assigned idea-validator/agentops-5bf79d8476-g27s9 to minikube
+104m        Normal    SuccessfulCreate               replicaset/agentops-5bf79d8476                Created pod: agentops-5bf79d8476-g27s9
+104m        Normal    ScalingReplicaSet              deployment/agentops                           Scaled up replica set agentops-5bf79d8476 from 0 to 1
+104m        Normal    SuccessfulCreate               replicaset/analyst-654fff66cd                 Created pod: analyst-654fff66cd-phw5h
+104m        Normal    Scheduled                      pod/critic-5d57cffd47-zkrjz                   Successfully assigned idea-validator/critic-5d57cffd47-zkrjz to minikube
+104m        Normal    ScalingReplicaSet              deployment/analyst                            Scaled up replica set analyst-654fff66cd from 0 to 1
+104m        Normal    ScalingReplicaSet              deployment/orchestrator                       Scaled up replica set orchestrator-6978b9d67 from 0 to 1
+104m        Normal    Scheduled                      pod/kb-6fbd497776-gwp4k                       Successfully assigned idea-validator/kb-6fbd497776-gwp4k to minikube
+104m        Normal    Scheduled                      pod/orchestrator-6978b9d67-5f7zn              Successfully assigned idea-validator/orchestrator-6978b9d67-5f7zn to minikube
+104m        Normal    SuccessfulCreate               replicaset/prometheus-588d77db86              Created pod: prometheus-588d77db86-9fdcn
+104m        Normal    SuccessfulCreate               replicaset/profile-6bb68bd978                 Created pod: profile-6bb68bd978-lphjp
+104m        Normal    SuccessfulCreate               replicaset/ideation-7ddc94bb5b                Created pod: ideation-7ddc94bb5b-tvgwj
+104m        Normal    ScalingReplicaSet              deployment/scorer                             Scaled up replica set scorer-6cb6c8f4b from 0 to 1
+104m        Normal    ScalingReplicaSet              deployment/profile                            Scaled up replica set profile-6bb68bd978 from 0 to 1
+104m        Normal    Scheduled                      pod/ideation-7ddc94bb5b-tvgwj                 Successfully assigned idea-validator/ideation-7ddc94bb5b-tvgwj to minikube
+104m        Normal    SuccessfulCreate               replicaset/orchestrator-6978b9d67             Created pod: orchestrator-6978b9d67-5f7zn
+104m        Normal    Scheduled                      pod/prometheus-588d77db86-9fdcn               Successfully assigned idea-validator/prometheus-588d77db86-9fdcn to minikube
+104m        Normal    SuccessfulCreate               replicaset/kb-6fbd497776                      Created pod: kb-6fbd497776-gwp4k
+104m        Normal    ScalingReplicaSet              deployment/prometheus                         Scaled up replica set prometheus-588d77db86 from 0 to 1
+104m        Normal    Scheduled                      pod/profile-6bb68bd978-lphjp                  Successfully assigned idea-validator/profile-6bb68bd978-lphjp to minikube
+104m        Normal    Scheduled                      pod/scorer-6cb6c8f4b-xkqmc                    Successfully assigned idea-validator/scorer-6cb6c8f4b-xkqmc to minikube
+104m        Normal    ScalingReplicaSet              deployment/validators                         Scaled up replica set validators-76c4864f86 from 0 to 1
+104m        Normal    Scheduled                      pod/scouts-767d7b46ff-vptft                   Successfully assigned idea-validator/scouts-767d7b46ff-vptft to minikube
+104m        Normal    ScalingReplicaSet              deployment/ui                                 Scaled up replica set ui-7f86f8db44 from 0 to 1
+104m        Normal    SuccessfulCreate               replicaset/ui-7f86f8db44                      Created pod: ui-7f86f8db44-74rqr
+104m        Normal    Scheduled                      pod/ui-7f86f8db44-74rqr                       Successfully assigned idea-validator/ui-7f86f8db44-74rqr to minikube
+104m        Normal    SuccessfulCreate               replicaset/scouts-767d7b46ff                  Created pod: scouts-767d7b46ff-vptft
+104m        Normal    SuccessfulCreate               replicaset/scorer-6cb6c8f4b                   Created pod: scorer-6cb6c8f4b-xkqmc
+104m        Normal    ScalingReplicaSet              deployment/scouts                             Scaled up replica set scouts-767d7b46ff from 0 to 1
+104m        Normal    ScalingReplicaSet              deployment/tools                              Scaled up replica set tools-6c47f48647 from 0 to 1
+104m        Normal    SuccessfulCreate               replicaset/tools-6c47f48647                   Created pod: tools-6c47f48647-glz25
+104m        Normal    Scheduled                      pod/tools-6c47f48647-glz25                    Successfully assigned idea-validator/tools-6c47f48647-glz25 to minikube
+104m        Normal    ScalingReplicaSet              deployment/verdict                            Scaled up replica set verdict-695c4596b7 from 0 to 1
+104m        Normal    Scheduled                      pod/validators-76c4864f86-f27bs               Successfully assigned idea-validator/validators-76c4864f86-f27bs to minikube
+104m        Normal    SuccessfulCreate               replicaset/validators-76c4864f86              Created pod: validators-76c4864f86-f27bs
+104m        Normal    SuccessfulCreate               replicaset/verdict-695c4596b7                 Created pod: verdict-695c4596b7-pn4hj
+104m        Normal    Scheduled                      pod/verdict-695c4596b7-pn4hj                  Successfully assigned idea-validator/verdict-695c4596b7-pn4hj to minikube
+104m        Normal    Pulling                        pod/ideation-7ddc94bb5b-tvgwj                 Pulling image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulling                        pod/kb-6fbd497776-gwp4k                       Pulling image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulled                         pod/profile-6bb68bd978-lphjp                  Container image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b" already present on machine and can be accessed by the pod
+104m        Normal    Created                        pod/profile-6bb68bd978-lphjp                  Container created
+104m        Normal    Pulling                        pod/orchestrator-6978b9d67-5f7zn              Pulling image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Started                        pod/profile-6bb68bd978-lphjp                  Container started
+104m        Normal    Pulling                        pod/scorer-6cb6c8f4b-xkqmc                    Pulling image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulling                        pod/scouts-767d7b46ff-vptft                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulling                        pod/ui-7f86f8db44-74rqr                       Pulling image "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulling                        pod/agentops-5bf79d8476-g27s9                 Pulling image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulling                        pod/critic-5d57cffd47-zkrjz                   Pulling image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulling                        pod/analyst-654fff66cd-phw5h                  Pulling image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b"
+104m        Normal    Pulled                         pod/prometheus-588d77db86-9fdcn               Container image "prom/prometheus:v3.16.0" already present on machine and can be accessed by the pod
+104m        Normal    Created                        pod/prometheus-588d77db86-9fdcn               Container created
+103m        Normal    Started                        pod/prometheus-588d77db86-9fdcn               Container started
+103m        Normal    Pulling                        pod/verdict-695c4596b7-pn4hj                  Pulling image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b"
+103m        Warning   Unhealthy                      pod/prometheus-588d77db86-9fdcn               Readiness probe failed: Get "http://10.244.120.100:9090/-/ready": dial tcp 10.244.120.100:9090: connect: connection refused
+103m        Normal    Pulling                        pod/gateway-5f5878747d-qks7x                  Pulling image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b"
+103m        Normal    Pulling                        pod/tools-6c47f48647-glz25                    Pulling image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b"
+103m        Normal    Pulling                        pod/validators-76c4864f86-f27bs               Pulling image "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b"
+103m        Normal    Pulled                         pod/profile-6bb68bd978-lphjp                  Container image "ghcr.io/aimwnoaim/ideagenerator-profile:0312aafd5e56b73f7e76d25e28a284209b53263b" already present on machine and can be accessed by the pod
+103m        Normal    Started                        pod/profile-6bb68bd978-lphjp                  Container started
+103m        Normal    Created                        pod/profile-6bb68bd978-lphjp                  Container created
+103m        Normal    SuccessfulDelete               replicaset/prometheus-75f9c9695b              Deleted pod: prometheus-75f9c9695b-cnm2r
+103m        Normal    Killing                        pod/prometheus-75f9c9695b-cnm2r               Stopping container prometheus
+103m        Normal    ScalingReplicaSet              deployment/prometheus                         Scaled down replica set prometheus-75f9c9695b from 1 to 0
+103m        Warning   Unhealthy                      pod/prometheus-75f9c9695b-cnm2r               Readiness probe failed: HTTP probe failed with statuscode: 503
+103m        Normal    Killing                        pod/profile-c784f46f8-v7qmd                   Stopping container profile
+103m        Normal    ScalingReplicaSet              deployment/profile                            Scaled down replica set profile-c784f46f8 from 1 to 0
+103m        Normal    SuccessfulDelete               replicaset/profile-c784f46f8                  Deleted pod: profile-c784f46f8-v7qmd
+102m        Warning   FailedGetResourceMetric        horizontalpodautoscaler/gateway               failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+100m        Warning   FailedMount                    pod/grafana-844964fdf5-djw5h                  MountVolume.SetUp failed for volume "dashboard" : configmap "idea-validator-dashboard" not found
+100m        Warning   FailedMount                    pod/grafana-76854b6d49-m6szb                  MountVolume.SetUp failed for volume "dashboard" : configmap "idea-validator-dashboard" not found
+99m         Normal    Scheduled                      pod/analyst-b9958c9dc-9nz8z                   Successfully assigned idea-validator/analyst-b9958c9dc-9nz8z to minikube
+99m         Normal    ScalingReplicaSet              deployment/analyst                            Scaled down replica set analyst-db9f66988 from 1 to 0
+99m         Normal    SuccessfulDelete               replicaset/critic-6949956945                  Deleted pod: critic-6949956945-l5ktc
+99m         Normal    SuccessfulDelete               replicaset/agentops-6875d98c9b                Deleted pod: agentops-6875d98c9b-66g67
+99m         Normal    ScalingReplicaSet              deployment/agentops                           Scaled down replica set agentops-6875d98c9b from 1 to 0
+99m         Normal    SuccessfulCreate               replicaset/analyst-b9958c9dc                  Created pod: analyst-b9958c9dc-9nz8z
+99m         Normal    SuccessfulDelete               replicaset/analyst-db9f66988                  Deleted pod: analyst-db9f66988-r6kdz
+99m         Normal    SuccessfulCreate               replicaset/agentops-568c6c5df5                Created pod: agentops-568c6c5df5-r2cck
+99m         Normal    ScalingReplicaSet              deployment/agentops                           Scaled up replica set agentops-568c6c5df5 from 0 to 1
+99m         Normal    ScalingReplicaSet              deployment/critic                             Scaled down replica set critic-6949956945 from 1 to 0
+99m         Normal    Scheduled                      pod/agentops-568c6c5df5-r2cck                 Successfully assigned idea-validator/agentops-568c6c5df5-r2cck to minikube
+99m         Normal    ScalingReplicaSet              deployment/analyst                            Scaled up replica set analyst-b9958c9dc from 0 to 1
+99m         Normal    SuccessfulCreate               replicaset/critic-795dbf4db4                  Created pod: critic-795dbf4db4-66xpl
+99m         Normal    ScalingReplicaSet              deployment/critic                             Scaled up replica set critic-795dbf4db4 from 0 to 1
+99m         Normal    SuccessfulDelete               replicaset/kb-7d69898464                      Deleted pod: kb-7d69898464-2xx25
+99m         Normal    ScalingReplicaSet              deployment/ideation                           Scaled up replica set ideation-7bd8cbcfb7 from 0 to 1
+99m         Normal    ScalingReplicaSet              deployment/gateway                            Scaled down replica set gateway-578b6f4dc6 from 2 to 1
+99m         Normal    ScalingReplicaSet              deployment/profile                            Scaled up replica set profile-5cb5cc48b from 0 to 1
+99m         Normal    Scheduled                      pod/ideation-7bd8cbcfb7-bwccr                 Successfully assigned idea-validator/ideation-7bd8cbcfb7-bwccr to minikube
+99m         Normal    SuccessfulDelete               replicaset/ideation-5c77844cb4                Deleted pod: ideation-5c77844cb4-pj29d
+99m         Normal    ScalingReplicaSet              deployment/kb                                 Scaled down replica set kb-7d69898464 from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/ideation                           Scaled down replica set ideation-5c77844cb4 from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/gateway                            Scaled up replica set gateway-64848f6fb7 from 0 to 1
+99m         Normal    SuccessfulCreate               replicaset/ideation-7bd8cbcfb7                Created pod: ideation-7bd8cbcfb7-bwccr
+99m         Normal    Scheduled                      pod/critic-795dbf4db4-66xpl                   Successfully assigned idea-validator/critic-795dbf4db4-66xpl to minikube
+99m         Normal    Scheduled                      pod/gateway-64848f6fb7-fdbqw                  Successfully assigned idea-validator/gateway-64848f6fb7-fdbqw to minikube
+99m         Normal    ScalingReplicaSet              deployment/kb                                 Scaled up replica set kb-7864c64d5c from 0 to 1
+99m         Normal    SuccessfulCreate               replicaset/gateway-64848f6fb7                 Created pod: gateway-64848f6fb7-fdbqw
+99m         Normal    SuccessfulDelete               replicaset/gateway-578b6f4dc6                 Deleted pod: gateway-578b6f4dc6-x2dnm
+99m         Normal    SuccessfulCreate               replicaset/orchestrator-6d947c8658            Created pod: orchestrator-6d947c8658-lzgxs
+99m         Normal    SuccessfulCreate               replicaset/kb-7864c64d5c                      Created pod: kb-7864c64d5c-ljsnj
+99m         Normal    ScalingReplicaSet              deployment/scorer                             Scaled down replica set scorer-6d6c688648 from 1 to 0
+99m         Normal    Scheduled                      pod/profile-5cb5cc48b-jtwpj                   Successfully assigned idea-validator/profile-5cb5cc48b-jtwpj to minikube
+99m         Normal    SuccessfulDelete               replicaset/orchestrator-54cd4bf95c            Deleted pod: orchestrator-54cd4bf95c-l7sl9
+99m         Normal    Scheduled                      pod/kb-7864c64d5c-ljsnj                       Successfully assigned idea-validator/kb-7864c64d5c-ljsnj to minikube
+99m         Normal    SuccessfulCreate               replicaset/profile-5cb5cc48b                  Created pod: profile-5cb5cc48b-jtwpj
+99m         Normal    ScalingReplicaSet              deployment/orchestrator                       Scaled up replica set orchestrator-6d947c8658 from 0 to 1
+99m         Normal    ScalingReplicaSet              deployment/orchestrator                       Scaled down replica set orchestrator-54cd4bf95c from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/scorer                             Scaled up replica set scorer-5f547db589 from 0 to 1
+99m         Normal    ScalingReplicaSet              deployment/ui                                 Scaled down replica set ui-75d58799db from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/scouts                             Scaled down replica set scouts-76d8db7bdc from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/tools                              Scaled down replica set tools-56fd97d6bf from 1 to 0
+99m         Normal    Scheduled                      pod/orchestrator-6d947c8658-lzgxs             Successfully assigned idea-validator/orchestrator-6d947c8658-lzgxs to minikube
+99m         Normal    SuccessfulDelete               replicaset/tools-56fd97d6bf                   Deleted pod: tools-56fd97d6bf-tz9vn
+99m         Normal    SuccessfulDelete               replicaset/ui-75d58799db                      Deleted pod: ui-75d58799db-n7pl2
+99m         Normal    SuccessfulDelete               replicaset/scorer-6d6c688648                  Deleted pod: scorer-6d6c688648-zsmd5
+99m         Normal    SuccessfulDelete               replicaset/scouts-76d8db7bdc                  Deleted pod: scouts-76d8db7bdc-lsrzb
+99m         Normal    SuccessfulCreate               replicaset/validators-56b8d855b5              Created pod: validators-56b8d855b5-lptqs
+99m         Normal    Scheduled                      pod/scorer-5f547db589-b8lrn                   Successfully assigned idea-validator/scorer-5f547db589-b8lrn to minikube
+99m         Normal    SuccessfulDelete               replicaset/verdict-5f56ddb7                   Deleted pod: verdict-5f56ddb7-zth86
+99m         Normal    SuccessfulCreate               replicaset/scorer-5f547db589                  Created pod: scorer-5f547db589-b8lrn
+99m         Normal    SuccessfulDelete               replicaset/validators-7688fdf894              Deleted pod: validators-7688fdf894-ch42p
+99m         Normal    ScalingReplicaSet              deployment/scouts                             Scaled up replica set scouts-c57f958d from 0 to 1
+99m         Normal    ScalingReplicaSet              deployment/verdict                            Scaled down replica set verdict-5f56ddb7 from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/tools                              Scaled up replica set tools-67bcbc7676 from 0 to 1
+99m         Normal    SuccessfulCreate               replicaset/ui-7f888f8dff                      Created pod: ui-7f888f8dff-8qjdq
+99m         Normal    Scheduled                      pod/validators-56b8d855b5-lptqs               Successfully assigned idea-validator/validators-56b8d855b5-lptqs to minikube
+99m         Normal    ScalingReplicaSet              deployment/ui                                 Scaled up replica set ui-7f888f8dff from 0 to 1
+99m         Normal    SuccessfulCreate               replicaset/tools-67bcbc7676                   Created pod: tools-67bcbc7676-hgp84
+99m         Normal    Scheduled                      pod/tools-67bcbc7676-hgp84                    Successfully assigned idea-validator/tools-67bcbc7676-hgp84 to minikube
+99m         Normal    ScalingReplicaSet              deployment/validators                         Scaled up replica set validators-56b8d855b5 from 0 to 1
+99m         Normal    Scheduled                      pod/ui-7f888f8dff-8qjdq                       Successfully assigned idea-validator/ui-7f888f8dff-8qjdq to minikube
+99m         Normal    ScalingReplicaSet              deployment/validators                         Scaled down replica set validators-7688fdf894 from 1 to 0
+99m         Normal    Scheduled                      pod/scouts-c57f958d-stvwp                     Successfully assigned idea-validator/scouts-c57f958d-stvwp to minikube
+99m         Normal    SuccessfulCreate               replicaset/scouts-c57f958d                    Created pod: scouts-c57f958d-stvwp
+99m         Normal    ScalingReplicaSet              deployment/verdict                            Scaled up replica set verdict-66b76c98f6 from 0 to 1
+99m         Normal    Pulled                         pod/agentops-568c6c5df5-r2cck                 Container image "ghcr.io/aimwnoaim/ideagenerator-agentops:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Pulled                         pod/analyst-b9958c9dc-9nz8z                   Container image "ghcr.io/aimwnoaim/ideagenerator-analyst:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Scheduled                      pod/verdict-66b76c98f6-9c78g                  Successfully assigned idea-validator/verdict-66b76c98f6-9c78g to minikube
+99m         Normal    SuccessfulCreate               replicaset/verdict-66b76c98f6                 Created pod: verdict-66b76c98f6-9c78g
+99m         Normal    Created                        pod/agentops-568c6c5df5-r2cck                 Container created
+99m         Normal    Pulled                         pod/critic-795dbf4db4-66xpl                   Container image "ghcr.io/aimwnoaim/ideagenerator-critic:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Started                        pod/agentops-568c6c5df5-r2cck                 Container started
+99m         Normal    Created                        pod/analyst-b9958c9dc-9nz8z                   Container created
+99m         Normal    Started                        pod/analyst-b9958c9dc-9nz8z                   Container started
+99m         Normal    Created                        pod/critic-795dbf4db4-66xpl                   Container created
+99m         Normal    Started                        pod/critic-795dbf4db4-66xpl                   Container started
+99m         Normal    Created                        pod/ideation-7bd8cbcfb7-bwccr                 Container created
+99m         Normal    Pulled                         pod/gateway-64848f6fb7-fdbqw                  Container image "ghcr.io/aimwnoaim/ideagenerator-gateway:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Pulled                         pod/ideation-7bd8cbcfb7-bwccr                 Container image "ghcr.io/aimwnoaim/ideagenerator-ideation:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Created                        pod/gateway-64848f6fb7-fdbqw                  Container created
+99m         Normal    Pulled                         pod/profile-5cb5cc48b-jtwpj                   Container image "ghcr.io/aimwnoaim/ideagenerator-profile:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Started                        pod/ideation-7bd8cbcfb7-bwccr                 Container started
+99m         Normal    Pulled                         pod/kb-7864c64d5c-ljsnj                       Container image "ghcr.io/aimwnoaim/ideagenerator-kb:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Started                        pod/gateway-64848f6fb7-fdbqw                  Container started
+99m         Normal    Created                        pod/kb-7864c64d5c-ljsnj                       Container created
+99m         Normal    Pulled                         pod/orchestrator-6d947c8658-lzgxs             Container image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Created                        pod/profile-5cb5cc48b-jtwpj                   Container created
+99m         Normal    Created                        pod/orchestrator-6d947c8658-lzgxs             Container created
+99m         Normal    Started                        pod/kb-7864c64d5c-ljsnj                       Container started
+99m         Normal    Started                        pod/profile-5cb5cc48b-jtwpj                   Container started
+99m         Normal    Pulled                         pod/scorer-5f547db589-b8lrn                   Container image "ghcr.io/aimwnoaim/ideagenerator-scorer:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    SuccessfulCreate               cronjob/scout-producthunt                     Created job scout-producthunt-29942550
+99m         Normal    Started                        pod/orchestrator-6d947c8658-lzgxs             Container started
+99m         Normal    Pulled                         pod/tools-67bcbc7676-hgp84                    Container image "ghcr.io/aimwnoaim/ideagenerator-tools:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Scheduled                      pod/scout-producthunt-29942550-st4lc          Successfully assigned idea-validator/scout-producthunt-29942550-st4lc to minikube
+99m         Normal    SuccessfulCreate               job/scout-producthunt-29942550                Created pod: scout-producthunt-29942550-st4lc
+99m         Normal    Created                        pod/scorer-5f547db589-b8lrn                   Container created
+99m         Warning   Unhealthy                      pod/ideation-7bd8cbcfb7-bwccr                 Readiness probe failed: Get "http://10.244.120.110:8000/ready": dial tcp 10.244.120.110:8000: connect: connection refused
+99m         Normal    Pulled                         pod/scouts-c57f958d-stvwp                     Container image "ghcr.io/aimwnoaim/ideagenerator-scouts:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Started                        pod/scorer-5f547db589-b8lrn                   Container started
+99m         Normal    Created                        pod/scouts-c57f958d-stvwp                     Container created
+99m         Warning   Unhealthy                      pod/critic-795dbf4db4-66xpl                   Readiness probe failed: Get "http://10.244.120.108:8000/ready": dial tcp 10.244.120.108:8000: connect: connection refused
+99m         Normal    Created                        pod/tools-67bcbc7676-hgp84                    Container created
+99m         Warning   Unhealthy                      pod/analyst-b9958c9dc-9nz8z                   Liveness probe failed: Get "http://10.244.120.107:8000/health": dial tcp 10.244.120.107:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/agentops-568c6c5df5-r2cck                 Liveness probe failed: Get "http://10.244.120.106:8000/health": dial tcp 10.244.120.106:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/critic-795dbf4db4-66xpl                   Liveness probe failed: Get "http://10.244.120.108:8000/health": dial tcp 10.244.120.108:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/agentops-568c6c5df5-r2cck                 Readiness probe failed: Get "http://10.244.120.106:8000/ready": dial tcp 10.244.120.106:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/analyst-b9958c9dc-9nz8z                   Readiness probe failed: Get "http://10.244.120.107:8000/ready": dial tcp 10.244.120.107:8000: connect: connection refused
+99m         Normal    Started                        pod/tools-67bcbc7676-hgp84                    Container started
+99m         Warning   Unhealthy                      pod/gateway-64848f6fb7-fdbqw                  Readiness probe failed: Get "http://10.244.120.109:8000/ready": dial tcp 10.244.120.109:8000: connect: connection refused
+99m         Normal    Started                        pod/scouts-c57f958d-stvwp                     Container started
+99m         Normal    ScalingReplicaSet              deployment/ideation                           Scaled down replica set ideation-7ddc94bb5b from 1 to 0
+99m         Normal    Created                        pod/ui-7f888f8dff-8qjdq                       Container created
+99m         Normal    SuccessfulDelete               replicaset/ideation-7ddc94bb5b                Deleted pod: ideation-7ddc94bb5b-tvgwj
+99m         Normal    Pulled                         pod/verdict-66b76c98f6-9c78g                  Container image "ghcr.io/aimwnoaim/ideagenerator-verdict:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Created                        pod/verdict-66b76c98f6-9c78g                  Container created
+99m         Normal    Pulled                         pod/ui-7f888f8dff-8qjdq                       Container image "ghcr.io/aimwnoaim/ideagenerator-ui:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Created                        pod/validators-56b8d855b5-lptqs               Container created
+99m         Normal    ScalingReplicaSet              deployment/critic                             Scaled down replica set critic-5d57cffd47 from 1 to 0
+99m         Normal    Pulled                         pod/validators-56b8d855b5-lptqs               Container image "ghcr.io/aimwnoaim/ideagenerator-validators:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    SuccessfulDelete               replicaset/critic-5d57cffd47                  Deleted pod: critic-5d57cffd47-zkrjz
+99m         Normal    Started                        pod/validators-56b8d855b5-lptqs               Container started
+99m         Normal    Started                        pod/ui-7f888f8dff-8qjdq                       Container started
+99m         Normal    Pulled                         pod/profile-5cb5cc48b-jtwpj                   Container image "ghcr.io/aimwnoaim/ideagenerator-profile:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+99m         Normal    Started                        pod/verdict-66b76c98f6-9c78g                  Container started
+99m         Normal    Created                        pod/profile-5cb5cc48b-jtwpj                   Container created
+99m         Warning   Unhealthy                      pod/agentops-568c6c5df5-r2cck                 Readiness probe failed: Get "http://10.244.120.106:8000/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+99m         Warning   Unhealthy                      pod/orchestrator-6d947c8658-lzgxs             Readiness probe failed: Get "http://10.244.120.113:8000/ready": dial tcp 10.244.120.113:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/kb-7864c64d5c-ljsnj                       Readiness probe failed: Get "http://10.244.120.112:8000/ready": dial tcp 10.244.120.112:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/tools-67bcbc7676-hgp84                    Readiness probe failed: Get "http://10.244.120.115:8000/ready": dial tcp 10.244.120.115:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/kb-7864c64d5c-ljsnj                       Liveness probe failed: Get "http://10.244.120.112:8000/health": dial tcp 10.244.120.112:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/scorer-5f547db589-b8lrn                   Liveness probe failed: Get "http://10.244.120.114:8000/health": dial tcp 10.244.120.114:8000: connect: connection refused
+99m         Normal    Started                        pod/profile-5cb5cc48b-jtwpj                   Container started
+99m         Normal    SuccessfulDelete               replicaset/agentops-5bf79d8476                Deleted pod: agentops-5bf79d8476-g27s9
+99m         Normal    ScalingReplicaSet              deployment/agentops                           Scaled down replica set agentops-5bf79d8476 from 1 to 0
+99m         Warning   Unhealthy                      pod/scorer-5f547db589-b8lrn                   Readiness probe failed: Get "http://10.244.120.114:8000/ready": dial tcp 10.244.120.114:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/verdict-66b76c98f6-9c78g                  Readiness probe failed: Get "http://10.244.120.118:8000/ready": dial tcp 10.244.120.118:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/tools-67bcbc7676-hgp84                    Liveness probe failed: Get "http://10.244.120.115:8000/health": dial tcp 10.244.120.115:8000: connect: connection refused
+99m         Normal    ScalingReplicaSet              deployment/analyst                            Scaled down replica set analyst-654fff66cd from 1 to 0
+99m         Warning   Unhealthy                      pod/scouts-c57f958d-stvwp                     Liveness probe failed: Get "http://10.244.120.116:8000/health": dial tcp 10.244.120.116:8000: connect: connection refused
+99m         Warning   Unhealthy                      pod/scouts-c57f958d-stvwp                     Readiness probe failed: Get "http://10.244.120.116:8000/ready": dial tcp 10.244.120.116:8000: connect: connection refused
+99m         Normal    SuccessfulDelete               replicaset/analyst-654fff66cd                 Deleted pod: analyst-654fff66cd-phw5h
+99m         Normal    ScalingReplicaSet              deployment/orchestrator                       Scaled down replica set orchestrator-6978b9d67 from 1 to 0
+99m         Normal    SuccessfulDelete               replicaset/orchestrator-6978b9d67             Deleted pod: orchestrator-6978b9d67-5f7zn
+99m         Normal    SuccessfulDelete               replicaset/ui-7f86f8db44                      Deleted pod: ui-7f86f8db44-74rqr
+99m         Normal    ScalingReplicaSet              deployment/ui                                 Scaled down replica set ui-7f86f8db44 from 1 to 0
+99m         Warning   Unhealthy                      pod/validators-56b8d855b5-lptqs               Readiness probe failed: Get "http://10.244.120.119:8000/ready": dial tcp 10.244.120.119:8000: connect: connection refused
+99m         Normal    ScalingReplicaSet              deployment/scorer                             Scaled down replica set scorer-6cb6c8f4b from 1 to 0
+99m         Normal    SuccessfulDelete               replicaset/scorer-6cb6c8f4b                   Deleted pod: scorer-6cb6c8f4b-xkqmc
+99m         Normal    SuccessfulDelete               replicaset/verdict-695c4596b7                 Deleted pod: verdict-695c4596b7-pn4hj
+99m         Warning   Unhealthy                      pod/profile-5cb5cc48b-jtwpj                   Readiness probe failed: Get "http://10.244.120.111:8000/ready": dial tcp 10.244.120.111:8000: connect: connection refused
+99m         Normal    ScalingReplicaSet              deployment/verdict                            Scaled down replica set verdict-695c4596b7 from 1 to 0
+99m         Normal    ScalingReplicaSet              deployment/validators                         Scaled down replica set validators-76c4864f86 from 1 to 0
+99m         Normal    SuccessfulDelete               replicaset/validators-76c4864f86              Deleted pod: validators-76c4864f86-f27bs
+98m         Normal    Killing                        pod/profile-6bb68bd978-lphjp                  Stopping container profile
+98m         Normal    SuccessfulDelete               replicaset/profile-6bb68bd978                 Deleted pod: profile-6bb68bd978-lphjp
+98m         Normal    ScalingReplicaSet              deployment/profile                            Scaled down replica set profile-6bb68bd978 from 1 to 0
+98m         Warning   Unhealthy                      pod/profile-6bb68bd978-lphjp                  Readiness probe failed: Get "http://10.244.120.91:8000/ready": dial tcp 10.244.120.91:8000: connect: connection refused
+97m         Normal    Pulling                        pod/grafana-844964fdf5-djw5h                  Pulling image "grafana/grafana:13.3.0"
+97m         Normal    Pulling                        pod/grafana-76854b6d49-m6szb                  Pulling image "grafana/grafana:13.3.0"
+97m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/gateway               failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+95m         Warning   Unhealthy                      pod/analyst-b9958c9dc-9nz8z                   Readiness probe failed: Get "http://10.244.120.107:8000/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+94m         Warning   Unhealthy                      pod/gateway-64848f6fb7-fdbqw                  Readiness probe failed: Get "http://10.244.120.109:8000/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+94m         Warning   Unhealthy                      pod/kb-7864c64d5c-ljsnj                       Readiness probe failed: Get "http://10.244.120.112:8000/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+94m         Warning   Unhealthy                      pod/tools-67bcbc7676-hgp84                    Readiness probe failed: Get "http://10.244.120.115:8000/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+94m         Warning   Unhealthy                      pod/scouts-c57f958d-stvwp                     Readiness probe failed: Get "http://10.244.120.116:8000/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+93m         Warning   BackOff                        pod/scout-producthunt-29942550-st4lc          Back-off restarting failed container scout in pod scout-producthunt-29942550-st4lc_idea-validator(9cf005fb-8c6c-481d-9e7c-9e30b6512aa7)
+93m         Normal    Started                        pod/scout-producthunt-29942550-st4lc          Container started
+93m         Normal    Pulled                         pod/scout-producthunt-29942550-st4lc          Container image "ghcr.io/aimwnoaim/ideagenerator-scouts:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+93m         Normal    Created                        pod/scout-producthunt-29942550-st4lc          Container created
+93m         Normal    SuccessfulDelete               job/scout-producthunt-29942550                Deleted pod: scout-producthunt-29942550-st4lc
+93m         Normal    Killing                        pod/scout-producthunt-29942550-st4lc          Stopping container scout
+93m         Normal    SawCompletedJob                cronjob/scout-producthunt                     Saw completed job: scout-producthunt-29942550, condition: Failed
+93m         Warning   BackoffLimitExceeded           job/scout-producthunt-29942550                Job has reached the specified backoff limit
+92m         Warning   Unhealthy                      pod/postgres-0                                Liveness probe failed: command timed out: "sh -c pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"" timed out after 1s
+92m         Warning   Unhealthy                      pod/agentops-568c6c5df5-r2cck                 Liveness probe failed: Get "http://10.244.120.106:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+92m         Normal    Pulled                         pod/ollama-0                                  Successfully pulled image "ollama/ollama:0.40.19" in 17m37.788s (19m29.591s including waiting). Image size: 3434975454 bytes.
+92m         Normal    Created                        pod/redis-0                                   Container created
+92m         Normal    Pulled                         pod/redis-0                                   Successfully pulled image "redis:7.4.12-alpine3.22" in 10.58s (19m40.064s including waiting). Image size: 16432706 bytes.
+92m         Warning   Failed                         pod/ui-75d58799db-n7pl2                       Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/ui-75d58799db-n7pl2                       Error: ErrImagePull
+92m         Normal    Started                        pod/redis-0                                   Container started
+92m         Warning   Failed                         pod/validators-7688fdf894-ch42p               Error: ErrImagePull
+92m         Warning   Failed                         pod/validators-7688fdf894-ch42p               Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Normal    Pulled                         pod/scorer-model-0                            Successfully pulled image "ollama/ollama:0.40.19" in 1.485s (19m43.392s including waiting). Image size: 3434975454 bytes.
+92m         Normal    SuccessfulDelete               replicaset/kb-6fbd497776                      Deleted pod: kb-6fbd497776-gwp4k
+92m         Normal    SuccessfulDelete               replicaset/scouts-767d7b46ff                  Deleted pod: scouts-767d7b46ff-vptft
+92m         Normal    ScalingReplicaSet              deployment/scouts                             Scaled down replica set scouts-767d7b46ff from 1 to 0
+92m         Warning   Failed                         pod/ideation-5c77844cb4-pj29d                 Error: ErrImagePull
+92m         Warning   Failed                         pod/ideation-5c77844cb4-pj29d                 Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Normal    ScalingReplicaSet              deployment/kb                                 Scaled down replica set kb-6fbd497776 from 1 to 0
+92m         Normal    ScalingReplicaSet              deployment/gateway                            Scaled up replica set gateway-64848f6fb7 from 1 to 2
+92m         Normal    SuccessfulCreate               replicaset/gateway-64848f6fb7                 Created pod: gateway-64848f6fb7-n7txm
+92m         Normal    SuccessfulDelete               replicaset/gateway-578b6f4dc6                 Deleted pod: gateway-578b6f4dc6-4cgxn
+92m         Normal    SuccessfulDelete               replicaset/tools-6c47f48647                   Deleted pod: tools-6c47f48647-glz25
+92m         Normal    Scheduled                      pod/gateway-64848f6fb7-n7txm                  Successfully assigned idea-validator/gateway-64848f6fb7-n7txm to minikube
+92m         Normal    ScalingReplicaSet              deployment/gateway                            Scaled down replica set gateway-578b6f4dc6 from 1 to 0
+92m         Warning   Failed                         pod/scorer-6d6c688648-zsmd5                   Error: ErrImagePull
+92m         Warning   Failed                         pod/scorer-6d6c688648-zsmd5                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Normal    ScalingReplicaSet              deployment/tools                              Scaled down replica set tools-6c47f48647 from 1 to 0
+92m         Normal    Created                        pod/gateway-64848f6fb7-n7txm                  Container created
+92m         Normal    Pulled                         pod/gateway-64848f6fb7-n7txm                  Container image "ghcr.io/aimwnoaim/ideagenerator-gateway:bac52c0b417020f4ce9fffb0ca151051d591b3c9" already present on machine and can be accessed by the pod
+92m         Warning   Failed                         pod/gateway-578b6f4dc6-x2dnm                  Error: ErrImagePull
+92m         Normal    Started                        pod/gateway-64848f6fb7-n7txm                  Container started
+92m         Warning   Failed                         pod/gateway-578b6f4dc6-x2dnm                  Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/kb-7d69898464-2xx25                       Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/kb-7d69898464-2xx25                       Error: ErrImagePull
+92m         Warning   Failed                         pod/critic-6949956945-l5ktc                   Error: ErrImagePull
+92m         Warning   Failed                         pod/critic-6949956945-l5ktc                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/gateway-578b6f4dc6-4cgxn                  Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/gateway-578b6f4dc6-4cgxn                  Error: ErrImagePull
+92m         Warning   Failed                         pod/orchestrator-54cd4bf95c-l7sl9             Error: ErrImagePull
+92m         Warning   Failed                         pod/orchestrator-54cd4bf95c-l7sl9             Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/analyst-db9f66988-r6kdz                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/analyst-db9f66988-r6kdz                   Error: ErrImagePull
+92m         Normal    SuccessfulDelete               replicaset/gateway-5f5878747d                 Deleted pod: gateway-5f5878747d-qks7x
+92m         Normal    ScalingReplicaSet              deployment/gateway                            Scaled down replica set gateway-5f5878747d from 1 to 0
+92m         Warning   Failed                         pod/agentops-6875d98c9b-66g67                 Error: ErrImagePull
+92m         Warning   Failed                         pod/agentops-6875d98c9b-66g67                 Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/verdict-5f56ddb7-zth86                    Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/verdict-5f56ddb7-zth86                    Error: ErrImagePull
+92m         Warning   Failed                         pod/scouts-76d8db7bdc-lsrzb                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/scouts-76d8db7bdc-lsrzb                   Error: ErrImagePull
+92m         Warning   Failed                         pod/tools-56fd97d6bf-tz9vn                    Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/tools-56fd97d6bf-tz9vn                    Error: ErrImagePull
+92m         Warning   Failed                         pod/ideation-7ddc94bb5b-tvgwj                 Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-ideation:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/ideation-7ddc94bb5b-tvgwj                 Error: ErrImagePull
+92m         Warning   Failed                         pod/kb-6fbd497776-gwp4k                       Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-kb:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/kb-6fbd497776-gwp4k                       Error: ErrImagePull
+92m         Warning   Failed                         pod/orchestrator-6978b9d67-5f7zn              Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-orchestrator:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/orchestrator-6978b9d67-5f7zn              Error: ErrImagePull
+92m         Warning   Failed                         pod/scouts-767d7b46ff-vptft                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-scouts:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/scouts-767d7b46ff-vptft                   Error: ErrImagePull
+92m         Warning   Failed                         pod/scorer-6cb6c8f4b-xkqmc                    Error: ErrImagePull
+92m         Warning   Failed                         pod/scorer-6cb6c8f4b-xkqmc                    Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-scorer:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/ui-7f86f8db44-74rqr                       Error: ErrImagePull
+92m         Warning   Failed                         pod/ui-7f86f8db44-74rqr                       Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-ui:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/agentops-5bf79d8476-g27s9                 Error: ErrImagePull
+92m         Warning   Failed                         pod/agentops-5bf79d8476-g27s9                 Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-agentops:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/critic-5d57cffd47-zkrjz                   Error: ErrImagePull
+92m         Warning   Failed                         pod/critic-5d57cffd47-zkrjz                   Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-critic:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/analyst-654fff66cd-phw5h                  Error: ErrImagePull
+92m         Warning   Failed                         pod/analyst-654fff66cd-phw5h                  Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-analyst:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/verdict-695c4596b7-pn4hj                  Error: ErrImagePull
+92m         Warning   Failed                         pod/verdict-695c4596b7-pn4hj                  Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-verdict:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/tools-6c47f48647-glz25                    Error: ErrImagePull
+92m         Warning   Failed                         pod/tools-6c47f48647-glz25                    Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-tools:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/gateway-5f5878747d-qks7x                  Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-gateway:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/gateway-5f5878747d-qks7x                  Error: ErrImagePull
+92m         Warning   Failed                         pod/validators-76c4864f86-f27bs               Failed to pull image "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b": failed to resolve reference "ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b": ghcr.io/aimwnoaim/ideagenerator-validators:0312aafd5e56b73f7e76d25e28a284209b53263b: not found
+92m         Warning   Failed                         pod/validators-76c4864f86-f27bs               Error: ErrImagePull
+97s         Warning   FailedGetScale                 horizontalpodautoscaler/gateway               Unauthorized
+76s         Warning   Unhealthy                      pod/postgres-0                                Readiness probe failed: command timed out: "sh -c pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"" timed out after 1s
+70s         Normal    Pulled                         pod/ollama-0                                  Container image "ollama/ollama:0.40.19" already present on machine and can be accessed by the pod
+70s         Normal    Pulled                         pod/scorer-model-0                            Container image "ollama/ollama:0.40.19" already present on machine and can be accessed by the pod
+67s         Normal    Created                        pod/scorer-model-0                            Container created
+67s         Normal    Started                        pod/ollama-0                                  Container started
+67s         Normal    Created                        pod/ollama-0                                  Container created
+67s         Normal    Started                        pod/scorer-model-0                            Container started
+54s         Warning   BackOff                        pod/ollama-0                                  Back-off restarting failed container ollama in pod ollama-0_idea-validator(4db52123-1685-49c6-a999-b3e2ebf41ab1)
+53s         Warning   BackOff                        pod/scorer-model-0                            Back-off restarting failed container ollama in pod scorer-model-0_idea-validator(2217f0d4-eaae-4e3b-b43d-ffbc79774d11)
+25s         Normal    Pulled                         pod/grafana-844964fdf5-djw5h                  Successfully pulled image "grafana/grafana:13.3.0" in 2m54.752s (8m51.893s including waiting). Image size: 503110442 bytes.
+25s         Normal    Created                        pod/grafana-844964fdf5-djw5h                  Container created
+24s         Warning   FailedToUpdateEndpointSlices   service/grafana                               Error updating Endpoint Slices for Service idea-validator/grafana: failed to update grafana-652zc EndpointSlice for Service idea-validator/grafana: Unauthorized
+24s         Normal    Started                        pod/grafana-844964fdf5-djw5h                  Container started
+24s         Warning   FailedToUpdateEndpoint         endpoints/grafana                             Failed to update endpoint idea-validator/grafana: Unauthorized
+23s         Normal    Started                        pod/grafana-76854b6d49-m6szb                  Container started
+23s         Normal    Created                        pod/grafana-76854b6d49-m6szb                  Container created
+23s         Normal    Pulled                         pod/grafana-76854b6d49-m6szb                  Successfully pulled image "grafana/grafana:13.3.0" in 1.635s (8m51.252s including waiting). Image size: 503110442 bytes.
+8s          Warning   Unhealthy                      pod/grafana-844964fdf5-djw5h                  Liveness probe failed: Get "http://10.244.120.121:3000/api/health": dial tcp 10.244.120.121:3000: connect: connection refused
+5s          Warning   Unhealthy                      pod/grafana-76854b6d49-m6szb                  Liveness probe failed: Get "http://10.244.120.122:3000/api/health": dial tcp 10.244.120.122:3000: connect: connection refused
+2s          Warning   Unhealthy                      pod/grafana-76854b6d49-m6szb                  Readiness probe failed: Get "http://10.244.120.122:3000/api/health": dial tcp 10.244.120.122:3000: connect: connection refused
+2s          Warning   Unhealthy                      pod/grafana-844964fdf5-djw5h                  Readiness probe failed: Get "http://10.244.120.121:3000/api/health": dial tcp 10.244.120.121:3000: connect: connection refused

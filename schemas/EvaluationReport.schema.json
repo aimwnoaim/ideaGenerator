@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "accuracy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Accuracy",
+      "type": "number"
+    },
+    "baseline_accuracy": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Accuracy"
+    },
+    "confusion_matrix": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "title": "Confusion Matrix",
+      "type": "object"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "dataset_sha256": {
+      "title": "Dataset Sha256",
+      "type": "string"
+    },
+    "regressed": {
+      "title": "Regressed",
+      "type": "boolean"
+    },
+    "regression_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Regression Reasons",
+      "type": "array"
+    },
+    "sample_count": {
+      "minimum": 0,
+      "title": "Sample Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dataset_sha256",
+    "sample_count",
+    "accuracy",
+    "confusion_matrix",
+    "regressed"
+  ],
+  "title": "EvaluationReport",
+  "type": "object"
+}

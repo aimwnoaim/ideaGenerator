@@ -1,3 +1,10 @@
+Merge order: PR #10 -> PR #12 -> feat/orchestrator-partial-runs -> feat/gateway-ui-complete; no new PRs opened per instruction. Head bac52c0 pushed.
+M3 Discover now retrieves niche evidence, calls M8 generation, validates candidates through M9/M11 using the saved profile, and reports empty/failure states; M8 calls local Ollama with fail-closed JSON parsing. Final local suites: Python 112 passed, 2 skipped; UI 11 passed; UI typecheck/build and targeted Ruff passed. Live cluster verification remains unavailable from the attached terminal. Scheduled ingestion handled 20 GitHub and 20 Product Hunt cards, all duplicates (0 added); manual retry fails, and card/source targets remain unmet.
+P1 Compose Discover/Validate verified; P2 focused tests and live M3 kill/resume match-control verified; metrics dashboard added.
+Final suites once: Linux pytest 104 passed; UI Vitest 9 passed. UI lint/build and targeted Ruff passed.
+P4 started: fresh Calico Minikube, ingress, metrics-server; generated dashboard ConfigMap namespace fix verified. Workload rollout incomplete; raw output in docs/evidence/.
+Remaining: P3 acceptance and P4 cluster proof; snapshot is 20 GitHub cards; GitHub/Product Hunt tokens absent, HN blocked.
+
 ## Historical Phase 1 progress (as recorded after its delivery)
 
 ## Done in this feature branch
@@ -108,6 +115,19 @@ cd ../..
 docker compose config --quiet
 kubectl kustomize k8s/base
 ```
+
+## Final phase branch status (2026-12-05)
+
+| Area | Status | PR | What was verified | Still unverified |
+|---|---|---|---|---|
+| M3 Windows async recovery tests | done | #14 merged into #12; #12 merged into #10 branch | Linux Docker: 11 targeted tests and 100 full-suite tests passed, 0 skipped; all six Actions jobs passed | These changes remain in open PR #10, awaiting review |
+| M3 live Compose recovery | done (Compose) | local `test/live-recovery`; no PR | Real Compose Postgres/Redis; restart recovery matched the GO control result; 10 JSONL traces and one index row; evidence under `docs/evidence/live-recovery/` | Upstream responses were recorded fixtures; minikube recovery unverified |
+| M12 critic and guardrails | implemented locally | `feat/critic-guardrails`; no PR | Linux Docker: six behavior tests and one contract test passed; live Ollama control claim supported in 8.93s, contradiction and poisoned page rejected, injection counter rose 0→1 | M1 integration and broader labelled accuracy/injection study |
+| M13 tracing, replay, evaluation and observability | implemented locally; runtime proof pending | `feat/agentops-complete`; no PR | Linux full suite 93 passed, 0 skipped; targeted M13 tests 14 passed; Ruff/mypy, schemas and Kustomize passed | Labelled set/baseline, live monitoring, nightly cluster Job and full-system replay |
+| Approval estimate measurement | done locally | `chore/measure-approval-estimate`; no PR | Three local Ollama deep-search samples; measured 2,500.3 compute seconds and configurable estimate $0.083344; four tests passed | Validate estimate under representative workload and hardware |
+| M1/UI, polish, submission and clean-cluster proof | in progress | `feat/gateway-ui-complete`; no PR | Linux gateway/critic tests 9 passed; UI typecheck, 7 component tests, production build; targeted Ruff/mypy; schema export (85), Compose config, Kustomize render | Playwright U1-U10, live cluster, full end-to-end stack, polish and submission package |
+
+No new PRs have been opened, per the user's instruction. Existing PR #10 still awaits review; dependent M3 work remains ordered behind it.
 
 For live collection after required services/tokens exist, follow `README.md`'s Compose setup, `scripts/pull_models.sh`, `docker compose exec kb python -m jobs.ingestion.run`, then export and verify the snapshot.
 

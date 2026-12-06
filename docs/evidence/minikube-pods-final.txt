@@ -1,0 +1,23 @@
+NAME                            READY   STATUS             RESTARTS      AGE    IP               NODE       NOMINATED NODE   READINESS GATES
+agentops-568c6c5df5-r2cck       1/1     Running            0             99m    10.244.120.106   minikube   <none>           <none>
+analyst-b9958c9dc-9nz8z         1/1     Running            0             99m    10.244.120.107   minikube   <none>           <none>
+critic-795dbf4db4-66xpl         1/1     Running            0             99m    10.244.120.108   minikube   <none>           <none>
+gateway-64848f6fb7-fdbqw        1/1     Running            0             99m    10.244.120.109   minikube   <none>           <none>
+gateway-64848f6fb7-n7txm        1/1     Running            0             92m    10.244.120.123   minikube   <none>           <none>
+grafana-76854b6d49-m6szb        0/1     Running            0             112m   10.244.120.122   minikube   <none>           <none>
+grafana-844964fdf5-djw5h        0/1     Running            0             104m   10.244.120.121   minikube   <none>           <none>
+ideation-7bd8cbcfb7-bwccr       1/1     Running            0             99m    10.244.120.110   minikube   <none>           <none>
+kb-7864c64d5c-ljsnj             1/1     Running            0             99m    10.244.120.112   minikube   <none>           <none>
+ollama-0                        0/1     CrashLoopBackOff   5 (64s ago)   112m   10.244.120.86    minikube   <none>           <none>
+orchestrator-6d947c8658-lzgxs   1/1     Running            0             99m    10.244.120.113   minikube   <none>           <none>
+postgres-0                      1/1     Running            0             112m   10.244.120.84    minikube   <none>           <none>
+profile-5cb5cc48b-jtwpj         1/1     Running            0             99m    10.244.120.111   minikube   <none>           <none>
+prometheus-588d77db86-9fdcn     1/1     Running            0             104m   10.244.120.100   minikube   <none>           <none>
+redis-0                         1/1     Running            0             112m   10.244.120.87    minikube   <none>           <none>
+scorer-5f547db589-b8lrn         1/1     Running            0             99m    10.244.120.114   minikube   <none>           <none>
+scorer-model-0                  0/1     CrashLoopBackOff   5 (65s ago)   112m   10.244.120.90    minikube   <none>           <none>
+scouts-c57f958d-stvwp           1/1     Running            0             99m    10.244.120.116   minikube   <none>           <none>
+tools-67bcbc7676-hgp84          1/1     Running            0             99m    10.244.120.115   minikube   <none>           <none>
+ui-7f888f8dff-8qjdq             1/1     Running            0             99m    10.244.120.117   minikube   <none>           <none>
+validators-56b8d855b5-lptqs     1/1     Running            0             99m    10.244.120.119   minikube   <none>           <none>
+verdict-66b76c98f6-9c78g        1/1     Running            0             99m    10.244.120.118   minikube   <none>           <none>

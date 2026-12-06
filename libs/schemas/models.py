@@ -311,6 +311,13 @@ class ApprovalRequest(Contract):
 class ChallengeRequest(Contract):
     claim: str
     evidence_ids: list[str] = Field(min_length=1)
+    dimension: Dimension
+
+
+class ChallengeResponse(Contract):
+    supported: bool
+    reason: str
+    verdict: Verdict | None = None
 
 
 class WhatIfRequest(Contract):
@@ -643,6 +650,33 @@ class RunStatus(Contract):
     result: Verdict | None = None
     discovery: DiscoveryOrchestrationResponse | None = None
     error: str | None = None
+
+
+class IdeaVersionRecord(Contract):
+    version: int = Field(ge=1)
+    text: str
+    run_id: RunId
+    verdict: Verdict
+
+
+class IdeaSummary(Contract):
+    idea_id: str
+    title: str
+    current_version: int = Field(ge=1)
+    verdict: Verdict
+
+
+class IdeaHistoryResponse(Contract):
+    ideas: list[IdeaSummary]
+
+
+class IdeaVersionsResponse(Contract):
+    idea_id: str
+    versions: list[IdeaVersionRecord]
+
+
+class IdeaComparisonResponse(Contract):
+    ideas: list[IdeaSummary] = Field(min_length=2, max_length=2)
 
 
 class IdeaGenerationRequest(Contract):

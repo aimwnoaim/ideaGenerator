@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { ProgressEvent } from "./types";
+import type { ProgressEvent, RunStatus } from "./types";
 
-type Props = { apiBase: string; runId: string; token: string; onVerdict?: (verdict: unknown) => void };
+type Props = { apiBase: string; runId: string; token: string; onVerdict?: (verdict: unknown) => void; onRunStatus?: (status: RunStatus) => void };
 
-export function ProgressPanel({ apiBase, runId, token, onVerdict }: Props) {
+export function ProgressPanel({ apiBase, runId, token, onVerdict, onRunStatus }: Props) {
   const [events, setEvents] = useState<ProgressEvent[]>([]);
   const [state, setState] = useState("Connecting to agents");
   useEffect(() => {
@@ -26,21 +26,25 @@ export function ProgressPanel({ apiBase, runId, token, onVerdict }: Props) {
             const event = JSON.parse(line.slice(6)) as ProgressEvent;
             setEvents(current => [...current, event]);
             if (event.kind === "run_complete") {
-              setState("Validation complete");
-              for (let attempt = 0; attempt < 20; attempt += 1) {
+              setState("Run complete");
+              for (let attempt = 0; attempt < 40; attempt += 1) {
                 const response = await fetch(`${apiBase}/runs/${runId}`, { headers: { Authorization: `Bearer ${token}` } });
-                const run = await response.json();
-                if (run.status !== "running") { if (run.result) onVerdict?.(run.result); break; }
-                await new Promise(resolve => setTimeout(resolve, 150));
+                const run = await response.json() as RunStatus;
+                if (run.status !== "running") { if (run.result) onVerdict?.(run.result); onRunStatus?.(run); break; }
+                await new Promise(resolve => setTimeout(resolve, 250));
               }
-            } else if (event.kind === "run_error") setState("Run failed");
+            } else if (event.kind === "run_error") {
+              setState("Run failed");
+              const response = await fetch(`${apiBase}/runs/${runId}`, { headers: { Authorization: `Bearer ${token}` } });
+              onRunStatus?.(await response.json() as RunStatus);
+            }
             else setState(`Working · ${event.agent}`);
           }
         }
       } catch (error) { if (!controller.signal.aborted) setState(error instanceof Error ? error.message : "Stream ended"); }
     }
     void follow(); return () => controller.abort();
-  }, [apiBase, runId, token, onVerdict]);
+  }, [apiBase, runId, token, onVerdict, onRunStatus]);
   const spend = events.reduce((total, item) => total + item.spend_usd, 0);
   return <section className="progress-panel" aria-label="Live progress">
     <div className="section-heading"><div><div className="eyebrow">LIVE RUN · {runId}</div><h2>Agents at work</h2></div><span className="live-pill">{state}</span></div>

@@ -1,13 +1,45 @@
 apiVersion: batch/v1
 kind: Job
-metadata: {name: evaluation-placeholder, namespace: idea-validator}
+metadata:
+  name: evaluation
+  namespace: idea-validator
 spec:
   backoffLimit: 0
+  activeDeadlineSeconds: 1200
+  ttlSecondsAfterFinished: 604800
   template:
-    metadata: {labels: {app: verdict}}
+    metadata:
+      labels: {app: agentops}
     spec:
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
       containers:
-      - name: evaluation
-        image: ghcr.io/aimwnoaim/ideagenerator-verdict:__IMAGE_TAG__
-        command: [python, -c, "print('Evaluation Job placeholder')"]
+        - name: evaluation
+          image: ghcr.io/aimwnoaim/ideagenerator-agentops:__IMAGE_TAG__
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, jobs.evaluation.run]
+          args:
+            - --dataset
+            - /app/eval/labelled/verdicts.jsonl
+            - --baseline
+            - /app/eval/baselines/verdict-baseline.json
+            - --output
+            - /tmp/evaluation-report.json
+          env:
+            - {name: M11_URL, value: http://verdict:8000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}

@@ -39,6 +39,7 @@ def test_base_model_retry_then_large_fallback_and_reports_untrained(monkeypatch)
 
     monkeypatch.setattr(scorer, "_ollama_score", model)
     monkeypatch.setattr(scorer, "_log_fallback", lambda *args: None)
+    monkeypatch.setattr(scorer, "_log_success", lambda *args: None)
     result = scorer.score(request())
     assert [c[0] for c in calls] == ["small", "small", "large"]
     assert result.model == "large"
@@ -55,6 +56,7 @@ def test_base_model_retry_then_large_fallback_and_reports_untrained(monkeypatch)
             model=name,
         ),
     )
+    monkeypatch.setattr(scorer, "_log_success", lambda *args: None)
     assert "base, not fine-tuned" in scorer.score(request()).model
 
 

@@ -77,8 +77,10 @@ pipeline {
         withCredentials([file(credentialsId: 'minikube-kubeconfig', variable: 'KUBECONFIG')]) {
           sh '''
             IMAGE_TAG="$IMAGE_TAG" python scripts/render_k8s.py
+            kubectl delete job evaluation -n idea-validator --ignore-not-found=true
             kubectl apply -f .tmp/k8s/jobs/evaluation.yaml
-            kubectl wait --for=condition=complete job/evaluation-placeholder -n idea-validator --timeout=20m
+            kubectl wait --for=condition=complete job/evaluation -n idea-validator --timeout=20m
+            kubectl logs job/evaluation -n idea-validator
             ./scripts/check_eval.sh
           '''
         }

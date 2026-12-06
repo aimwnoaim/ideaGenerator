@@ -9,9 +9,12 @@ __pycache__/
 node_modules/
 dist/
 coverage/
+services/ui/test-results/
+services/ui/playwright-report/
 *.egg-info/
 traces/*.jsonl
 *.log
 .idea/
 .vscode/
 *.tsbuildinfo
+eval/results/*.json

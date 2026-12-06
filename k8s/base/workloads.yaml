@@ -22,6 +22,9 @@ spec:
         - {name: REDIS_URL, value: redis://redis:6379/0}
         - {name: M2_URL, value: http://profile:8000}
         - {name: M3_URL, value: http://orchestrator:8000}
+        - {name: M11_URL, value: http://verdict:8000}
+        - {name: M12_URL, value: http://critic:8000}
+        - {name: M13_URL, value: http://agentops:8000}
         - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: app-secrets, key: JWT_SECRET}}}
         - {name: CORS_ORIGINS, valueFrom: {configMapKeyRef: {name: app-config, key: CORS_ORIGINS}}}
         readinessProbe: {httpGet: {path: /ready, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
