@@ -18,8 +18,10 @@ from libs.schemas.models import (
     RunOrchestrationRequest,
     RunStatus,
     SearchRequest,
+    StudentProfile,
     TraceKind,
     TraceRecord,
+    ValidationPlanRequest,
     ValidationPlanResponse,
     Verdict,
     VerdictRequest,
@@ -42,6 +44,34 @@ SERVICES = {
 }
 BUDGET_CONFIG = os.getenv("BUDGET_CONFIG", "config/budgets.json")
 DIMENSIONS: tuple[Dimension, ...] = tuple(Dimension)
+
+
+def _scalar_features(features: dict) -> dict[str, float | int | str | bool]:
+    """Keep M7's metadata out of M9's scalar feature contract.
+
+    The M7 response also carries ``evidence_ids`` for provenance. Passing that
+    list as a computed feature violates ValidationPlanRequest's scalar-value
+    schema and makes M9 reject an otherwise valid run with HTTP 422.
+    """
+    return {
+        key: value for key, value in features.items() if isinstance(value, float | int | str | bool)
+    }
+
+
+def _validation_plan_payload(
+    idea: str,
+    profile: StudentProfile,
+    run_id: str,
+    evidence: list[EvidenceItem],
+    features: dict,
+) -> dict:
+    return ValidationPlanRequest(
+        idea=idea,
+        profile=profile,
+        run_id=run_id,
+        evidence=evidence,
+        computed_features=_scalar_features(features),
+    ).model_dump(mode="json")
 
 
 def limits() -> dict[str, int | float]:
@@ -80,10 +110,14 @@ async def _post(client: httpx.AsyncClient, module: str, path: str, payload: dict
             response = await client.post(f"{SERVICES[module]}{path}", json=payload)
             response.raise_for_status()
             return response.json()
-        except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPStatusError) as exc:
+        except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as exc:
             last_error = exc
             if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
-                raise
+                detail = exc.response.text[:1000].strip()
+                raise RuntimeError(
+                    f"{module} {path} rejected the request with HTTP "
+                    f"{exc.response.status_code}: {detail or 'no response detail'}"
+                ) from exc
             if attempt == 1:
                 raise
     raise RuntimeError("service call failed") from last_error
@@ -146,7 +180,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
     step = 0
     tokens_used = 0
     cost_used = 0.0
-    async with httpx.AsyncClient(timeout=20) as client:
+    async with httpx.AsyncClient(timeout=180) as client:
         try:
             await _event(
                 client, req, "orchestrator", "agent_start", "Starting evidence-first validation"
@@ -234,13 +268,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 client,
                 "M9",
                 "/validate",
-                {
-                    "idea": req.idea,
-                    "profile": req.profile.model_dump(mode="json"),
-                    "run_id": req.run_id,
-                    "evidence": [item.model_dump(mode="json") for item in evidence],
-                    "computed_features": features,
-                },
+                _validation_plan_payload(req.idea, req.profile, req.run_id, evidence, features),
             )
             plan = ValidationPlanResponse.model_validate(plan_raw)
             scores = plan.scores
@@ -315,13 +343,15 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                 )
             except Exception:
                 pass
-            return RunStatus(run_id=req.run_id, status="failed", error=str(exc)[:500])
+            return RunStatus(
+                run_id=req.run_id, status="failed", error=f"{type(exc).__name__}: {exc}"[:500]
+            )
 
 
 @app.post("/orchestrate/discover", response_model=DiscoveryOrchestrationResponse)
 async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestrationResponse:
     request: DiscoverRequest = payload.request
-    async with httpx.AsyncClient(timeout=120) as client:
+    async with httpx.AsyncClient(timeout=300) as client:
         try:
             if request.niche:
                 queries = [request.niche]
@@ -381,13 +411,9 @@ async def discover(payload: DiscoveryOrchestrationRequest) -> DiscoveryOrchestra
                             client,
                             "M9",
                             "/validate",
-                            {
-                                "idea": idea_text,
-                                "profile": payload.profile.model_dump(mode="json"),
-                                "run_id": payload.run_id,
-                                "evidence": [item.model_dump(mode="json") for item in evidence],
-                                "computed_features": features,
-                            },
+                            _validation_plan_payload(
+                                idea_text, payload.profile, payload.run_id, evidence, features
+                            ),
                         )
                     )
                     result = Verdict.model_validate(

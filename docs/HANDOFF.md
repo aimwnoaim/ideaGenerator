@@ -1,10 +1,10 @@
 # Handoff
 
-Final acceptance is open. Current branch: `fix/m8-evidence-grounding` at local docs commit `47394ec` (not pushed); M8 code commit `97e5214` is pushed. PR #26 still points to `97e5214`. PR #21 merged the main feature branch into `main`; PR #26 targets `main` directly and remains draft for second-member review. Do not self-approve or bypass required review.
+Final acceptance is open. Current branch: `fix/m8-evidence-grounding`; workspace includes a local M9 feature-contract fix and submission pack. The published PR #26 head was `007062f` before these local edits; publish/merge status must be reconciled before release. PR #26 targets `main` and remains a draft pending second-member review. Do not self-approve or bypass required review.
 
 | Area | Status | Evidence / remaining gate |
 |---|---|---|
-| M3 Discover + M8 generation | Implemented | Local tests pass; PR #26 needs CI/review; live model-grounding proof pending |
+| M3 Discover + M8 generation | Implemented; M9 feature-contract regression fixed locally | New regression test added; run targeted/full suites and live Playwright E2E; live model-grounding proof pending |
 | M1/M2 and U1–U10 | Implemented with partial acceptance proof | UI Vitest 11 passed; Playwright not run because Chromium is missing in this Codex Windows environment |
 | M4–M7, M9–M11 | Implemented | Prior phase tests; current full suite last passed 113 Python, 2 skipped |
 | M12/M13 | Minimum behavior implemented | Focused tests and local Compose checks recorded; live cluster monitoring/replay proof pending |
@@ -20,4 +20,4 @@ Final acceptance is open. Current branch: `fix/m8-evidence-grounding` at local d
 4. Complete Kubernetes proof: all pods ready, snapshot/model import, smoke flow, NetworkPolicy, rollout/rollback, UI Discover/Validate and recovery; save raw output in `docs/evidence/`.
 5. Complete human-only rubric work: required GPU training and human labels, report/screenshots, contribution signatures, peer approvals, and GCR submission. Never fabricate these artifacts.
 
-Last locally verified after the M8 grounding change: Python 113 passed, 2 skipped; UI Vitest 11 passed; UI typecheck/build and targeted Ruff passed. Mypy did not finish. Playwright launch failed before executing tests because Chromium was not installed in this Codex environment. Minikube and GitHub connector could not be queried from this terminal in this pass.
+The latest reported live Validate and Discover E2E runs failed because M3 passed M7's list-valued `evidence_ids` field as an M9 computed feature; M9 accepts only scalar values and returned HTTP 422. M3 now filters computed features to supported scalar values in both workflows and tests the regression. `_post` now includes bounded downstream 4xx response details in failed-run state. Re-run Python/UI checks and Playwright after rebuilding Compose images. Last pre-fix local baseline: Python 113 passed, 2 skipped; UI Vitest 11 passed; UI typecheck/build and targeted Ruff passed. Docker/Minikube access, data target, labels/training and human submission steps remain outstanding. See `docs/submission-pack/`.

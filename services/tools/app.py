@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import time
 from urllib.parse import urlparse
 
@@ -36,6 +37,17 @@ def allowed_hosts() -> set[str]:
     )
 
 
+def _robots_rule_matches(pattern: str, target: str) -> bool:
+    if not pattern:
+        return False
+    end_anchor = pattern.endswith("$")
+    raw = pattern[:-1] if end_anchor else pattern
+    regex = "^" + ".*".join(re.escape(part) for part in raw.split("*"))
+    if end_anchor:
+        regex += "$"
+    return re.match(regex, target) is not None
+
+
 def _robots_allows(client: httpx.Client, url: str) -> bool:
     parsed = urlparse(url)
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
@@ -61,6 +73,7 @@ def _robots_allows(client: httpx.Client, url: str) -> bool:
         rules = cached
     active = False
     path = parsed.path or "/"
+    target = f"{path}?{parsed.query}" if parsed.query else path
     matching_rules: list[tuple[int, bool]] = []
     for raw in rules.splitlines():
         line = raw.split("#", 1)[0].strip()
@@ -69,7 +82,7 @@ def _robots_allows(client: httpx.Client, url: str) -> bool:
         name, value = (part.strip() for part in line.split(":", 1))
         if name.lower() == "user-agent":
             active = value == "*" or value.lower() in USER_AGENT.lower()
-        elif active and name.lower() in {"allow", "disallow"} and value and path.startswith(value):
+        elif active and name.lower() in {"allow", "disallow"} and _robots_rule_matches(value, target):
             matching_rules.append((len(value), name.lower() == "allow"))
     return max(matching_rules, default=(0, True), key=lambda rule: (rule[0], rule[1]))[1]
 

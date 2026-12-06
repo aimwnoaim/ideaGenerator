@@ -40,4 +40,10 @@ Use `scripts/minikube_bootstrap.sh` to start Minikube with a NetworkPolicy enfor
 - `.github/workflows/`: PR verification and GHCR publishing
 - `Jenkinsfile`, `jenkins/`: delivery pipeline and local setup
 
+## Submission materials
+
+The working report draft, requirement matrix, ten-minute demo script, viva notes, and contribution-table draft are in [`docs/submission-pack/`](docs/submission-pack/README.md). They distinguish implementation from acceptance evidence and list remaining data, live-runtime, labeling, screenshot, review, and submission gates.
+
+To run the final automated checks, build Compose, download local Ollama models, and run the two Playwright flows, use `.\scripts\finish_submission.ps1` in PowerShell. The script records a transcript under `docs/evidence/submission/` and does not claim the remaining human/data/cluster acceptance items.
+
 All external model inference is through open-weight Ollama models. Never put credentials in source control. See `.env.example` for variable names only.
