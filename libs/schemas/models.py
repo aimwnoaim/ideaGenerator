@@ -717,3 +717,12 @@ class ValidationPlanResponse(Contract):
 
 class TraceRecordsResponse(Contract):
     records: list[TraceRecord]
+
+class TraceReplayResponse(Contract):
+    run_id: RunId
+    tool_results_replayed: int = Field(ge=0)
+    verdict: Verdict
+    recorded_verdict_sha256: str
+    replayed_verdict_sha256: str
+    matches_recorded: bool
+    versions: dict[str, str]
