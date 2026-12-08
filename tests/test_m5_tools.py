@@ -120,3 +120,19 @@ def test_m5_refuses_mutating_product_hunt_queries():
     with pytest.raises(HTTPException) as error:
         tool.fetch(payload)
     assert error.value.status_code == 400
+
+
+def test_robots_supports_wildcards_and_end_anchors():
+    def handler(request):
+        assert request.url.path == "/robots.txt"
+        return httpx.Response(
+            200,
+            text="User-agent: *\nAllow: /*.json$\nAllow: /*.json?*$\nDisallow: /\n",
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        assert tool._robots_allows(client, "https://hacker-news.firebaseio.com/v0/item/1.json")
+        assert tool._robots_allows(
+            client, "https://hacker-news.firebaseio.com/v0/topstories.json?print=pretty"
+        )
+        assert not tool._robots_allows(client, "https://hacker-news.firebaseio.com/secret.html")

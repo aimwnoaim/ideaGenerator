@@ -43,7 +43,6 @@ def stored_trace(corrupt_output: bool = False) -> list[TraceRecord]:
             kind=TraceKind.DECISION,
             input=request.model_dump_json(),
             output=output,
-            versions=verdict.versions,
         ),
     ]
 

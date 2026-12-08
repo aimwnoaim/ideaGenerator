@@ -173,14 +173,19 @@
       "additionalProperties": false,
       "properties": {
         "card_id": {
+          "maxLength": 128,
+          "minLength": 1,
           "title": "Card Id",
           "type": "string"
         },
         "evidence_id": {
+          "maxLength": 128,
+          "minLength": 1,
           "title": "Evidence Id",
           "type": "string"
         },
         "quote": {
+          "maxLength": 8000,
           "title": "Quote",
           "type": "string"
         },
@@ -190,6 +195,8 @@
           "type": "string"
         },
         "source": {
+          "maxLength": 160,
+          "minLength": 1,
           "title": "Source",
           "type": "string"
         },

@@ -52,6 +52,11 @@ async def test_validate_retry_uses_saved_result_without_repeating_service_calls(
                 evidence_ids=[item.evidence_id for item in items],
             ).model_dump(mode="json")
         if (module, path) == ("M9", "/validate"):
+            assert "evidence_ids" not in payload["computed_features"]
+            assert all(
+                isinstance(value, str | int | float | bool)
+                for value in payload["computed_features"].values()
+            )
             return ValidationPlanResponse(
                 scorers=[dimension.value for dimension in Dimension],
                 parallel=True,

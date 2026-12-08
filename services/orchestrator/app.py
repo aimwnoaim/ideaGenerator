@@ -319,6 +319,13 @@ async def _get(client: httpx.AsyncClient, module: str, path: str) -> dict:
     raise RuntimeError("service call failed") from last_error
 
 
+def _scalar_features(features: dict) -> dict[str, float | int | str | bool]:
+    """Exclude list-valued provenance metadata from M9's scalar feature map."""
+    return {
+        key: value for key, value in features.items() if isinstance(value, float | int | str | bool)
+    }
+
+
 async def _trace(
     client: httpx.AsyncClient,
     req: RunOrchestrationRequest,
@@ -556,7 +563,7 @@ async def validate(req: RunOrchestrationRequest) -> RunStatus:
                         "profile": req.profile.model_dump(mode="json"),
                         "run_id": req.run_id,
                         "evidence": [item.model_dump(mode="json") for item in evidence],
-                        "computed_features": features.model_dump(mode="json"),
+                        "computed_features": _scalar_features(features.model_dump(mode="json")),
                     },
                 )
                 plan = ValidationPlanResponse.model_validate(plan_raw)

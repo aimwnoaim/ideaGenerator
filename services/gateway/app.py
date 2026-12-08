@@ -271,7 +271,6 @@ async def _record_verdict(request: VerdictRequest, verdict: Verdict) -> None:
             kind=TraceKind.DECISION,
             input=request.model_dump_json(),
             output=verdict.model_dump_json(),
-            versions=verdict.versions,
         ).model_dump(mode="json"),
     )
 
